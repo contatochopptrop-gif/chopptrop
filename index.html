@@ -172,7 +172,7 @@ async function createRealOrder(){
   const normalized=cpf.replace(/\D/g,'');if(cpfs.includes(normalized)){toast('Os participantes precisam informar CPFs diferentes.');document.getElementById(f.cpf).focus();return}cpfs.push(normalized);
   participants.push({full_name:name,cpf:normalized,birth_date:dob,shirt_size:shirt});
  }
- const previous=btn.textContent;btn.disabled=true;btn.textContent='Registrando pedido...';if(msg)msg.textContent='Enviando os dados com segurança ao sistema...';
+ const previous=btn.textContent;btn.disabled=true;btn.textContent='Preparando pedido e pagamento...';if(msg)msg.textContent='Enviando os dados com segurança ao sistema...';
  try{
   const code=chosen==='Masculino'?'MASC':chosen==='Feminino'?'FEM':'CASAL';
   const response=await fetch(CHOP_SUPABASE_URL+'/functions/v1/chopptrop-create-order',{
@@ -195,11 +195,19 @@ async function createRealOrder(){
   if(!response.ok)throw new Error(result.error||'Não foi possível registrar o pedido.');
   const order=Array.isArray(result)?(result[0]||{}):(result||{});
   if(!order.order_code)throw new Error('O banco não retornou o código do pedido.');
-  if(msg)msg.textContent='Pedido '+order.order_code+' registrado como AGUARDANDO PAGAMENTO. A cobrança pela InfinitePay ainda será habilitada. Nenhum ingresso ou QR Code foi emitido.';
-  toast('Pedido registrado: '+order.order_code);
+  if(order.payment_enabled===true && typeof order.checkout_url==='string' && /^https:\/\//i.test(order.checkout_url)){
+   if(msg)msg.textContent='Pedido '+order.order_code+' criado. Abrindo o checkout seguro da InfinitePay...';
+   toast('Pedido criado. Indo para o pagamento...');
+   btn.textContent='Abrindo pagamento...';
+   btn.disabled=true;
+   window.location.assign(order.checkout_url);
+   return;
+  }
+  if(msg)msg.textContent='Pedido '+order.order_code+' registrado, mas o checkout não foi retornado. Não tente pagar por outro link. Confira a configuração da integração.';
+  toast('Pedido registrado; checkout ainda não disponível.');
   btn.textContent='Pedido registrado';
   btn.disabled=true;
-  setTimeout(()=>{closeModal();btn.disabled=false;btn.textContent=previous;if(msg)msg.textContent=''},4200);
+  setTimeout(()=>{closeModal();btn.disabled=false;btn.textContent=previous;if(msg)msg.textContent=''},5000);
  }catch(error){
   console.error('Erro ao registrar pedido CHOPPTROP:',error);
   const raw=String(error&&error.message||'');
