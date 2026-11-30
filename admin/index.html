@@ -641,9 +641,9 @@ async function callTicketDelivery(action,participantId){
  const {data:sessionData}=await chopSupabase.auth.getSession();
  const token=sessionData?.session?.access_token;
  if(!token)throw new Error('Sua sessão expirou. Entre novamente no painel.');
- const response=await fetch(CHOP_SUPABASE_URL+'/functions/v1/chopptrop-ticket-delivery',{
+ const response=await fetch(SUPABASE_URL+'/functions/v1/chopptrop-ticket-delivery',{
   method:'POST',
-  headers:{'Content-Type':'application/json','apikey':CHOP_SUPABASE_ANON_KEY,'Authorization':'Bearer '+token},
+  headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+token},
   body:JSON.stringify({action,participant_id:participantId}),
   cache:'no-store'
  });
