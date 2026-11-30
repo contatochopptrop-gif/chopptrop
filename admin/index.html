@@ -440,6 +440,7 @@ function enterAdminApp(){
  document.querySelector('.top .muted').textContent=(chopCurrentAdminUser?.name||'Equipe')+' · '+(chopCurrentAdminUser?.role||'Usuário');
  applyAdminPermissions();
  loadTicketPricingFromSupabase();
+ loadRealSalesDashboard();
  const first=(chopCurrentAdminUser?.permissions||[]).find(id=>document.getElementById(id));
  if(first){const b=document.querySelector('#nav button[data-page="'+first+'"]');if(b)b.click();}
 }
