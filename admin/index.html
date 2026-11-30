@@ -160,16 +160,17 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 </nav><div class="side-foot">CHOPPTROP Kerb Fest<br/>06 de fevereiro de 2027<br/><span style="color:var(--yellow)">Ambiente de demonstração</span></div></aside>
 <div class="main"><header class="top"><div class="top-left"><button type="button" class="btn ghost home-return" onclick="showAdminHome()">⌂ Início</button><strong id="crumb">VISÃO GERAL</strong></div><div><span class="muted">Administrador</span>   <button class="btn ghost" onclick="logout()">Sair</button></div></header><main class="content">
 <section class="page" id="overview"><div class="pagehead"><div><h1>Visão geral</h1><div class="muted">Resumo operacional do CHOPPTROP Kerb Fest</div></div><span class="tag">06/02/2027 · Arabutã/SC</span></div>
-<div class="grid"><div class="card kpi"><span>Participantes confirmados</span><strong id="kPeople">—</strong><em>Contagem real pendente de integração</em></div><div class="card kpi"><span>Faturamento confirmado</span><strong>—</strong><em>Pagamento real ainda não conectado</em></div><div class="card kpi"><span>Ingressos disponíveis no lote</span><strong>—</strong><em>Disponibilidade será calculada no banco</em></div><div class="card kpi"><span>Entradas registradas</span><strong id="kCheck">0</strong><em>Check-ins reais ainda não conectados</em></div></div>
+<div class="grid"><div class="card kpi"><span>Participantes confirmados</span><strong id="kPeople">—</strong><em>Contagem real pendente de integração</em></div><div class="card kpi"><span>Faturamento confirmado</span><strong id="overviewPaidRevenue">—</strong><em id="overviewPaidRevenueNote">Pagamentos confirmados no Supabase</em></div><div class="card kpi"><span>Ingressos disponíveis no lote</span><strong>—</strong><em>Disponibilidade será calculada no banco</em></div><div class="card kpi"><span>Entradas registradas</span><strong id="kCheck">0</strong><em>Check-ins reais ainda não conectados</em></div></div>
 <div class="section">
-<div class="pagehead"><div><h2 style="margin:0">Vendas por meio de pagamento</h2><div class="muted">Acompanhamento das transações da maquininha / InfinitePay</div></div><span class="tag">Integração pendente</span></div>
+<div class="pagehead"><div><h2 style="margin:0">Vendas por meio de pagamento</h2><div class="muted">Acompanhamento das transações da maquininha / InfinitePay</div></div><span class="tag" id="paymentIntegrationBadge">Dados do Supabase</span></div>
+<div class="toolbar" style="justify-content:space-between;margin:10px 0"><span id="realPaymentStatus" class="tag">Consultando pagamentos reais…</span><button class="btn ghost" type="button" onclick="loadRealPaymentDashboard()">Atualizar pagamentos</button></div>
 <div class="grid payment-grid">
-<div class="card kpi payment-card"><span><b class="payment-dot credit"></b> Crédito</span><strong>—</strong><em>Valor recebido</em><p class="muted">Vendas: — · Taxas: —</p></div>
-<div class="card kpi payment-card"><span><b class="payment-dot debit"></b> Débito</span><strong>—</strong><em>Valor recebido</em><p class="muted">Vendas: — · Taxas: —</p></div>
-<div class="card kpi payment-card"><span><b class="payment-dot pix"></b> Pix</span><strong>—</strong><em>Valor recebido</em><p class="muted">Transações: —</p></div>
-<div class="card kpi payment-card"><span>Total recebido</span><strong>—</strong><em>Crédito + débito + Pix</em><p class="muted">Aguardando conexão com a InfinitePay</p></div>
+<div class="card kpi payment-card"><span><b class="payment-dot credit"></b> Crédito</span><strong id="paidCreditValue">—</strong><em>Valor confirmado</em><p class="muted">Vendas: <span id="paidCreditCount">—</span> · Taxas: <span id="paidCreditFees">—</span></p></div>
+<div class="card kpi payment-card"><span><b class="payment-dot debit"></b> Débito</span><strong id="paidDebitValue">—</strong><em>Valor confirmado</em><p class="muted">Vendas: <span id="paidDebitCount">—</span> · Taxas: <span id="paidDebitFees">—</span></p></div>
+<div class="card kpi payment-card"><span><b class="payment-dot pix"></b> Pix</span><strong id="paidPixValue">—</strong><em>Valor confirmado</em><p class="muted">Transações: <span id="paidPixCount">—</span></p></div>
+<div class="card kpi payment-card"><span>Total recebido</span><strong id="paidTotalValue">—</strong><em>Pagamentos confirmados</em><p class="muted" id="paidTotalNote">Somatório de pagamentos aprovados</p></div>
 </div>
-<div class="card section"><h2>Resumo das vendas</h2><div class="payment-summary"><div><span>Transações aprovadas</span><strong>—</strong></div><div><span>Pagamentos pendentes</span><strong>—</strong></div><div><span>Estornos / cancelamentos</span><strong>—</strong></div><div><span>Taxas da maquininha</span><strong>—</strong></div></div><p class="hint">Quando a InfinitePay estiver integrada, esta área mostrará os valores reais por crédito, débito e Pix, quantidade de vendas, taxas, pendências e estornos. Nenhum dado fictício será apresentado como venda real.</p></div>
+<div class="card section"><h2>Resumo das vendas</h2><div class="payment-summary"><div><span>Transações aprovadas</span><strong id="paidApprovedCount">—</strong></div><div><span>Pagamentos pendentes</span><strong id="paidPendingCount">—</strong></div><div><span>Estornos / cancelamentos</span><strong id="paidRefundCount">—</strong></div><div><span>Taxas da maquininha</span><strong id="paidFeeTotal">—</strong></div></div><p class="hint" id="paidPaymentMessage">Os valores serão carregados do Supabase após o login administrativo.</p></div>
 </div>
 <div class="split section"><div class="card"><h2>Vendas por lote</h2><div class="bars"><div class="barrow">Lote 1<div class="bar"><i style="width:0%"></i></div>—</div><div class="barrow">Lote 2<div class="bar"><i style="width:0%"></i></div>—</div><div class="barrow">Lote 3<div class="bar"><i style="width:0%"></i></div>—</div></div></div><div class="card"><h2>Resumo do evento</h2><p class="muted">Local: Campo SER 25 de Julho, Arabutã/SC</p><p class="muted">Esquenta: 16h · Baile: 21h às 04h</p><p><span class="tag">18+ obrigatório</span></p></div></div>
 <div class="card" style="margin-top:16px">
@@ -435,12 +436,63 @@ async function loadRealSalesDashboard(){
  }
  if(msg)msg.textContent='Atualizado com dados reais do Supabase. Pedidos pendentes não são faturamento.';
 }
+async function loadRealPaymentDashboard(){
+ const status=document.getElementById('realPaymentStatus');
+ const message=document.getElementById('paidPaymentMessage');
+ const ids=['paidCreditValue','paidDebitValue','paidPixValue','paidTotalValue','paidCreditCount','paidDebitCount','paidPixCount','paidApprovedCount','paidPendingCount','paidRefundCount','paidCreditFees','paidDebitFees','paidFeeTotal','overviewPaidRevenue'];
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+ const brl=value=>(Number(value||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ if(!chopAuthUser){if(status)status.textContent='Faça login para consultar';return;}
+ if(status)status.textContent='Carregando dados reais…';
+ try{
+  const [paymentsResult,ordersResult]=await Promise.all([
+   chopSupabase.from('ticket_sales_payments').select('amount_cents,status,payment_method,raw_confirmation,created_at').order('created_at',{ascending:false}).limit(5000),
+   chopSupabase.from('ticket_sales_orders').select('status,total_cents').order('created_at',{ascending:false}).limit(5000)
+  ]);
+  if(paymentsResult.error)throw paymentsResult.error;
+  if(ordersResult.error)throw ordersResult.error;
+  const payments=paymentsResult.data||[];
+  const orders=ordersResult.data||[];
+  const paid=payments.filter(p=>String(p.status||'').toLowerCase()==='paid');
+  const pending=orders.filter(o=>['awaiting_payment','pending_payment'].includes(String(o.status||'').toLowerCase()));
+  const canceled=payments.filter(p=>['refunded','canceled','failed'].includes(String(p.status||'').toLowerCase()));
+  const methodOf=p=>{
+   const raw=p.raw_confirmation||{};
+   const capture=String(raw.capture_method||raw.payment_method||raw.payment_type||'').toLowerCase();
+   const method=String(p.payment_method||'').toLowerCase();
+   if(method==='pix'||capture==='pix')return 'pix';
+   if(capture.includes('debit')||capture==='debit')return 'debit';
+   if(method==='card'||capture.includes('credit')||capture==='card')return 'credit';
+   return 'other';
+  };
+  const groups={credit:paid.filter(p=>methodOf(p)==='credit'),debit:paid.filter(p=>methodOf(p)==='debit'),pix:paid.filter(p=>methodOf(p)==='pix')};
+  const sum=arr=>arr.reduce((total,p)=>total+Number(p.amount_cents||0),0);
+  const total=sum(paid);
+  set('paidCreditValue',brl(sum(groups.credit)));set('paidDebitValue',brl(sum(groups.debit)));set('paidPixValue',brl(sum(groups.pix)));set('paidTotalValue',brl(total));
+  set('paidCreditCount',String(groups.credit.length));set('paidDebitCount',String(groups.debit.length));set('paidPixCount',String(groups.pix.length));set('paidApprovedCount',String(paid.length));set('paidPendingCount',String(pending.length));set('paidRefundCount',String(canceled.length));
+  // InfinitePay payment_check/webhook confirma o valor bruto; taxas não são gravadas
+  // no schema atual, então não mostramos estimativas como se fossem taxas reais.
+  set('paidCreditFees','não informado');set('paidDebitFees','não informado');set('paidFeeTotal','não informado');
+  set('overviewPaidRevenue',brl(total));
+  set('overviewPaidRevenueNote',paid.length+' pagamento(s) confirmado(s)');
+  set('paidTotalNote',paid.length+' transação(ões) aprovada(s)');
+  if(status)status.textContent='Dados reais atualizados';
+  set('paymentIntegrationBadge','InfinitePay conectada · dados confirmados');
+  if(message)message.textContent='Valores brutos confirmados consultados no Supabase. Taxas da InfinitePay não estão disponíveis no registro atual. O tipo débito só será separado se a InfinitePay devolver debit_card; os demais pagamentos por cartão aparecem em crédito/cartão.';
+ }catch(error){
+  if(status)status.textContent='Falha ao carregar';
+  set('paymentIntegrationBadge','Falha na consulta');
+  if(message)message.textContent='Erro ao consultar pagamentos: '+(error?.message||error)+'. Confira a política RLS de leitura para o administrador.';
+  console.error('Erro no painel financeiro InfinitePay:',error);
+ }
+}
 function enterAdminApp(){
  document.getElementById('loginScreen').style.display='none';document.getElementById('app').style.display='block';document.getElementById('err').textContent='';
  document.querySelector('.top .muted').textContent=(chopCurrentAdminUser?.name||'Equipe')+' · '+(chopCurrentAdminUser?.role||'Usuário');
  applyAdminPermissions();
  loadTicketPricingFromSupabase();
  loadRealSalesDashboard();
+ loadRealPaymentDashboard();
  const first=(chopCurrentAdminUser?.permissions||[]).find(id=>document.getElementById(id));
  if(first){const b=document.querySelector('#nav button[data-page="'+first+'"]');if(b)b.click();}
 }
