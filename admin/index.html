@@ -172,7 +172,16 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 <div class="card section"><h2>Resumo das vendas</h2><div class="payment-summary"><div><span>Transações aprovadas</span><strong>—</strong></div><div><span>Pagamentos pendentes</span><strong>—</strong></div><div><span>Estornos / cancelamentos</span><strong>—</strong></div><div><span>Taxas da maquininha</span><strong>—</strong></div></div><p class="hint">Quando a InfinitePay estiver integrada, esta área mostrará os valores reais por crédito, débito e Pix, quantidade de vendas, taxas, pendências e estornos. Nenhum dado fictício será apresentado como venda real.</p></div>
 </div>
 <div class="split section"><div class="card"><h2>Vendas por lote</h2><div class="bars"><div class="barrow">Lote 1<div class="bar"><i style="width:0%"></i></div>—</div><div class="barrow">Lote 2<div class="bar"><i style="width:0%"></i></div>—</div><div class="barrow">Lote 3<div class="bar"><i style="width:0%"></i></div>—</div></div></div><div class="card"><h2>Resumo do evento</h2><p class="muted">Local: Campo SER 25 de Julho, Arabutã/SC</p><p class="muted">Esquenta: 16h · Baile: 21h às 04h</p><p><span class="tag">18+ obrigatório</span></p></div></div>
-<div class="notice">Painel em preparação: os indicadores de vendas, participantes e check-in serão exibidos somente após consulta às tabelas reais do Supabase. Pagamentos permanecem desativados até os testes finais.</div></section>
+<div class="card" style="margin-top:16px">
+<h2 style="margin-top:0">Pedidos registrados no Supabase</h2>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+<div class="card kpi"><span>Total de pedidos</span><strong id="salesOrdersCount">—</strong><em>Registros reais do banco</em></div>
+<div class="card kpi"><span>Aguardando pagamento</span><strong id="salesPendingCount">—</strong><em id="salesPendingAmount">Valor pendente: —</em></div>
+<div class="card kpi"><span>Último pedido</span><strong id="salesLastOrder" style="font-size:20px">—</strong><em id="salesLastStatus">Status: —</em></div>
+</div>
+<p id="salesDashboardMessage" class="hint" aria-live="polite">Consultando pedidos reais do Supabase após o login administrativo…</p>
+<div class="notice">Pedidos aguardando pagamento não entram no faturamento confirmado. O painel só contabilizará receita após validarmos o status oficial de pagamento da InfinitePay.</div>
+</div></section>
 
 <section class="page hidden" id="people"><div class="pagehead"><div><h1>Participantes</h1><div class="muted">Controle de entrega de ingressos e camisetas aos participantes.</div></div></div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px"><div class="card kpi"><span>Participantes pagos</span><strong id="deliveryPaid">—</strong></div><div class="card kpi"><span>Entregas realizadas</span><strong id="deliveryDone">—</strong></div><div class="card kpi"><span>Pendentes de entrega</span><strong id="deliveryPending">—</strong></div></div>
@@ -393,6 +402,38 @@ async function restoreChopptropSession(){
  }catch(e){
   const err=document.getElementById('err'); if(err) err.textContent=e?.message||'Não foi possível restaurar a sessão.';
  }
+}
+async function loadRealSalesDashboard(){
+ const countEl=document.getElementById('salesOrdersCount');
+ const pendingEl=document.getElementById('salesPendingCount');
+ const pendingAmountEl=document.getElementById('salesPendingAmount');
+ const lastOrderEl=document.getElementById('salesLastOrder');
+ const lastStatusEl=document.getElementById('salesLastStatus');
+ const msg=document.getElementById('salesDashboardMessage');
+ if(!countEl)return;
+ if(!chopAuthUser){if(msg)msg.textContent='Entre no painel para consultar os pedidos.';return;}
+ if(msg)msg.textContent='Buscando pedidos registrados no banco…';
+ const {data:orders,error}=await chopSupabase.from('ticket_sales_orders')
+   .select('order_code,status,total_cents,created_at')
+   .order('created_at',{ascending:false}).limit(5000);
+ if(error){
+   if(msg)msg.textContent='Não foi possível consultar os pedidos: '+error.message+'. Verifique as políticas RLS de leitura para administradores.';
+   countEl.textContent='—';pendingEl.textContent='—';pendingAmountEl.textContent='Valor pendente: —';
+   return;
+ }
+ const list=orders||[];
+ const pending=list.filter(o=>String(o.status||'').toLowerCase()==='awaiting_payment');
+ const brl=v=>(Number(v||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ countEl.textContent=String(list.length);
+ pendingEl.textContent=String(pending.length);
+ pendingAmountEl.textContent='Valor pendente: '+brl(pending.reduce((sum,o)=>sum+Number(o.total_cents||0),0));
+ if(list.length){
+   lastOrderEl.textContent=String(list[0].order_code||'Pedido recente');
+   lastStatusEl.textContent='Status: '+String(list[0].status||'não informado');
+ }else{
+   lastOrderEl.textContent='Nenhum';lastStatusEl.textContent='Ainda não há pedidos.';
+ }
+ if(msg)msg.textContent='Atualizado com dados reais do Supabase. Pedidos pendentes não são faturamento.';
 }
 function enterAdminApp(){
  document.getElementById('loginScreen').style.display='none';document.getElementById('app').style.display='block';document.getElementById('err').textContent='';
