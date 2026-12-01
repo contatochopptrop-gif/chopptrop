@@ -34,6 +34,9 @@ h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:upperca
 .btn-yellow{background:var(--yellow);color:#111;box-shadow:4px 4px 0 var(--red)}
 .btn-ghost{background:#202020;color:#fff;border:1px solid #444}
 .msg{margin-top:12px;font-size:14px;line-height:1.5;min-height:20px}
+.paybox{border-radius:14px;padding:16px 18px;margin:0 0 18px;font-size:14px;line-height:1.5}
+.paybox b{display:block;font:900 24px 'Barlow Condensed';text-transform:uppercase;margin-bottom:4px}
+.paybox.wait{background:#2b240b;border:1px solid #6b5a14}.paybox.ok{background:#12301f;border:1px solid #2c7a4b}.paybox.err{background:#33150f;border:1px solid #7a2c22}
 .msg.err{color:#ff9c96}
 .privacy{color:#8c8a84;font-size:11px;line-height:1.5;margin-top:14px}
 
@@ -67,6 +70,7 @@ h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:upperca
 </header>
 
 <main class="wrap">
+ <div id="payBox" class="paybox hidden" role="status" aria-live="polite"></div>
  <section id="lookupView">
   <div class="kicker">Área do participante</div>
   <h1 class="title">Meu ingresso</h1>
@@ -154,7 +158,7 @@ function renderTickets(list){
  });
  box.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>saveTicketImage(list[+b.dataset.save],+b.dataset.save)));
  window.__tickets=list;
- $('lookupView').classList.add('hidden');$('ticketsView').classList.remove('hidden');window.scrollTo({top:0});
+ $('lookupView').classList.add('hidden');$('payBox').classList.add('hidden');$('ticketsView').classList.remove('hidden');window.scrollTo({top:0});
  ['cpf','birth'].forEach(id=>$(id).value='');
 }
 
@@ -184,6 +188,28 @@ async function saveTicketImage(t,i){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
  },'image/png');
 }
+
+// Volta do checkout da InfinitePay: confirma o pagamento na hora (a função valida direto na InfinitePay)
+(async function handlePaymentReturn(){
+ const q=new URLSearchParams(location.search),order=q.get('order_nsu'),tx=q.get('transaction_nsu'),slug=q.get('slug')||q.get('invoice_slug');
+ if(!order)return;
+ const box=$('payBox');box.className='paybox wait';box.innerHTML='<b>Confirmando seu pagamento…</b>Pedido '+esc(order)+'. Não feche esta página.';
+ history.replaceState(null,'',location.pathname);
+ if(!tx||!slug){box.innerHTML='<b>Pagamento enviado</b>Pedido '+esc(order)+'. A confirmação chega em instantes. Depois, consulte seu ingresso abaixo com CPF e data de nascimento.';return}
+ let ok=false,msg='';
+ for(let i=0;i<4&&!ok;i++){
+  try{
+   const r=await fetch('https://cmbfzkydqyqmoeaplmde.supabase.co/functions/v1/chopptrop-confirm-payment',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({order_nsu:order,transaction_nsu:tx,slug,capture_method:q.get('capture_method')||''}),cache:'no-store'});
+   const d=await r.json().catch(()=>({}));
+   if(r.ok&&d.payment_confirmed){ok=true;break}
+   msg=d.error||'';
+  }catch(_){}
+  await new Promise(res=>setTimeout(res,3000));
+ }
+ if(ok){box.className='paybox ok';box.innerHTML='<b>✓ Pagamento confirmado!</b>Pedido '+esc(order)+'. Seus ingressos já foram emitidos. Informe abaixo o CPF e a data de nascimento de um participante para ver o QR Code.'}
+ else{box.className='paybox wait';box.innerHTML='<b>Pagamento em processamento</b>Pedido '+esc(order)+'. A confirmação pode levar alguns minutos (no cartão, às vezes mais). Consulte abaixo daqui a pouco. Se não aparecer, fale com a organização.'}
+ $('cpf').focus();
+})();
 
 $('againBtn').addEventListener('click',()=>{$('tickets').innerHTML='';window.__tickets=null;$('ticketsView').classList.add('hidden');$('lookupView').classList.remove('hidden');$('lookupMsg').textContent='';$('cpf').focus()});
 </script>
