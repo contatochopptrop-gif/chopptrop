@@ -143,6 +143,9 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 #ticketDeliveryModal .td-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 #ticketDeliveryModal .td-actions button{flex:1;min-width:130px}
 
+
+#lotBars .barrow{white-space:nowrap}
+#overview .payment-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style></head><body>
 <div class="login-wrap" id="loginScreen"><div class="login">
 <div class="logo"><img alt="Logo CHOPPTROP" class="admin-logo-img" src="../assets/logo.webp"/><div>CHOPPTROP<small>KERB FEST · ADMIN</small></div></div>
@@ -171,19 +174,19 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 </nav><div class="side-foot">CHOPPTROP Kerb Fest<br/>06 de fevereiro de 2027<br/><span style="color:var(--yellow)">Painel da organização</span></div></aside>
 <div class="main"><header class="top"><div class="top-left"><button type="button" class="btn ghost home-return" onclick="showAdminHome()">⌂ Início</button><strong id="crumb">VISÃO GERAL</strong></div><div><span class="muted">Administrador</span>   <button class="btn ghost" onclick="logout()">Sair</button></div></header><main class="content">
 <section class="page" id="overview"><div class="pagehead"><div><h1>Visão geral</h1><div class="muted">Resumo operacional do CHOPPTROP Kerb Fest</div></div><span class="tag">06/02/2027 · Arabutã/SC</span></div>
-<div class="grid"><div class="card kpi"><span>Participantes confirmados</span><strong id="kPeople">—</strong><em>Contagem real pendente de integração</em></div><div class="card kpi"><span>Faturamento confirmado</span><strong id="overviewPaidRevenue">—</strong><em id="overviewPaidRevenueNote">Pagamentos confirmados no Supabase</em></div><div class="card kpi"><span>Ingressos disponíveis no lote</span><strong>—</strong><em>Disponibilidade será calculada no banco</em></div><div class="card kpi"><span>Entradas registradas</span><strong id="kCheck">0</strong><em>Check-ins reais ainda não conectados</em></div></div>
+<div class="grid"><div class="card kpi"><span>Participantes confirmados</span><strong id="kPeople">—</strong><em id="kPeopleNote">Pagos e confirmados</em></div><div class="card kpi"><span>Faturamento confirmado</span><strong id="overviewPaidRevenue">—</strong><em id="overviewPaidRevenueNote">Pagamentos confirmados no Supabase</em></div><div class="card kpi"><span>Disponíveis no lote atual</span><strong id="kLotLeft">—</strong><em id="kLotNote">Calculado pelo banco</em></div><div class="card kpi"><span>Entradas registradas</span><strong id="kCheck">—</strong><em id="kCheckNote">Portaria</em></div></div>
 <div class="section">
 <div class="pagehead"><div><h2 style="margin:0">Vendas por meio de pagamento</h2><div class="muted">Acompanhamento das transações da maquininha / InfinitePay</div></div><span class="tag" id="paymentIntegrationBadge">Dados do Supabase</span></div>
-<div class="toolbar" style="justify-content:space-between;margin:10px 0"><span id="realPaymentStatus" class="tag">Consultando pagamentos reais…</span><button class="btn ghost" type="button" onclick="loadRealPaymentDashboard()">Atualizar pagamentos</button></div>
+<div class="toolbar" style="justify-content:space-between;margin:10px 0"><span id="realPaymentStatus" class="tag">Consultando pagamentos reais…</span><button class="btn ghost" type="button" onclick="refreshOverview()">Atualizar painel</button></div>
 <div class="grid payment-grid">
-<div class="card kpi payment-card"><span><b class="payment-dot credit"></b> Crédito</span><strong id="paidCreditValue">—</strong><em>Valor confirmado</em><p class="muted">Vendas: <span id="paidCreditCount">—</span> · Taxas: <span id="paidCreditFees">—</span></p></div>
-<div class="card kpi payment-card"><span><b class="payment-dot debit"></b> Débito</span><strong id="paidDebitValue">—</strong><em>Valor confirmado</em><p class="muted">Vendas: <span id="paidDebitCount">—</span> · Taxas: <span id="paidDebitFees">—</span></p></div>
+<div class="card kpi payment-card"><span><b class="payment-dot credit"></b> Cartão de crédito</span><strong id="paidCreditValue">—</strong><em>Valor confirmado</em><p class="muted">Vendas: <span id="paidCreditCount">—</span> · Juros pagos pelo cliente: <span id="paidCreditFees">—</span></p></div>
+
 <div class="card kpi payment-card"><span><b class="payment-dot pix"></b> Pix</span><strong id="paidPixValue">—</strong><em>Valor confirmado</em><p class="muted">Transações: <span id="paidPixCount">—</span></p></div>
 <div class="card kpi payment-card"><span>Total recebido</span><strong id="paidTotalValue">—</strong><em>Pagamentos confirmados</em><p class="muted" id="paidTotalNote">Somatório de pagamentos aprovados</p></div>
 </div>
-<div class="card section"><h2>Resumo das vendas</h2><div class="payment-summary"><div><span>Transações aprovadas</span><strong id="paidApprovedCount">—</strong></div><div><span>Pagamentos pendentes</span><strong id="paidPendingCount">—</strong></div><div><span>Estornos / cancelamentos</span><strong id="paidRefundCount">—</strong></div><div><span>Taxas da maquininha</span><strong id="paidFeeTotal">—</strong></div></div><p class="hint" id="paidPaymentMessage">Os valores serão carregados do Supabase após o login administrativo.</p></div>
+<div class="card section"><h2>Resumo das vendas</h2><div class="payment-summary"><div><span>Transações aprovadas</span><strong id="paidApprovedCount">—</strong></div><div><span>Pagamentos pendentes</span><strong id="paidPendingCount">—</strong></div><div><span>Estornos / cancelamentos</span><strong id="paidRefundCount">—</strong></div><div><span>Juros pagos pelos clientes</span><strong id="paidFeeTotal">—</strong></div></div><p class="hint" id="paidPaymentMessage">Os valores são carregados do Supabase após o login.</p></div>
 </div>
-<div class="split section"><div class="card"><h2>Vendas por lote</h2><div class="bars"><div class="barrow">Lote 1<div class="bar"><i style="width:0%"></i></div>—</div><div class="barrow">Lote 2<div class="bar"><i style="width:0%"></i></div>—</div><div class="barrow">Lote 3<div class="bar"><i style="width:0%"></i></div>—</div></div></div><div class="card"><h2>Resumo do evento</h2><p class="muted">Local: Campo SER 25 de Julho, Arabutã/SC</p><p class="muted">Esquenta: 16h · Baile: 21h às 04h</p><p><span class="tag">18+ obrigatório</span></p></div></div>
+<div class="split section"><div class="card"><h2>Vendas por lote</h2><div class="bars" id="lotBars"><p class="muted">Carregando…</p></div><p class="hint" id="lotBarsNote"></p></div><div class="card"><h2>Resumo do evento</h2><p class="muted">Local: Campo SER 25 de Julho, Arabutã/SC</p><p class="muted">Esquenta: 16h · Baile: 21h às 04h</p><p><span class="tag">18+ obrigatório</span></p></div></div>
 <div class="card" style="margin-top:16px">
 <h2 style="margin-top:0">Pedidos registrados no Supabase</h2>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
@@ -192,7 +195,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 <div class="card kpi"><span>Último pedido</span><strong id="salesLastOrder" style="font-size:20px">—</strong><em id="salesLastStatus">Status: —</em></div>
 </div>
 <p id="salesDashboardMessage" class="hint" aria-live="polite">Consultando pedidos reais do Supabase após o login administrativo…</p>
-<div class="notice">Pedidos aguardando pagamento não entram no faturamento confirmado. O painel só contabilizará receita após validarmos o status oficial de pagamento da InfinitePay.</div>
+<div class="notice">Faturamento considera só pedidos pagos. Pedidos aguardando pagamento, expirados ou cancelados não entram na receita.</div>
 </div></section>
 
 <section class="page hidden" id="people"><div class="pagehead"><div><h1>Participantes</h1><div class="muted">Controle de entrega de ingressos e camisetas aos participantes.</div></div></div>
@@ -426,7 +429,7 @@ async function loadRealSalesDashboard(){
  if(!chopAuthUser){if(msg)msg.textContent='Entre no painel para consultar os pedidos.';return;}
  if(msg)msg.textContent='Buscando pedidos registrados no banco…';
  const {data:orders,error}=await chopSupabase.from('ticket_sales_orders')
-   .select('order_code,status,total_cents,created_at')
+   .select('order_code,status,total_cents,created_at,expires_at')
    .order('created_at',{ascending:false}).limit(5000);
  if(error){
    if(msg)msg.textContent='Não foi possível consultar os pedidos: '+error.message+'. Verifique as políticas RLS de leitura para administradores.';
@@ -434,19 +437,47 @@ async function loadRealSalesDashboard(){
    return;
  }
  const list=orders||[];
- const pending=list.filter(o=>String(o.status||'').toLowerCase()==='awaiting_payment');
+ const pending=list.filter(o=>o.status==='awaiting_payment'&&(!o.expires_at||new Date(o.expires_at)>new Date()));
  const brl=v=>(Number(v||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  countEl.textContent=String(list.length);
  pendingEl.textContent=String(pending.length);
  pendingAmountEl.textContent='Valor pendente: '+brl(pending.reduce((sum,o)=>sum+Number(o.total_cents||0),0));
  if(list.length){
    lastOrderEl.textContent=String(list[0].order_code||'Pedido recente');
-   lastStatusEl.textContent='Status: '+String(list[0].status||'não informado');
+   const st={paid:'pago',awaiting_payment:'aguardando pagamento',expired:'expirado',canceled:'cancelado',refunded:'estornado'};lastStatusEl.textContent='Status: '+(st[list[0].status]||list[0].status||'não informado')+' · '+new Date(list[0].created_at).toLocaleString('pt-BR');
  }else{
    lastOrderEl.textContent='Nenhum';lastStatusEl.textContent='Ainda não há pedidos.';
  }
  if(msg)msg.textContent='Atualizado com dados reais do Supabase. Pedidos pendentes não são faturamento.';
 }
+async function loadOverviewStats(){
+ const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
+ if(!chopAuthUser)return;
+ const [lot,gate,ord]=await Promise.all([
+  chopSupabase.rpc('get_ticket_lot_status'),
+  chopSupabase.rpc('gate_stats'),
+  chopSupabase.from('ticket_sales_orders').select('status,ticket_lot,participant_count').eq('status','paid').limit(5000)
+ ]);
+ const L=lot.data||{},qty=Array.isArray(L.lot_quantities)?L.lot_quantities.map(Number):[],paidPeople=Number(L.paid_confirmed_participants||0);
+ set('kPeople',lot.error?'—':paidPeople.toLocaleString('pt-BR'));
+ set('kPeopleNote',lot.error?'Sem permissão':'de '+Number(L.total_capacity||qty.reduce((a,b)=>a+b,0)).toLocaleString('pt-BR')+' ingressos planejados');
+ if(!lot.error&&qty.length){
+  const cur=Math.max(1,Math.min(qty.length,Number(L.displayed_lot||1))),cap=qty.slice(0,cur).reduce((a,b)=>a+b,0),left=Math.max(0,cap-paidPeople);
+  set('kLotLeft',left.toLocaleString('pt-BR'));set('kLotNote',cur+'º lote · '+(L.mode==='manual'?'virada manual':'virada automática'));
+ }else{set('kLotLeft','—');set('kLotNote','Sem dados de lote')}
+ if(!gate.error&&gate.data){set('kCheck',Number(gate.data.redeemed||0).toLocaleString('pt-BR'));set('kCheckNote','de '+Number(gate.data.total||0).toLocaleString('pt-BR')+' ingressos emitidos')}
+ else{set('kCheck','—');set('kCheckNote','Sem permissão de portaria')}
+ const bars=document.getElementById('lotBars');
+ if(bars){
+  if(ord.error||!qty.length){bars.innerHTML='<p class="muted">Sem dados de vendas por lote.</p>'}
+  else{
+   const per=qty.map(()=>0);(ord.data||[]).forEach(o=>{const i=Number(o.ticket_lot)-1;if(i>=0&&i<per.length)per[i]+=Number(o.participant_count||0)});
+   bars.innerHTML=qty.map((q,i)=>{const pct=q?Math.min(100,Math.round(per[i]/q*100)):0;return `<div class="barrow">Lote ${i+1}<div class="bar"><i style="width:${pct}%"></i></div>${per[i]} / ${q}</div>`}).join('');
+   set('lotBarsNote','Participantes pagos em cada lote, comparados à quantidade planejada.');
+  }
+ }
+}
+function refreshOverview(){loadOverviewStats();loadRealPaymentDashboard();loadRealSalesDashboard()}
 async function loadRealPaymentDashboard(){
  const status=document.getElementById('realPaymentStatus');
  const message=document.getElementById('paidPaymentMessage');
@@ -457,16 +488,17 @@ async function loadRealPaymentDashboard(){
  if(status)status.textContent='Carregando dados reais…';
  try{
   const [paymentsResult,ordersResult]=await Promise.all([
-   chopSupabase.from('ticket_sales_payments').select('amount_cents,status,payment_method,raw_confirmation,created_at').order('created_at',{ascending:false}).limit(5000),
-   chopSupabase.from('ticket_sales_orders').select('status,total_cents').order('created_at',{ascending:false}).limit(5000)
+   chopSupabase.from('ticket_sales_payments').select('order_id,amount_cents,status,payment_method,raw_confirmation,created_at').order('created_at',{ascending:false}).limit(5000),
+   chopSupabase.from('ticket_sales_orders').select('id,status,total_cents,expires_at').order('created_at',{ascending:false}).limit(5000)
   ]);
   if(paymentsResult.error)throw paymentsResult.error;
   if(ordersResult.error)throw ordersResult.error;
   const payments=paymentsResult.data||[];
   const orders=ordersResult.data||[];
-  const paid=payments.filter(p=>String(p.status||'').toLowerCase()==='paid');
-  const pending=orders.filter(o=>['awaiting_payment','pending_payment'].includes(String(o.status||'').toLowerCase()));
-  const canceled=payments.filter(p=>['refunded','canceled','failed'].includes(String(p.status||'').toLowerCase()));
+  const paidOrderIds=new Set(orders.filter(o=>o.status==='paid').map(o=>o.id));
+  const paid=payments.filter(p=>String(p.status||'').toLowerCase()==='paid'&&paidOrderIds.has(p.order_id));
+  const pending=orders.filter(o=>o.status==='awaiting_payment'&&(!o.expires_at||new Date(o.expires_at)>new Date()));
+  const canceled=orders.filter(o=>['refunded','canceled'].includes(String(o.status||'').toLowerCase()));
   const methodOf=p=>{
    const raw=p.raw_confirmation||{};
    const capture=String(raw.capture_method||raw.payment_method||raw.payment_type||'').toLowerCase();
@@ -483,13 +515,14 @@ async function loadRealPaymentDashboard(){
   set('paidCreditCount',String(groups.credit.length));set('paidDebitCount',String(groups.debit.length));set('paidPixCount',String(groups.pix.length));set('paidApprovedCount',String(paid.length));set('paidPendingCount',String(pending.length));set('paidRefundCount',String(canceled.length));
   // InfinitePay payment_check/webhook confirma o valor bruto; taxas não são gravadas
   // no schema atual, então não mostramos estimativas como se fossem taxas reais.
-  set('paidCreditFees','não informado');set('paidDebitFees','não informado');set('paidFeeTotal','não informado');
+  const extra=p=>{const r=p.raw_confirmation||{};const pa=Number(r.paid_amount),am=Number(r.amount||p.amount_cents);return Number.isFinite(pa)&&Number.isFinite(am)&&pa>am?pa-am:0};
+  set('paidCreditFees',brl(groups.credit.reduce((t,p)=>t+extra(p),0)));set('paidDebitFees','—');set('paidFeeTotal',brl(paid.reduce((t,p)=>t+extra(p),0)));
   set('overviewPaidRevenue',brl(total));
   set('overviewPaidRevenueNote',paid.length+' pagamento(s) confirmado(s)');
   set('paidTotalNote',paid.length+' transação(ões) aprovada(s)');
   if(status)status.textContent='Dados reais atualizados';
   set('paymentIntegrationBadge','InfinitePay conectada · dados confirmados');
-  if(message)message.textContent='Valores brutos confirmados consultados no Supabase. Taxas da InfinitePay não estão disponíveis no registro atual. O tipo débito só será separado se a InfinitePay devolver debit_card; os demais pagamentos por cartão aparecem em crédito/cartão.';
+  if(message)message.textContent='Valores dos ingressos em pedidos pagos. "Juros pagos pelos clientes" é o acréscimo do parcelamento a partir de 4x, que a InfinitePay cobra do comprador. A taxa da InfinitePay sobre cada venda não vem no registro: confira no app ou na conta da InfinitePay.';
  }catch(error){
   if(status)status.textContent='Falha ao carregar';
   set('paymentIntegrationBadge','Falha na consulta');
@@ -504,6 +537,7 @@ function enterAdminApp(){
  loadTicketPricingFromSupabase();
  loadRealSalesDashboard();
  loadRealPaymentDashboard();
+ loadOverviewStats();
  renderSponsorAdmin();
  loadAdminShirtModel();
  loadEventPreferences();
@@ -599,7 +633,7 @@ function showAdminHome(){
  const crumb=document.getElementById('crumb');if(crumb)crumb.textContent='VISÃO GERAL';
  window.scrollTo({top:0,behavior:'smooth'});
 }
-function bindAdminNav(){document.getElementById('nav')?.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));document.getElementById('crumb').textContent=b.textContent.trim().toUpperCase();if(b.dataset.page==='production')renderProductionOrders();if(b.dataset.page==='people')loadRealParticipants();if(b.dataset.page==='users')renderAdminUsers();if(b.dataset.page==='sponsors')renderSponsorAdmin();if(b.dataset.page==='gate')loadGateStats();if(b.dataset.page==='finance')loadFinance()})}
+function bindAdminNav(){document.getElementById('nav')?.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));document.getElementById('crumb').textContent=b.textContent.trim().toUpperCase();if(b.dataset.page==='production')renderProductionOrders();if(b.dataset.page==='people')loadRealParticipants();if(b.dataset.page==='users')renderAdminUsers();if(b.dataset.page==='sponsors')renderSponsorAdmin();if(b.dataset.page==='gate')loadGateStats();if(b.dataset.page==='overview')refreshOverview();if(b.dataset.page==='finance')loadFinance()})}
 async function loadGateStats(){const el=document.getElementById('gateCount');if(!el||!chopAuthUser)return;const {data,error}=await chopSupabase.rpc('gate_stats');if(error){el.textContent='—';document.getElementById('gateTotal').textContent='Sem permissão para ver as entradas.';return}el.textContent=data.redeemed;document.getElementById('gateTotal').textContent='de '+data.total+' ingressos emitidos'}
 function gateCpfDigits(v){return String(v||'').replace(/\D/g,'')}
 function filterPeople(){const q=document.getElementById('filter').value.toLowerCase();document.querySelectorAll('#peopleRows tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none')}
