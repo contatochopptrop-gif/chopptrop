@@ -699,7 +699,7 @@ async function loadRealParticipants(){
     <td><span class="tag">Pagamento aprovado</span><small class="muted">${safeText(o.order_code||'')}</small></td>
     <td>${d?'<span class="tag">QR enviado</span>':'<span class="tag red">Pendente</span>'}</td>
     <td>${d?safeText(new Date(d.sent_at).toLocaleString('pt-BR'))+' · '+(d.channel==='whatsapp_manual'?'WhatsApp':'Manual'):'—'}</td>
-    <td><button class="btn delivery-action" type="button" onclick="openParticipantTicket('${safeText(p.id)}')">Opção</button></td>
+    <td><button class="btn delivery-action" type="button" onclick="openParticipantTicket('${safeText(p.id)}')">Ingresso / QR</button></td>
    </tr>`;
   }).join('');
  }
@@ -716,16 +716,10 @@ function ensureTicketDeliveryModal(){
  if(document.getElementById('ticketDeliveryModal'))return;
  const modal=document.createElement('div');modal.id='ticketDeliveryModal';modal.className='hidden';
  modal.innerHTML=`<div class="td-card">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;color:var(--yellow)">OPÇÕES DE ENTREGA</h2><button class="btn ghost" type="button" onclick="closeTicketDelivery()">FECHAR ✕</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;color:var(--yellow)">INGRESSO DO PARTICIPANTE</h2><button class="btn ghost" type="button" onclick="closeTicketDelivery()">FECHAR ✕</button></div>
   <p id="tdParticipant" class="muted">Carregando ingresso…</p>
   <div id="tdQr" class="td-qr"><span style="color:#111">Gerando QR Code…</span></div>
   <p id="tdOrder" class="muted" style="text-align:center"></p>
-  <section style="border:1px solid #454545;border-radius:10px;padding:14px;margin:14px 0">
-   <h3 style="margin:0 0 8px;color:var(--yellow)">ENTREGA DA CAMISETA</h3>
-   <p id="tdShirtInfo" class="muted">Tamanho: — · Status: pendente</p>
-   <button id="tdShirtToggle" class="btn ghost full" type="button" onclick="toggleShirtDelivery()">MARCAR CAMISETA COMO ENTREGUE</button>
-   <p id="tdShirtMessage" class="muted" aria-live="polite"></p>
-  </section>
   <h3 style="color:var(--yellow);margin:10px 0">INGRESSO / QR CODE</h3>
   <div class="td-actions">
    <button class="btn" type="button" onclick="downloadTicketQr()">Baixar QR PNG</button>
