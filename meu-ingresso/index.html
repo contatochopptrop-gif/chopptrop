@@ -43,6 +43,7 @@ h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:upperca
 .ticket-head b{display:block;font:900 20px 'Barlow Condensed';letter-spacing:1px}
 .ticket-head small{color:var(--yellow);font-size:10px;font-weight:800;letter-spacing:1.5px}
 .ticket-body{padding:18px 18px 8px;text-align:center}
+.who{display:inline-block;margin:0 0 10px;padding:5px 10px;border-radius:999px;background:#111;color:#f3c51b;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
 .ticket-name{font:900 28px/1.05 'Barlow Condensed';text-transform:uppercase;margin:0 0 4px;word-break:break-word}
 .ticket-sub{font-size:13px;color:#555;margin:0 0 14px}
 .qr{display:grid;place-items:center;padding:12px;margin:0 auto;width:max-content;max-width:100%;border:2px dashed #ddd;border-radius:12px}
@@ -90,6 +91,7 @@ h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:upperca
     <li>Leve um <b>documento oficial com foto</b>. Evento para maiores de 18 anos.</li>
     <li>Sábado, <b>06/02/2027</b>, a partir das 16h, no Campo SER 25 de Julho, em Arabutã/SC.</li>
     <li>Dica: toque em <b>Salvar imagem</b> para ter o ingresso mesmo sem internet.</li>
+    <li>No <b>casal</b>, cada pessoa entra com o próprio QR Code. Se for chegar separado, envie a imagem do ingresso para o(a) parceiro(a).</li>
    </ul>
   </div>
   <button class="btn btn-ghost again" type="button" id="againBtn">Consultar outro CPF</button>
@@ -144,7 +146,7 @@ function renderTickets(list){
   else if(!paid&&t.checkout_url)actions=`<div class="ticket-actions"><a class="btn btn-yellow" href="${esc(t.checkout_url)}" rel="noopener">Concluir pagamento</a><p style="margin:0;font-size:12px;color:#666;text-align:center">Pedido válido até ${esc(fmtDateTime(t.expires_at))}</p></div>`;
   const el=document.createElement('article');el.className='ticket';
   el.innerHTML=`<div class="ticket-head"><img src="../assets/logo.webp" alt=""><div><b>CHOPPTROP KERB FEST</b><small>06 FEV 2027 • ARABUTÃ/SC</small></div></div>
-   <div class="ticket-body"><h2 class="ticket-name">${esc(t.name)}</h2><p class="ticket-sub">Ingresso ${esc(MODALITY[t.modality]||t.modality)} · ${esc(t.ticket_lot)}º lote</p>
+   <div class="ticket-body">${t.modality==='CASAL'?`<span class="who">${t.is_self?'Seu ingresso':'Ingresso do(a) parceiro(a)'}</span>`:''}<h2 class="ticket-name">${esc(t.name)}</h2><p class="ticket-sub">Ingresso ${esc(MODALITY[t.modality]||t.modality)} · ${esc(t.ticket_lot)}º lote</p>
    ${paid&&t.qr&&!canceled&&!used?`<div class="qr" id="qr${i}" aria-label="QR Code do ingresso"></div>`:''}${status}</div>
    <div class="ticket-info"><div><span>Pedido</span><b>${esc(t.order_code)}</b></div><div><span>Camiseta</span><b>${esc(t.shirt_size||'—')}</b></div><div><span>Entrada</span><b>A partir das 16h</b></div><div><span>Valor do pedido</span><b>${esc(brl(t.total_cents))}</b></div></div>${actions}`;
   box.appendChild(el);

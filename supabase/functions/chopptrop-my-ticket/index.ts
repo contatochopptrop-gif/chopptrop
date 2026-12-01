@@ -129,6 +129,7 @@ Deno.serve(async (req) => {
       else console.error("Hash do ingresso não confere:", t.order_code);
     }
     tickets.push({
+      is_self: t.is_self === true,
       name: t.name,
       shirt_size: t.shirt_size,
       order_code: t.order_code,
