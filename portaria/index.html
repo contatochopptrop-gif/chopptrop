@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Portaria · CHOPPTROP Kerb Fest 2027</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#090909">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../assets/logo-icon.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Montserrat:wght@500;600;700;800;900&display=swap');
+:root{--bg:#090909;--panel:#171717;--line:#333;--text:#f7f5ef;--muted:#b8b5ad;--yellow:#f3c51b;--red:#d92d25;--green:#1f9d55;--orange:#e07b12}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}
+.hidden{display:none!important}
+h1,h2,.big{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.5px}
+
+/* login */
+.login{min-height:100%;display:grid;place-items:center;padding:24px}
+.login-box{width:100%;max-width:380px;text-align:center}
+.login-box img{width:96px;height:96px;border-radius:50%;background:#fff;border:4px solid var(--yellow)}
+.login-box h1{font-size:40px;margin:14px 0 4px}
+.login-box p{color:var(--muted);font-size:14px;margin:0 0 20px}
+.field{display:block;text-align:left;font-size:13px;color:var(--muted);margin:12px 0}
+.field input{display:block;width:100%;margin-top:6px;padding:15px;font-size:16px;background:#0d0d0d;color:#fff;border:1px solid #444;border-radius:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:10px;font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.5px}
+.btn-yellow{background:var(--yellow);color:#111}
+.btn-ghost{background:#222;color:#fff;border:1px solid #444}
+.err{color:#ff938c;font-size:14px;min-height:20px;margin-top:10px}
+
+/* app */
+.app{display:flex;flex-direction:column;min-height:100%;padding-bottom:env(safe-area-inset-bottom)}
+.top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);background:#0c0c0c}
+.top img{width:40px;height:40px;border-radius:50%;background:#fff}
+.top .who{flex:1;min-width:0}
+.top .who b{display:block;font-size:14px}
+.top .who small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{background:none;border:1px solid #444;color:#ddd;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700}
+.counter{display:flex;align-items:baseline;justify-content:center;gap:8px;padding:10px;background:#141209;border-bottom:1px solid #3a3210}
+.counter strong{font:900 30px 'Barlow Condensed';color:var(--yellow)}
+.counter span{color:var(--muted);font-size:13px}
+.net{display:none;background:var(--red);color:#fff;text-align:center;font-weight:800;font-size:13px;padding:8px}
+.net.show{display:block}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 0}
+.tabs button{min-height:46px;border-radius:9px;border:1px solid #444;background:#151515;color:#ddd;font-weight:800;font-size:13px;text-transform:uppercase}
+.tabs button.active{background:var(--yellow);color:#111;border-color:var(--yellow)}
+.pane{padding:14px;flex:1}
+
+.scanner{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;background:#000;border-radius:14px;overflow:hidden;border:1px solid #333}
+.scanner video{width:100%;height:100%;object-fit:cover;display:block}
+.scanner .frame{position:absolute;inset:18%;border:4px solid var(--yellow);border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+.scanner .hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 4px #000}
+.scanner .start{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+.scanner .start p{color:var(--muted);font-size:14px;margin:12px 0 0}
+.scan-tools{display:flex;gap:8px;margin-top:10px}
+.scan-tools .btn{min-height:46px;font-size:12px}
+
+.cpf-row{display:flex;gap:8px}
+.cpf-row input{flex:1;min-width:0;padding:15px;font-size:20px;letter-spacing:1px;background:#0d0d0d;color:#fff;border:1px solid #444;border-radius:10px}
+.cpf-row .btn{width:auto;flex:0 0 auto;padding:0 18px}
+.cpf-results{margin-top:14px;display:grid;gap:10px}
+.cpf-card{background:var(--panel);border:1px solid #3a3a3a;border-radius:12px;padding:14px}
+.cpf-card b{display:block;font-size:17px}
+.cpf-card small{display:block;color:var(--muted);margin:4px 0 10px;font-size:13px}
+.tag{display:inline-block;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800;text-transform:uppercase}
+.tag.ok{background:#1f3b29;color:#7ee0a3}.tag.used{background:#3b1f1f;color:#ff9c96}.tag.np{background:#3b2f1a;color:#ffc46b}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px}
+
+/* resultado em tela cheia */
+.result{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));color:#fff}
+.result.success{background:var(--green)}.result.used,.result.denied{background:var(--red)}.result.unknown{background:var(--orange)}
+.result .icon{font:900 96px/1 'Barlow Condensed';margin-bottom:6px}
+.result .big{font-size:clamp(40px,11vw,64px);line-height:.95;margin:0}
+.result .name{font-size:clamp(22px,6.5vw,32px);font-weight:900;margin:18px 0 6px;line-height:1.15;word-break:break-word}
+.result .detail{font-size:16px;font-weight:600;opacity:.95;line-height:1.5}
+.result .shirt{margin-top:16px;background:rgba(0,0,0,.25);border-radius:12px;padding:12px 18px;font-size:18px;font-weight:800}
+.result .shirt strong{font:900 36px 'Barlow Condensed';display:block}
+.result .btn{margin-top:26px;max-width:360px;background:#fff;color:#111;min-height:60px;font-size:17px}
+.result .auto{font-size:12px;opacity:.85;margin-top:10px;min-height:16px}
+.busy{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:grid;place-items:center;font-weight:800}
+</style>
+</head>
+<body>
+
+<section id="loginView" class="login">
+ <div class="login-box">
+  <img src="../assets/logo.webp" alt="Logo CHOPPTROP">
+  <h1>Portaria</h1>
+  <p>CHOPPTROP Kerb Fest 2027 · acesso da equipe</p>
+  <form id="loginForm" autocomplete="on">
+   <label class="field">E-mail<input id="email" type="email" autocomplete="username" required></label>
+   <label class="field">Senha<input id="password" type="password" autocomplete="current-password" required></label>
+   <button class="btn btn-yellow" id="loginBtn" type="submit">Entrar</button>
+  </form>
+  <div class="err" id="loginErr" role="alert"></div>
+ </div>
+</section>
+
+<section id="appView" class="app hidden">
+ <header class="top">
+  <img src="../assets/logo.webp" alt="">
+  <div class="who"><b>Portaria</b><small id="operator">—</small></div>
+  <button type="button" id="logoutBtn">Sair</button>
+ </header>
+ <div class="net" id="netBanner">Sem internet: as entradas não podem ser validadas agora</div>
+ <div class="counter"><strong id="statRedeemed">—</strong><span>de <b id="statTotal">—</b> ingressos já entraram</span></div>
+ <nav class="tabs">
+  <button type="button" class="active" data-tab="qr">Ler QR Code</button>
+  <button type="button" data-tab="cpf">Buscar CPF</button>
+ </nav>
+
+ <div class="pane" id="paneQr">
+  <div class="scanner">
+   <video id="video" playsinline muted></video>
+   <div class="frame hidden" id="frame"></div>
+   <div class="hint hidden" id="scanHint">Aponte para o QR Code do ingresso</div>
+   <div class="start" id="startBox">
+    <div>
+     <button class="btn btn-yellow" type="button" id="startCam">Abrir câmera</button>
+     <p>Permita o acesso à câmera quando o celular pedir.</p>
+    </div>
+   </div>
+  </div>
+  <div class="scan-tools">
+   <button class="btn btn-ghost hidden" type="button" id="torchBtn">Lanterna</button>
+   <button class="btn btn-ghost hidden" type="button" id="stopCam">Pausar câmera</button>
+  </div>
+  <p class="note">Cada ingresso libera uma única entrada. Se o QR não ler (tela quebrada ou brilho baixo), use <b>Buscar CPF</b> e confira o documento com foto.</p>
+ </div>
+
+ <div class="pane hidden" id="paneCpf">
+  <form class="cpf-row" id="cpfForm">
+   <input id="cpfInput" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" aria-label="CPF do participante">
+   <button class="btn btn-yellow" type="submit">Buscar</button>
+  </form>
+  <div class="cpf-results" id="cpfResults"></div>
+  <p class="note">Confira o nome com um documento oficial com foto antes de liberar.</p>
+ </div>
+</section>
+
+<div class="result hidden" id="result" role="alertdialog" aria-live="assertive">
+ <div class="icon" id="rIcon"></div>
+ <h2 class="big" id="rTitle"></h2>
+ <div class="name" id="rName"></div>
+ <div class="detail" id="rDetail"></div>
+ <div class="shirt hidden" id="rShirt">Camiseta<strong id="rShirtSize"></strong></div>
+ <button class="btn" type="button" id="rNext">Próximo</button>
+ <div class="auto" id="rAuto"></div>
+</div>
+<div class="busy hidden" id="busy">Validando…</div>
+
+<canvas id="canvas" class="hidden"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+const SUPABASE_URL='https://cmbfzkydqyqmoeaplmde.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_2HddSkUtQU621mPacB_u8w_GiA9Womc';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+const MODALITY={MASC:'Masculino',FEM:'Feminino',CASAL:'Casal'};
+let stream=null,scanning=false,busy=false,lastToken='',lastTokenAt=0,autoTimer=null,wakeLock=null,statsTimer=null;
+
+/* ---------- login ---------- */
+async function enter(user){
+ const {data:profile}=await sb.from('profiles').select('full_name,email,role,is_active').eq('id',user.id).maybeSingle();
+ const {error}=await sb.rpc('gate_stats');
+ if(error){await sb.auth.signOut();throw new Error('Seu usuário não tem permissão para a portaria. Peça ao administrador.')}
+ $('operator').textContent=(profile?.full_name||profile?.email||user.email)+' · '+(profile?.role||'equipe');
+ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+ refreshStats();clearInterval(statsTimer);statsTimer=setInterval(refreshStats,20000);
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('loginErr').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Entrando…';
+ try{
+  const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim().toLowerCase(),password:$('password').value});
+  if(error)throw new Error(error.message==='Invalid login credentials'?'E-mail ou senha incorretos.':error.message);
+  await enter(data.user);
+ }catch(err){$('loginErr').textContent=err.message||'Não foi possível entrar.'}
+ finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Entrar'}
+});
+$('logoutBtn').addEventListener('click',async()=>{if(!confirm('Sair da portaria neste aparelho?'))return;stopCamera();clearInterval(statsTimer);await sb.auth.signOut();location.reload()});
+(async()=>{const {data}=await sb.auth.getSession();if(data?.session?.user){try{await enter(data.session.user)}catch(e){$('loginErr').textContent=e.message}}})();
+
+/* ---------- contador e rede ---------- */
+async function refreshStats(){
+ const {data,error}=await sb.rpc('gate_stats');
+ if(!error&&data){$('statRedeemed').textContent=data.redeemed;$('statTotal').textContent=data.total}
+}
+function updateNet(){$('netBanner').classList.toggle('show',!navigator.onLine)}
+addEventListener('online',updateNet);addEventListener('offline',updateNet);updateNet();
+
+/* ---------- abas ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));
+ const qr=b.dataset.tab==='qr';$('paneQr').classList.toggle('hidden',!qr);$('paneCpf').classList.toggle('hidden',qr);
+ if(qr){if(!stream)return;scanning=true;tick()}else{scanning=false;setTimeout(()=>$('cpfInput').focus(),50)}
+}));
+
+/* ---------- câmera e leitura ---------- */
+async function startCamera(){
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+ }catch(e){alert('Não foi possível abrir a câmera. Verifique se a permissão foi liberada nas configurações do navegador.');return}
+ const v=$('video');v.srcObject=stream;await v.play();
+ $('startBox').classList.add('hidden');$('frame').classList.remove('hidden');$('scanHint').classList.remove('hidden');$('stopCam').classList.remove('hidden');
+ const track=stream.getVideoTracks()[0],caps=track.getCapabilities?track.getCapabilities():{};
+ $('torchBtn').classList.toggle('hidden',!caps.torch);
+ try{wakeLock=await navigator.wakeLock?.request('screen')}catch(_){}
+ scanning=true;tick();
+}
+function stopCamera(){
+ scanning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ $('startBox').classList.remove('hidden');$('frame').classList.add('hidden');$('scanHint').classList.add('hidden');$('stopCam').classList.add('hidden');$('torchBtn').classList.add('hidden');
+ try{wakeLock?.release()}catch(_){}wakeLock=null;
+}
+$('startCam').addEventListener('click',startCamera);$('stopCam').addEventListener('click',stopCamera);
+let torchOn=false;
+$('torchBtn').addEventListener('click',async()=>{try{torchOn=!torchOn;await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:torchOn}]});$('torchBtn').textContent=torchOn?'Desligar lanterna':'Lanterna'}catch(_){}});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&stream&&!wakeLock){try{wakeLock=await navigator.wakeLock?.request('screen')}catch(_){}}});
+
+let lastScan=0;
+function tick(){
+ if(!scanning||!stream)return;
+ const now=performance.now();
+ if(!busy&&now-lastScan>140){
+  lastScan=now;
+  const v=$('video');
+  if(v.readyState===v.HAVE_ENOUGH_DATA){
+   const c=$('canvas'),w=640,h=Math.round(v.videoHeight*640/v.videoWidth);c.width=w;c.height=h;
+   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(v,0,0,w,h);
+   const code=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
+   if(code&&code.data){handleToken(code.data.trim())}
+  }
+ }
+ requestAnimationFrame(tick);
+}
+async function handleToken(token){
+ // evita reler o mesmo QR logo após a liberação (que viraria "já utilizado")
+ if(token===lastToken&&Date.now()-lastTokenAt<6000)return;
+ lastToken=token;lastTokenAt=Date.now();
+ await validate({p_token:token});
+}
+
+/* ---------- validação no banco ---------- */
+async function validate(args){
+ if(busy)return;busy=true;scanning=false;$('busy').classList.remove('hidden');
+ try{
+  if(!navigator.onLine)throw new Error('offline');
+  const {data,error}=await sb.rpc('gate_checkin',args);
+  if(error)throw error;
+  showResult(data||{result:'not_found'});
+  refreshStats();
+ }catch(e){
+  showResult({result:'error',message:e.message==='offline'?'Sem internet. Tente de novo em instantes.':(e.message||'Falha ao validar.')});
+ }finally{busy=false;$('busy').classList.add('hidden')}
+}
+function fmtTime(iso){if(!iso)return '';const d=new Date(iso);return d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+(d.toDateString()!==new Date().toDateString()?' de '+d.toLocaleDateString('pt-BR'):'')}
+function feedback(ok){
+ try{navigator.vibrate?.(ok?120:[220,90,220])}catch(_){}
+ try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=ok?880:220;o.type=ok?'sine':'square';g.gain.value=.15;o.start();o.stop(a.currentTime+(ok?.18:.45));o.onended=()=>a.close()}catch(_){}
+}
+function showResult(r){
+ const box=$('result');box.className='result';clearTimeout(autoTimer);$('rAuto').textContent='';
+ $('rShirt').classList.add('hidden');$('rName').textContent=r.name||'';$('rDetail').textContent='';
+ const mod=MODALITY[r.modality]||r.modality||'';
+ if(r.result==='success'){
+  box.classList.add('success');$('rIcon').textContent='✓';$('rTitle').textContent='Entrada liberada';
+  $('rDetail').textContent=[mod&&('Ingresso '+mod),r.order_code&&('Pedido '+r.order_code)].filter(Boolean).join(' · ');
+  if(r.shirt_size){$('rShirtSize').textContent=r.shirt_size;$('rShirt').classList.remove('hidden')}
+  feedback(true);
+  let s=4;$('rAuto').textContent='Voltando para a câmera em '+s+'s';
+  autoTimer=setInterval(()=>{s--;if(s<=0){closeResult()}else $('rAuto').textContent='Voltando para a câmera em '+s+'s'},1000);
+ }else if(r.result==='already_redeemed'){
+  box.classList.add('used');$('rIcon').textContent='✕';$('rTitle').textContent='Já utilizado';
+  $('rDetail').textContent='Entrou às '+fmtTime(r.redeemed_at)+(r.redeemed_by?' · liberado por '+r.redeemed_by:'')+'. Não liberar.';
+  feedback(false);
+ }else if(r.result==='not_paid'||r.result==='canceled'){
+  box.classList.add('denied');$('rIcon').textContent='✕';$('rTitle').textContent=r.result==='canceled'?'Ingresso cancelado':'Pagamento não confirmado';
+  $('rDetail').textContent='Não liberar a entrada. Encaminhe para a organização'+(r.order_code?' (pedido '+r.order_code+')':'')+'.';
+  feedback(false);
+ }else if(r.result==='error'){
+  box.classList.add('unknown');$('rIcon').textContent='!';$('rTitle').textContent='Não foi possível validar';$('rDetail').textContent=r.message;feedback(false);
+ }else{
+  box.classList.add('unknown');$('rIcon').textContent='?';$('rTitle').textContent='QR Code não reconhecido';
+  $('rDetail').textContent='Este código não é um ingresso CHOPPTROP válido. Peça o ingresso correto ou busque pelo CPF.';feedback(false);
+ }
+ box.classList.remove('hidden');$('rNext').focus();
+}
+function closeResult(){
+ clearInterval(autoTimer);clearTimeout(autoTimer);$('result').classList.add('hidden');
+ if(!$('paneQr').classList.contains('hidden')&&stream){scanning=true;tick()}
+ if(!$('paneCpf').classList.contains('hidden')){searchCpf()}
+}
+$('rNext').addEventListener('click',closeResult);
+
+/* ---------- busca por CPF ---------- */
+$('cpfInput').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
+$('cpfForm').addEventListener('submit',e=>{e.preventDefault();searchCpf()});
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function searchCpf(){
+ const cpf=$('cpfInput').value.replace(/\D/g,''),out=$('cpfResults');
+ if(cpf.length!==11){out.innerHTML='<p class="note">Digite os 11 números do CPF.</p>';return}
+ out.innerHTML='<p class="note">Buscando…</p>';
+ const {data,error}=await sb.rpc('gate_find_by_cpf',{p_cpf:cpf});
+ if(error){out.innerHTML='<p class="note">Erro na busca: '+esc(error.message)+'</p>';return}
+ if(!data?.length){out.innerHTML='<p class="note"><b>Nenhum ingresso pago encontrado para este CPF.</b> Não liberar. Encaminhe para a organização.</p>';return}
+ out.innerHTML=data.map(t=>{
+  const paid=t.order_status==='paid'&&t.ticket_id,used=t.ticket_status==='redeemed',canceled=t.ticket_status==='canceled';
+  const tag=used?'<span class="tag used">Já entrou às '+esc(fmtTime(t.redeemed_at))+'</span>':canceled?'<span class="tag used">Cancelado</span>':paid?'<span class="tag ok">Pago · pode entrar</span>':'<span class="tag np">Pagamento não confirmado</span>';
+  const btn=paid&&!used&&!canceled?`<button class="btn btn-yellow" type="button" data-ticket="${esc(t.ticket_id)}" data-name="${esc(t.name)}" style="margin-top:12px">Liberar entrada</button>`:'';
+  return `<div class="cpf-card"><b>${esc(t.name)}</b><small>${esc(MODALITY[t.modality]||t.modality||'')} · Pedido ${esc(t.order_code)}${t.shirt_size?' · Camiseta '+esc(t.shirt_size):''}</small>${tag}${btn}</div>`;
+ }).join('');
+ out.querySelectorAll('button[data-ticket]').forEach(b=>b.addEventListener('click',()=>{
+  if(!confirm('Conferiu o documento com foto de '+b.dataset.name+'?\n\nToque em OK para liberar a entrada.'))return;
+  validate({p_ticket_id:b.dataset.ticket});
+ }));
+}
+</script>
+</body>
+</html>
