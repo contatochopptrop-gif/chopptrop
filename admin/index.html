@@ -146,6 +146,9 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 
 #lotBars .barrow{white-space:nowrap}
 #overview .payment-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* menu do topo no computador: nunca cortar o primeiro item */
+@media(min-width:1101px){.side{gap:16px!important}.side .nav{justify-content:flex-start!important;gap:2px!important;overflow-x:auto}.side .nav>button:first-child{margin-left:auto}.side .nav button{padding:10px 9px!important;letter-spacing:.1px!important}}
 </style></head><body>
 <div class="login-wrap" id="loginScreen"><div class="login">
 <div class="logo"><img alt="Logo CHOPPTROP" class="admin-logo-img" src="../assets/logo.webp"/><div>CHOPPTROP<small>KERB FEST · ADMIN</small></div></div>
