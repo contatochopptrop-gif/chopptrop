@@ -213,32 +213,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 <section class="page hidden" id="finance"><div class="pagehead"><div><h1>Financeiro</h1><div class="muted">Vendas pagas, patrocínios negociados e despesas, direto do banco.</div></div><button class="btn ghost" type="button" onclick="loadFinance()">Atualizar</button></div><div class="grid"><div class="card kpi"><span>Receita de ingressos</span><strong id="finRevenue">—</strong><em id="finRevenueNote"></em></div><div class="card kpi"><span>Patrocínios</span><strong id="finSponsors">—</strong><em id="finSponsorsNote"></em></div><div class="card kpi"><span>Despesas</span><strong id="finExpenses">—</strong><em id="finExpensesNote"></em></div><div class="card kpi"><span>Saldo estimado</span><strong id="finBalance">—</strong><em>Receita + patrocínios − despesas</em></div></div><div class="card section"><h2>Lançar despesa</h2><div class="management-form"><div class="finance-field"><label>Descrição</label><input id="expDesc" maxlength="160" placeholder="Ex.: aluguel de estrutura"/></div><div class="finance-field"><label>Categoria</label><select id="expCat"><option>Estrutura</option><option>Bebidas</option><option>Camisetas</option><option>Música e som</option><option>Marketing</option><option>Equipe</option><option>Taxas</option><option>Outros</option></select></div><div class="finance-field"><label>Valor (R$)</label><input id="expValue" inputmode="decimal" min="0" placeholder="0,00" step="0.01" type="number"/></div><div class="finance-field"><label>Data</label><input id="expDate" type="date"/></div><div class="finance-field"><label>Forma de pagamento</label><select id="expMethod"><option value="">—</option><option>Pix</option><option>Dinheiro</option><option>Cartão</option><option>Transferência</option><option>Boleto</option></select></div><div class="finance-field"><label>Observações (opcional)</label><input id="expNotes" maxlength="300" placeholder="Fornecedor, nota fiscal…"/></div></div><button class="btn" type="button" id="expSaveBtn" onclick="addExpense()">Lançar despesa</button><p id="expMsg" class="muted" aria-live="polite"></p></div><div class="card section"><div class="pagehead" style="margin:0 0 8px"><h2 style="margin:0">Despesas lançadas</h2><button class="btn ghost" type="button" onclick="exportExpensesCSV()">Exportar CSV</button></div><p class="muted" id="finByCategory"></p><div class="tablewrap"><table class="table"><thead><tr><th>Descrição</th><th>Categoria</th><th>Data</th><th>Pagamento</th><th>Valor</th><th></th></tr></thead><tbody id="expenseRows"><tr><td colspan="6" class="muted">Entre no painel para ver o financeiro.</td></tr></tbody></table></div></div></section>
 <section class="page hidden" id="sponsors"><div class="pagehead"><div><h1>Apoiadores</h1><div class="muted">Cadastre nome, segmento, valor negociado e logo. O valor é privado; a marca aparece no site público.</div></div></div><div class="card"><h2>Novo apoiador</h2><div class="management-form"><div class="finance-field"><label>Nome</label><input id="spName" placeholder="Nome da empresa"/></div><div class="finance-field"><label>Segmento</label><input id="spSegment" placeholder="Ex.: bebidas"/></div><div class="finance-field"><label>Valor negociado (R$)</label><input id="spValue" min="0" step="0.01" type="number"/></div><div class="finance-field"><label>Classificação</label><select id="spType"><option value="Apoiador">Apoiador</option><option value="Master">Master</option></select></div><div class="finance-field"><label>Foto ou logo da marca</label><input id="spLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="previewSponsorLogo()"/><img id="spLogoPreview" alt="Prévia da logo" style="display:none;max-width:220px;max-height:110px;object-fit:contain;background:#fff;border-radius:8px;padding:8px"/></div></div><p class="muted">O valor negociado fica somente no administrativo. A foto/logo e o nome serão exibidos na área pública de apoiadores.</p><button class="btn" onclick="addSponsor()">Salvar apoiador</button><p id="sponsorMsg" class="muted" aria-live="polite"></p></div><div class="card section"><h2>Apoiadores cadastrados</h2><p class="muted" id="sponsorTotal"></p><div class="tablewrap"><table class="table"><thead><tr><th>Empresa</th><th>Segmento</th><th>Classificação</th><th>Valor negociado (privado)</th><th>Publicação</th><th>Ações</th></tr></thead><tbody id="sponsorRows"><tr><td class="muted" colspan="6">Entre no painel para ver os apoiadores.</td></tr></tbody></table></div></div></section>
 <section class="page hidden" id="settings"><div class="pagehead"><div><h1>Configurações</h1><div class="muted">Informações básicas do evento.</div></div></div><div class="card"><p><b>Evento:</b> CHOPPTROP Kerb Fest</p><p><b>Data:</b> 06/02/2027</p><p><b>Local:</b> Campo SER 25 de Julho, Arabutã/SC</p><p><b>Contato:</b> contatochopptrop@gmail.com</p><p><b>Faixa etária:</b> 18 anos ou mais</p><hr style="border-color:#333;margin:20px 0"/><h2>Quantidade de lotes e ingressos liberados</h2><p class="muted">Defina quantos lotes o evento terá e quantos ingressos serão disponibilizados em cada um. A soma representa a quantidade planejada de ingressos liberados.</p><div class="toolbar" style="align-items:end"><label class="finance-field">Número de lotes<select id="lotCount" class="search" onchange="renderLotCapacityFields()"><option value="1">1 lote</option><option value="2">2 lotes</option><option value="3" selected>3 lotes</option></select></label><div class="finance-field"><span class="muted">Total de ingressos liberados</span><strong id="lotCapacityTotal" style="font-size:24px;color:#f5c400">300</strong></div></div><div id="lotCapacityFields" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0"></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0"><label class="finance-field">Modo de virada<select id="lotMode" class="search"><option value="automatic">Automático — por participantes pagos e confirmados</option><option value="manual">Manual — escolha do administrador</option></select></label><div class="finance-field"><span class="muted">Participantes pagos e confirmados</span><strong id="paidConfirmedCount" style="font-size:24px;color:#f5c400">—</strong><small id="lotStatusText" class="muted">Carregando situação dos lotes...</small></div></div><button class="btn" type="button" onclick="saveLotCapacity()">Salvar quantidade e modo dos lotes</button><button class="btn ghost" type="button" onclick="refreshTicketLotStatus()">Atualizar contagem</button><p id="lotCapacityMsg" class="hint"></p><hr style="border-color:#333;margin:20px 0"/><h2>Preços e lote atual</h2><p class="muted">Altere os valores de cada modalidade e escolha manualmente qual lote será exibido no site público.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0"><div class="finance-field"><label for="manualLot">Lote anunciado no site</label><select id="manualLot" class="search"><option value="0">1º Lote</option><option value="1">2º Lote</option><option value="2">3º Lote</option></select></div></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"><div class="card"><h3>Masculino</h3><label>1º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceM0" value="235"></label><label>2º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceM1" value="245"></label><label>3º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceM2" value="255"></label></div><div class="card"><h3>Feminino</h3><label>1º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceF0" value="215"></label><label>2º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceF1" value="225"></label><label>3º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceF2" value="235"></label></div><div class="card"><h3>Casal</h3><label>1º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceC0" value="430"></label><label>2º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceC1" value="440"></label><label>3º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceC2" value="450"></label></div></div><button class="btn" type="button" onclick="saveTicketPricing()">Salvar preços e lote</button><p id="pricingMsg" class="hint"></p><hr style="border-color:#333;margin:20px 0"/><h2>Foto da camiseta oficial</h2><p class="muted">Envie uma foto do modelo da camiseta. Ela aparece no site público, na área de ingressos.</p><div class="management-form"><div class="finance-field"><label>Imagem da camiseta</label><input id="shirtModelFile" type="file" accept="image/png,image/jpeg,image/webp"/><small class="muted">Recomendado: JPG ou PNG, imagem nítida e fundo simples. Até 5 MB.</small></div></div><div id="shirtModelPreviewWrap" style="display:none;margin:14px 0"><img id="shirtModelPreview" alt="Prévia da camiseta oficial" style="max-width:260px;max-height:260px;object-fit:contain;background:#222;border:1px solid #444;border-radius:8px;padding:8px"/></div><button class="btn" type="button" onclick="saveShirtModel()">Salvar foto da camiseta</button><button class="btn ghost" type="button" onclick="removeShirtModel()">Remover foto</button><p id="shirtModelMsg" class="hint"></p><hr style="border-color:#333;margin:20px 0"/><h2>Preferências administrativas</h2><div class="toolbar"><label class="muted">WhatsApp do evento <input class="search" id="eventWhatsapp" placeholder="(00) 00000-0000"/></label><label class="muted">E-mail de contato <input class="search" id="eventEmail" value="contatochopptrop@gmail.com"/></label><label class="muted">Encerramento das vendas online <input class="search" id="salesCloseAt" type="datetime-local"/></label><button class="btn" type="button" onclick="saveEventPreferences()">Salvar preferências</button><p id="eventPreferencesMsg" class="hint" style="width:100%"></p></div></div></section>
-<section class="page hidden" id="users">
- <div class="pagehead"><div><h1>Usuários e permissões</h1><div class="muted">Consulte os usuários do Supabase e acompanhe o status de acesso. Novas contas serão criadas por convite seguro.</div></div></div>
- <div class="card">
-  <h2>Novo usuário</h2>
-  <div class="management-form">
-   <div class="finance-field"><label for="usrName">Nome completo</label><input id="usrName" placeholder="Nome da pessoa" autocomplete="off"></div>
-   <div class="finance-field"><label for="usrLogin">E-mail do novo usuário</label><input id="usrLogin" type="email" placeholder="nome@exemplo.com" autocomplete="off"></div>
-   <div class="finance-field"></div>
-   <div class="finance-field"><label for="usrRole">Função</label><select id="usrRole"><option value="Equipe">Equipe</option><option value="Financeiro">Financeiro</option><option value="Portaria">Portaria</option><option value="Personalizado">Personalizado</option></select></div>
-  </div>
-  <h3 style="margin:12px 0">Áreas permitidas</h3>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px" id="userPermissionOptions">
-   <label class="tag"><input type="checkbox" value="overview" checked> Visão geral</label>
-   <label class="tag"><input type="checkbox" value="people"> Participantes</label>
-   <label class="tag"><input type="checkbox" value="gate"> Entrada / QR Code</label>
-   <label class="tag"><input type="checkbox" value="finance"> Financeiro</label>
-   <label class="tag"><input type="checkbox" value="sponsors"> Apoiadores</label>
-   <label class="tag"><input type="checkbox" value="settings"> Configurações</label>
-   <label class="tag"><input type="checkbox" value="users"> Usuários e permissões</label>
-  </div>
-  <p class="muted" style="font-size:12px">Apenas marque as áreas necessárias. O acesso de administrador principal não pode ser removido por esta tela.</p>
-  <button class="btn" type="button" onclick="createAdminUser()">Salvar usuário</button><p id="userAdminMsg" class="muted" aria-live="polite"></p>
- </div>
- <div class="card section"><h2>Usuários cadastrados</h2><div class="tablewrap"><table class="table"><thead><tr><th>Nome</th><th>Usuário</th><th>Função</th><th>Permissões</th><th>Status</th><th>Ações</th></tr></thead><tbody id="adminUserRows"><tr><td colspan="6" class="muted">Nenhum usuário adicional cadastrado.</td></tr></tbody></table></div></div>
- <div class="notice">Autenticação conectada ao Supabase. O cadastro de novas contas e a atribuição de permissões detalhadas serão habilitados por função segura no servidor. Não armazene senhas neste painel.</div>
-</section>
+<section class="page hidden" id="users"><div class="pagehead"><div><h1>Usuários e permissões</h1><div class="muted">Crie os acessos da equipe e defina o que cada pessoa pode ver e fazer.</div></div></div><div class="card"><h2 id="userFormTitle">Novo usuário</h2><div class="management-form"><div class="finance-field"><label for="usrName">Nome completo</label><input id="usrName" placeholder="Nome da pessoa" autocomplete="off"></div><div class="finance-field"><label for="usrLogin">E-mail (login)</label><input id="usrLogin" type="email" placeholder="nome@exemplo.com" autocomplete="off"></div><div class="finance-field"><label for="usrRole">Função</label><select id="usrRole" onchange="applyRolePreset()"><option value="equipe">Equipe</option><option value="financeiro">Financeiro</option><option value="portaria">Portaria</option></select></div><div class="finance-field" id="usrPassWrap"><label for="usrPass">Senha inicial</label><div style="display:flex;gap:8px"><input id="usrPass" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" style="flex:1"><button class="btn ghost" type="button" onclick="generateTempPassword()">Gerar senha</button></div></div></div><h3 style="margin:14px 0 8px">Áreas permitidas</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px" id="userPermissionOptions"><label class="tag"><input type="checkbox" value="overview"> Visão geral</label><label class="tag"><input type="checkbox" value="people"> Participantes (QR e camisetas)</label><label class="tag"><input type="checkbox" value="gate"> Portaria (validar entrada)</label><label class="tag"><input type="checkbox" value="finance"> Financeiro (despesas)</label><label class="tag"><input type="checkbox" value="sponsors"> Patrocinadores</label><label class="tag"><input type="checkbox" value="settings"> Configurações (preços, lotes, site)</label></div><p class="muted" style="font-size:12px">Ao escolher a função, as áreas são marcadas automaticamente; ajuste se precisar. A gestão de usuários fica só com o administrador principal.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="usrSaveBtn" onclick="createAdminUser()">Criar usuário</button><button class="btn ghost" type="button" id="usrCancelBtn" style="display:none" onclick="resetUserForm()">Cancelar edição</button></div><p id="userAdminMsg" class="muted" aria-live="polite"></p></div><div class="card section"><h2>Usuários cadastrados</h2><div class="tablewrap"><table class="table"><thead><tr><th>Nome</th><th>E-mail</th><th>Função</th><th>Áreas</th><th>Status</th><th>Ações</th></tr></thead><tbody id="adminUserRows"><tr><td colspan="6" class="muted">Entre como administrador para ver os usuários.</td></tr></tbody></table></div></div><div class="notice">A pessoa entra no admin (ou na portaria, pelo celular) com o e-mail e a senha que você definir. Para trocar a senha, use "Nova senha". Mudanças de permissão valem a partir do próximo login dela.</div></section>
 </main></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -401,7 +376,7 @@ async function loadChopptropProfile(authUser){
    'dashboard.view':'overview','participants.view':'people','participants.manage':'people',
    'gate.view':'gate','gate.checkin':'gate','finance.view':'finance','finance.manage':'finance',
    'sponsors.view':'sponsors','sponsors.manage':'sponsors','settings.view':'settings','settings.manage':'settings',
-   'users.manage':'users','sales.view':'overview','sales.manage':'settings','shirts.manage':'people'
+   'users.manage':'users'
   };
   permissions=[...new Set((rows||[]).map(x=>map[x.permission_key]).filter(Boolean))];
  }
@@ -549,6 +524,80 @@ function enterAdminApp(){
  const first=(chopCurrentAdminUser?.permissions||[]).find(id=>document.getElementById(id));
  if(first){const b=document.querySelector('#nav button[data-page="'+first+'"]');if(b)b.click();}
 }
+const AREA_KEYS={overview:['dashboard.view','sales.view'],people:['participants.view','participants.manage','sales.view'],gate:['gate.view','gate.checkin'],finance:['finance.view','finance.manage','sales.view'],sponsors:['sponsors.view','sponsors.manage'],settings:['settings.view','settings.manage','sales.manage']};
+const AREA_LABEL={overview:'Visão geral',people:'Participantes',gate:'Portaria',finance:'Financeiro',sponsors:'Patrocinadores',settings:'Configurações'};
+const ROLE_PRESET={equipe:['overview','people','gate'],financeiro:['overview','finance','sponsors'],portaria:['gate']};
+const ROLE_LABEL={admin:'Administrador',equipe:'Equipe',financeiro:'Financeiro',portaria:'Portaria'};
+let chopUsersCache=[],chopEditingUser=null;
+function keysToAreas(keys){const k=new Set(keys||[]);return Object.keys(AREA_KEYS).filter(a=>({overview:'dashboard.view',people:'participants.view',gate:'gate.checkin',finance:'finance.view',sponsors:'sponsors.view',settings:'settings.view'})[a]&&k.has(({overview:'dashboard.view',people:'participants.view',gate:'gate.checkin',finance:'finance.view',sponsors:'sponsors.view',settings:'settings.view'})[a]))}
+function areasToKeys(areas){return [...new Set(areas.flatMap(a=>AREA_KEYS[a]||[]))]}
+function checkedAreas(){return [...document.querySelectorAll('#userPermissionOptions input:checked')].map(i=>i.value)}
+function setCheckedAreas(list){document.querySelectorAll('#userPermissionOptions input').forEach(i=>i.checked=list.includes(i.value))}
+function applyRolePreset(){const r=document.getElementById('usrRole').value;if(ROLE_PRESET[r])setCheckedAreas(ROLE_PRESET[r])}
+function generateTempPassword(){const c='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';const a=new Uint32Array(10);crypto.getRandomValues(a);const p='Chop-'+[...a].map(x=>c[x%c.length]).join('');document.getElementById('usrPass').value=p;document.getElementById('usrPass').type='text';return p}
+async function callAdminUsers(payload){
+ const {data:sd}=await chopSupabase.auth.getSession();const token=sd?.session?.access_token;
+ if(!token)throw new Error('Sua sessão expirou. Entre novamente.');
+ const r=await fetch(SUPABASE_URL+'/functions/v1/chopptrop-admin-users',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+token},body:JSON.stringify(payload),cache:'no-store'});
+ const d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw new Error(d.error||('Erro '+r.status));return d;
+}
+function resetUserForm(){chopEditingUser=null;['usrName','usrLogin','usrPass'].forEach(id=>{const e=document.getElementById(id);e.value='';e.disabled=false});document.getElementById('usrPass').type='password';document.getElementById('usrRole').value='equipe';applyRolePreset();document.getElementById('usrPassWrap').style.display='';document.getElementById('userFormTitle').textContent='Novo usuário';document.getElementById('usrSaveBtn').textContent='Criar usuário';document.getElementById('usrCancelBtn').style.display='none'}
+async function createAdminUser(){
+ const msg=document.getElementById('userAdminMsg'),btn=document.getElementById('usrSaveBtn');
+ if(!chopCurrentAdminUser?.isRoot){msg.textContent='Somente o administrador principal gerencia usuários.';return}
+ const name=document.getElementById('usrName').value.trim(),email=document.getElementById('usrLogin').value.trim().toLowerCase(),role=document.getElementById('usrRole').value,pass=document.getElementById('usrPass').value,areas=checkedAreas();
+ if(name.length<2){msg.textContent='Informe o nome.';return}
+ if(!chopEditingUser&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent='Informe um e-mail válido.';return}
+ if(!chopEditingUser&&pass.length<8){msg.textContent='A senha inicial precisa ter pelo menos 8 caracteres. Use "Gerar senha" se preferir.';return}
+ if(!areas.length){msg.textContent='Marque pelo menos uma área.';return}
+ btn.disabled=true;msg.textContent='Salvando…';
+ try{
+  if(chopEditingUser){
+   await callAdminUsers({action:'set_permissions',user_id:chopEditingUser.id,full_name:name,role,permissions:areasToKeys(areas)});
+   msg.textContent='Permissões de '+name+' atualizadas. Valem a partir do próximo login dessa pessoa.';
+  }else{
+   await callAdminUsers({action:'create',full_name:name,email,role,password:pass,permissions:areasToKeys(areas)});
+   msg.innerHTML='Usuário criado! Passe para <b>'+escapeHtml(name)+'</b>: e-mail <b>'+escapeHtml(email)+'</b> e senha <b>'+escapeHtml(pass)+'</b>. Anote agora: a senha não aparece de novo.';
+  }
+  const keep=msg.innerHTML;resetUserForm();msg.innerHTML=keep;await renderAdminUsers();
+ }catch(e){msg.textContent='Não foi possível salvar: '+e.message}
+ finally{btn.disabled=false}
+}
+function editAdminUser(id){
+ const u=chopUsersCache.find(x=>x.id===id);if(!u)return;chopEditingUser=u;
+ document.getElementById('usrName').value=u.full_name||'';const em=document.getElementById('usrLogin');em.value=u.email;em.disabled=true;
+ document.getElementById('usrRole').value=ROLE_PRESET[u.role]?u.role:'equipe';setCheckedAreas(keysToAreas(u.perms));
+ document.getElementById('usrPassWrap').style.display='none';document.getElementById('userFormTitle').textContent='Editar '+(u.full_name||u.email);
+ document.getElementById('usrSaveBtn').textContent='Salvar alterações';document.getElementById('usrCancelBtn').style.display='';document.getElementById('userAdminMsg').textContent='';
+ document.getElementById('userFormTitle').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function resetUserPassword(id){
+ const u=chopUsersCache.find(x=>x.id===id);if(!u)return;
+ const c='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',a=new Uint32Array(10);crypto.getRandomValues(a);const sug='Chop-'+[...a].map(x=>c[x%c.length]).join('');
+ const pass=prompt('Nova senha para '+(u.full_name||u.email)+' (mínimo 8 caracteres):',sug);if(pass===null)return;
+ if(pass.length<8){alert('A senha precisa ter pelo menos 8 caracteres.');return}
+ try{await callAdminUsers({action:'reset_password',user_id:id,password:pass});alert('Senha redefinida. Passe para '+(u.full_name||u.email)+': '+pass)}catch(e){alert('Não foi possível redefinir: '+e.message)}
+}
+async function toggleSupabaseUser(id,isActive){
+ if(!chopCurrentAdminUser?.isRoot)return;
+ if(id===chopCurrentAdminUser.id){alert('Não é possível bloquear sua própria conta.');return}
+ if(!confirm(isActive?'Bloquear este usuário? Ele não consegue mais entrar até ser reativado.':'Reativar este usuário?'))return;
+ try{await callAdminUsers({action:'set_active',user_id:id,is_active:!isActive});await renderAdminUsers()}catch(e){alert('Não foi possível atualizar: '+e.message)}
+}
+async function renderAdminUsers(){
+ const body=document.getElementById('adminUserRows');if(!body)return;
+ if(!chopCurrentAdminUser?.isRoot){body.innerHTML='<tr><td colspan="6" class="muted">Acesso restrito ao administrador principal.</td></tr>';return}
+ body.innerHTML='<tr><td colspan="6" class="muted">Carregando usuários…</td></tr>';
+ const [pr,pe]=await Promise.all([chopSupabase.from('profiles').select('id,full_name,email,role,is_active').order('created_at'),chopSupabase.from('user_permissions').select('user_id,permission_key')]);
+ if(pr.error||pe.error){body.innerHTML='<tr><td colspan="6" class="muted">Erro ao carregar usuários: '+escapeHtml((pr.error||pe.error).message)+'</td></tr>';return}
+ chopUsersCache=(pr.data||[]).map(u=>({...u,perms:(pe.data||[]).filter(x=>x.user_id===u.id).map(x=>x.permission_key)}));
+ if(!chopUsersCache.length){body.innerHTML='<tr><td colspan="6" class="muted">Nenhum usuário encontrado.</td></tr>';return}
+ body.innerHTML=chopUsersCache.map(u=>{
+  const isAdm=u.role==='admin',areas=isAdm?['Todas as áreas']:keysToAreas(u.perms).map(a=>AREA_LABEL[a]);
+  const actions=isAdm?'<span class="muted">Administrador principal</span>':`<button class="btn ghost" type="button" onclick="editAdminUser('${u.id}')">Editar</button> <button class="btn ghost" type="button" onclick="resetUserPassword('${u.id}')">Nova senha</button> <button class="btn ghost" type="button" onclick="toggleSupabaseUser('${u.id}',${u.is_active?'true':'false'})">${u.is_active?'Bloquear':'Ativar'}</button>`;
+  return `<tr><td>${escapeHtml(u.full_name||'—')}</td><td>${escapeHtml(u.email)}</td><td>${escapeHtml(ROLE_LABEL[u.role]||u.role)}</td><td>${areas.length?areas.map(escapeHtml).join(', '):'<span class="tag red">Nenhuma</span>'}</td><td><span class="tag ${u.is_active?'':'red'}">${u.is_active?'Ativo':'Bloqueado'}</span></td><td style="white-space:nowrap">${actions}</td></tr>`;
+ }).join('');
+}
 function getAdminUsers(){try{return JSON.parse(localStorage.getItem('chopptrop_admin_users')||'[]')}catch(e){return []}}
 function setAdminUsers(users){localStorage.setItem('chopptrop_admin_users',JSON.stringify(users))}
 function applyAdminPermissions(){
@@ -558,38 +607,6 @@ function applyAdminPermissions(){
  const manage=chopCurrentAdminUser?.isRoot||allowed.has('users');
  const usersNav=document.querySelector('#nav button[data-page="users"]');if(usersNav)usersNav.style.display=manage?'flex':'none';
 }
-function createAdminUser(){
- const msg=document.getElementById('userAdminMsg');
- msg.textContent='O cadastro seguro de novos usuários será habilitado pela função administrativa no servidor. Por enquanto, não cadastre senhas nesta tela. Crie o usuário em Authentication > Users no Supabase e depois configure as permissões.';
-}
-async function renderAdminUsers(){
- const body=document.getElementById('adminUserRows');if(!body)return;
- if(!chopCurrentAdminUser?.isRoot){body.innerHTML='<tr><td colspan="6" class="muted">Acesso restrito ao administrador.</td></tr>';return}
- body.innerHTML='<tr><td colspan="6" class="muted">Carregando usuários do Supabase...</td></tr>';
- const {data:profiles,error}=await chopSupabase.from('profiles').select('id,full_name,email,role,is_active').order('created_at');
- if(error){body.innerHTML='<tr><td colspan="6" class="muted">Erro ao carregar usuários: '+escapeHtml(error.message)+'</td></tr>';return}
- const {data:perms,error:permError}=await chopSupabase.from('user_permissions').select('user_id,permission_key');
- if(permError){body.innerHTML='<tr><td colspan="6" class="muted">Erro ao carregar permissões: '+escapeHtml(permError.message)+'</td></tr>';return}
- if(!profiles?.length){body.innerHTML='<tr><td colspan="6" class="muted">Nenhum usuário encontrado.</td></tr>';return}
- const labels={'dashboard.view':'Visão geral','participants.view':'Participantes','participants.manage':'Gerenciar participantes','gate.view':'Portaria','gate.checkin':'Validar entrada','finance.view':'Financeiro','finance.manage':'Gerenciar financeiro','sponsors.view':'Apoiadores','sponsors.manage':'Gerenciar apoiadores','settings.view':'Configurações','settings.manage':'Gerenciar configurações','users.manage':'Usuários','sales.view':'Vendas','sales.manage':'Gerenciar vendas','shirts.manage':'Camisetas'};
- body.innerHTML=profiles.map(u=>{
-  const p=(perms||[]).filter(x=>x.user_id===u.id).map(x=>labels[x.permission_key]||x.permission_key);
-  const status=u.is_active?'Ativo':'Bloqueado';
-  const actions=u.role==='admin'?'Administrador principal':`<button class="btn ghost" onclick="toggleSupabaseUser('${u.id}',${u.is_active?'true':'false'})">${u.is_active?'Bloquear':'Ativar'}</button>`;
-  return `<tr><td>${escapeHtml(u.full_name||'—')}</td><td>${escapeHtml(u.email)}</td><td>${escapeHtml(u.role)}</td><td>${p.length?p.map(escapeHtml).join(', '): (u.role==='admin'?'Todas as permissões':'Nenhuma')}</td><td><span class="tag ${u.is_active?'':'red'}">${status}</span></td><td>${actions}</td></tr>`;
- }).join('');
-}
-async function toggleSupabaseUser(id,isActive){
- if(!chopCurrentAdminUser?.isRoot)return;
- if(id===chopCurrentAdminUser.id){alert('Não é possível bloquear sua própria conta por esta tela.');return}
- const action=isActive?'bloquear':'ativar';
- if(!confirm(`Deseja ${action} este usuário?`))return;
- const {error}=await chopSupabase.from('profiles').update({is_active:!isActive}).eq('id',id);
- if(error){alert('Não foi possível atualizar: '+error.message);return}
- renderAdminUsers();
-}
-function toggleAdminUser(){alert('O gerenciamento agora é feito pelo Supabase.');}
-function deleteAdminUser(){alert('A exclusão de contas será feita por uma função segura no servidor.');}
 
 function loginPortaria(){login();}
 async function logout(){
@@ -1099,7 +1116,7 @@ async function saveEventPreferences(){
  msg.textContent=error?'Não foi possível salvar: '+error.message:'Salvo! '+(whatsapp?'O botão de WhatsApp aparece no site. ':'Sem número, o botão de WhatsApp fica oculto. ')+(closeAt?'Vendas online até '+new Date(closeAt).toLocaleString('pt-BR')+'.':'Sem data de encerramento das vendas.');
 }
 
-function initAdmin(){bindAdminNav();renderAdminUsers();document.getElementById('shirtModelFile')?.addEventListener('change',previewShirtModel);loadAdminShirtModel();loadLotCapacity();loadEventPreferences();}
+function initAdmin(){bindAdminNav();try{applyRolePreset()}catch(_){};renderAdminUsers();document.getElementById('shirtModelFile')?.addEventListener('change',previewShirtModel);loadAdminShirtModel();loadLotCapacity();loadEventPreferences();}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',initAdmin,{once:true})}else{initAdmin()}
 initializeAdminAuth();
 const DEFAULT_TICKET_CONFIG={activeLot:0,prices:{Masculino:[235,245,255],Feminino:[215,225,235],Casal:[430,440,450]}};
