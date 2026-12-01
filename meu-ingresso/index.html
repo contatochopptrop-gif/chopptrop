@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meu ingresso · CHOPPTROP Kerb Fest 2027</title>
+<meta name="description" content="Consulte seu ingresso do CHOPPTROP Kerb Fest 2027 e mostre o QR Code na entrada.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#090909">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../assets/logo-icon.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#090909;--panel:#171717;--line:#353535;--text:#f7f5ef;--muted:#b8b5ad;--yellow:#f3c51b;--red:#d92d25;--green:#1f9d55}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif}
+button,input,a{font:inherit}button{cursor:pointer;touch-action:manipulation}
+.hidden{display:none!important}
+h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.5px;margin:0}
+.top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid #2a2a2a}
+.top a.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;flex:1}
+.top img{width:44px;height:44px;border-radius:50%;background:#fff}
+.top b{font:900 20px 'Barlow Condensed';letter-spacing:1px}
+.top small{display:block;color:var(--yellow);font-size:9px;letter-spacing:2px}
+.wrap{max-width:520px;margin:0 auto;padding:22px 16px calc(32px + env(safe-area-inset-bottom))}
+.kicker{color:var(--yellow);font-size:11px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
+.title{font-size:42px;line-height:.95;margin:8px 0 10px}
+.lead{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 18px}
+.card{background:linear-gradient(145deg,#1b1b1b,#111);border:1px solid var(--line);border-radius:14px;padding:18px}
+.field{display:block;font-size:13px;color:var(--muted);margin:0 0 14px}
+.field input{display:block;width:100%;margin-top:6px;padding:15px;font-size:18px;letter-spacing:.5px;background:#0d0d0d;color:#fff;border:1px solid #444;border-radius:10px}
+.field input:focus{outline:2px solid var(--yellow);outline-offset:1px;border-color:transparent}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:10px;font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:.5px;text-decoration:none}
+.btn-yellow{background:var(--yellow);color:#111;box-shadow:4px 4px 0 var(--red)}
+.btn-ghost{background:#202020;color:#fff;border:1px solid #444}
+.msg{margin-top:12px;font-size:14px;line-height:1.5;min-height:20px}
+.msg.err{color:#ff9c96}
+.privacy{color:#8c8a84;font-size:11px;line-height:1.5;margin-top:14px}
+
+.ticket{background:#fff;color:#111;border-radius:16px;overflow:hidden;margin-bottom:18px;box-shadow:0 14px 40px #000a}
+.ticket-head{background:#111;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:5px solid var(--red)}
+.ticket-head img{width:42px;height:42px;border-radius:50%;background:#fff}
+.ticket-head b{display:block;font:900 20px 'Barlow Condensed';letter-spacing:1px}
+.ticket-head small{color:var(--yellow);font-size:10px;font-weight:800;letter-spacing:1.5px}
+.ticket-body{padding:18px 18px 8px;text-align:center}
+.ticket-name{font:900 28px/1.05 'Barlow Condensed';text-transform:uppercase;margin:0 0 4px;word-break:break-word}
+.ticket-sub{font-size:13px;color:#555;margin:0 0 14px}
+.qr{display:grid;place-items:center;padding:12px;margin:0 auto;width:max-content;max-width:100%;border:2px dashed #ddd;border-radius:12px}
+.qr img,.qr canvas{display:block;width:min(260px,70vw)!important;height:auto!important}
+.status{display:inline-block;margin:14px 0 4px;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+.status.ok{background:#e3f6ea;color:#1b7a43}.status.used{background:#eceae4;color:#555}.status.wait{background:#fff3d6;color:#8a5a00}.status.bad{background:#fde4e2;color:#a3221c}
+.ticket-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 18px 18px;font-size:12px;text-align:left;border-top:2px dashed #e5e5e5;margin-top:12px}
+.ticket-info span{display:block;color:#777;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+.ticket-info b{font-size:14px}
+.ticket-actions{display:grid;gap:10px;padding:0 18px 18px}
+.ticket-actions .btn{min-height:48px;font-size:12px;box-shadow:none}
+.tips{margin-top:6px}
+.tips li{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:6px}
+.tips b{color:var(--text)}
+.again{margin-top:16px}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="../"><img src="../assets/logo.webp" alt="Logo CHOPPTROP"><span><b>CHOPPTROP</b><small>KERB FEST • 2027</small></span></a>
+</header>
+
+<main class="wrap">
+ <section id="lookupView">
+  <div class="kicker">Área do participante</div>
+  <h1 class="title">Meu ingresso</h1>
+  <p class="lead">Informe o CPF e a data de nascimento do participante para ver o ingresso com QR Code. É ele que você mostra na entrada do evento.</p>
+  <form class="card" id="lookupForm" novalidate>
+   <label class="field">CPF do participante<input id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required></label>
+   <label class="field">Data de nascimento<input id="birth" inputmode="numeric" autocomplete="bday" placeholder="DD/MM/AAAA" maxlength="10" required></label>
+   <button class="btn btn-yellow" id="lookupBtn" type="submit">Ver meu ingresso</button>
+   <div class="msg" id="lookupMsg" role="status" aria-live="polite"></div>
+   <p class="privacy">Por segurança, são permitidas 3 tentativas a cada 15 minutos. Seus dados são usados só para localizar o ingresso e não ficam salvos neste aparelho.</p>
+  </form>
+ </section>
+
+ <section id="ticketsView" class="hidden">
+  <div class="kicker">CHOPPTROP Kerb Fest 2027</div>
+  <h1 class="title">Seus ingressos</h1>
+  <div id="tickets"></div>
+  <div class="card">
+   <h3 style="font-size:22px;margin-bottom:8px">Na entrada</h3>
+   <ul class="tips">
+    <li>Mostre o <b>QR Code</b> com o brilho da tela no máximo.</li>
+    <li>Leve um <b>documento oficial com foto</b>. Evento para maiores de 18 anos.</li>
+    <li>Sábado, <b>06/02/2027</b>, a partir das 16h, no Campo SER 25 de Julho, em Arabutã/SC.</li>
+    <li>Dica: toque em <b>Salvar imagem</b> para ter o ingresso mesmo sem internet.</li>
+   </ul>
+  </div>
+  <button class="btn btn-ghost again" type="button" id="againBtn">Consultar outro CPF</button>
+ </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const FN_URL='https://cmbfzkydqyqmoeaplmde.supabase.co/functions/v1/chopptrop-my-ticket';
+const KEY='sb_publishable_2HddSkUtQU621mPacB_u8w_GiA9Womc';
+const MODALITY={MASC:'Masculino',FEM:'Feminino',CASAL:'Casal'};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=c=>(Number(c||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fmtDateTime=iso=>{const d=new Date(iso);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+
+$('cpf').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
+$('birth').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=d.replace(/(\d{2})(\d)/,'$1/$2').replace(/(\d{2})(\d)/,'$1/$2')});
+
+function validCpf(v){const c=v.replace(/\D/g,'');if(c.length!==11||/^(\d)\1{10}$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=+c[i]*(10-i);let d=(s*10)%11%10;if(d!==+c[9])return false;s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);d=(s*10)%11%10;return d===+c[10]}
+function parseBirth(v){const m=v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const [_,dd,mm,yy]=m,dt=new Date(+yy,+mm-1,+dd);if(dt.getFullYear()!==+yy||dt.getMonth()!==+mm-1||dt.getDate()!==+dd||+yy<1900||dt>new Date())return null;return `${yy}-${mm}-${dd}`}
+
+$('lookupForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const msg=$('lookupMsg');msg.className='msg';msg.textContent='';
+ const cpf=$('cpf').value,birth=parseBirth($('birth').value.trim());
+ if(!validCpf(cpf)){msg.className='msg err';msg.textContent='Confira o CPF.';$('cpf').focus();return}
+ if(!birth){msg.className='msg err';msg.textContent='Informe a data de nascimento no formato DD/MM/AAAA.';$('birth').focus();return}
+ const btn=$('lookupBtn');btn.disabled=true;btn.textContent='Buscando…';
+ try{
+  const r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({cpf:cpf.replace(/\D/g,''),birth_date:birth}),cache:'no-store'});
+  const data=await r.json().catch(()=>({}));
+  if(r.status===429||data.result==='locked'){msg.className='msg err';msg.textContent='Muitas tentativas. Aguarde 15 minutos e tente de novo.';return}
+  if(!r.ok){msg.className='msg err';msg.textContent=data.error||'Não foi possível consultar agora. Tente novamente.';return}
+  if(data.result!=='ok'||!data.tickets?.length){msg.className='msg err';msg.textContent='Não encontramos ingresso com esse CPF e data de nascimento. Confira os dados. Se a compra foi feita agora, aguarde alguns minutos pela confirmação do pagamento.';return}
+  renderTickets(data.tickets);
+ }catch(_){msg.className='msg err';msg.textContent='Sem conexão. Verifique a internet e tente de novo.'}
+ finally{btn.disabled=false;btn.textContent='Ver meu ingresso'}
+});
+
+function renderTickets(list){
+ const box=$('tickets');box.innerHTML='';
+ list.forEach((t,i)=>{
+  const paid=t.order_status==='paid',used=t.ticket_status==='redeemed'||!!t.redeemed_at,canceled=t.ticket_status==='canceled';
+  let status,actions='';
+  if(paid&&t.qr&&!used&&!canceled)status='<span class="status ok">✓ Pago · ingresso válido</span>';
+  else if(paid&&used)status='<span class="status used">Entrada registrada em '+esc(fmtDateTime(t.redeemed_at))+'</span>';
+  else if(canceled)status='<span class="status bad">Ingresso cancelado</span>';
+  else if(paid)status='<span class="status wait">Pago · ingresso sendo emitido</span>';
+  else status='<span class="status wait">Aguardando pagamento</span>';
+  if(paid&&t.qr&&!canceled&&!used)actions=`<div class="ticket-actions"><button class="btn btn-yellow" type="button" data-save="${i}">Salvar imagem do ingresso</button></div>`;
+  else if(!paid&&t.checkout_url)actions=`<div class="ticket-actions"><a class="btn btn-yellow" href="${esc(t.checkout_url)}" rel="noopener">Concluir pagamento</a><p style="margin:0;font-size:12px;color:#666;text-align:center">Pedido válido até ${esc(fmtDateTime(t.expires_at))}</p></div>`;
+  const el=document.createElement('article');el.className='ticket';
+  el.innerHTML=`<div class="ticket-head"><img src="../assets/logo.webp" alt=""><div><b>CHOPPTROP KERB FEST</b><small>06 FEV 2027 • ARABUTÃ/SC</small></div></div>
+   <div class="ticket-body"><h2 class="ticket-name">${esc(t.name)}</h2><p class="ticket-sub">Ingresso ${esc(MODALITY[t.modality]||t.modality)} · ${esc(t.ticket_lot)}º lote</p>
+   ${paid&&t.qr&&!canceled&&!used?`<div class="qr" id="qr${i}" aria-label="QR Code do ingresso"></div>`:''}${status}</div>
+   <div class="ticket-info"><div><span>Pedido</span><b>${esc(t.order_code)}</b></div><div><span>Camiseta</span><b>${esc(t.shirt_size||'—')}</b></div><div><span>Entrada</span><b>A partir das 16h</b></div><div><span>Valor do pedido</span><b>${esc(brl(t.total_cents))}</b></div></div>${actions}`;
+  box.appendChild(el);
+  if(paid&&t.qr&&!canceled&&!used){new QRCode($('qr'+i),{text:t.qr,width:520,height:520,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
+ });
+ box.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>saveTicketImage(list[+b.dataset.save],+b.dataset.save)));
+ window.__tickets=list;
+ $('lookupView').classList.add('hidden');$('ticketsView').classList.remove('hidden');window.scrollTo({top:0});
+ ['cpf','birth'].forEach(id=>$(id).value='');
+}
+
+async function saveTicketImage(t,i){
+ const qrEl=$('qr'+i).querySelector('canvas')||$('qr'+i).querySelector('img');if(!qrEl)return;
+ const W=900,H=1300,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
+ x.fillStyle='#111';x.fillRect(0,0,W,190);x.fillStyle='#d92d25';x.fillRect(0,190,W,14);
+ try{const logo=new Image();logo.src='../assets/logo.webp';await logo.decode();x.save();x.beginPath();x.arc(115,95,65,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.clip();x.drawImage(logo,50,30,130,130);x.restore()}catch(_){}
+ x.fillStyle='#fff';x.font='900 52px "Barlow Condensed", Impact, sans-serif';x.fillText('CHOPPTROP KERB FEST',205,98);
+ x.fillStyle='#f3c51b';x.font='800 26px Montserrat, Arial, sans-serif';x.fillText('06 FEV 2027 • ARABUTÃ/SC',207,142);
+ x.fillStyle='#111';x.textAlign='center';x.font='900 60px "Barlow Condensed", Impact, sans-serif';
+ const name=String(t.name||'').toUpperCase();let size=60;while(x.measureText(name).width>W-80&&size>30){size-=2;x.font=`900 ${size}px "Barlow Condensed", Impact, sans-serif`}
+ x.fillText(name,W/2,300);
+ x.fillStyle='#555';x.font='600 28px Montserrat, Arial, sans-serif';x.fillText('Ingresso '+(MODALITY[t.modality]||t.modality)+' · '+t.ticket_lot+'º lote',W/2,350);
+ x.drawImage(qrEl,W/2-280,400,560,560);
+ x.strokeStyle='#ddd';x.setLineDash([14,10]);x.lineWidth=3;x.strokeRect(W/2-300,380,600,600);x.setLineDash([]);
+ x.fillStyle='#111';x.font='800 30px Montserrat, Arial, sans-serif';x.fillText('Pedido '+t.order_code+'  ·  Camiseta '+(t.shirt_size||'—'),W/2,1050);
+ x.fillStyle='#555';x.font='600 24px Montserrat, Arial, sans-serif';
+ x.fillText('Campo SER 25 de Julho · a partir das 16h',W/2,1110);
+ x.fillText('Apresente este QR Code e um documento com foto.',W/2,1150);
+ x.fillStyle='#a3221c';x.font='700 22px Montserrat, Arial, sans-serif';x.fillText('Ingresso pessoal: cada QR Code libera uma única entrada.',W/2,1220);
+ const fileName='ingresso-chopptrop-'+String(t.order_code||'').toLowerCase()+'-'+(i+1)+'.png';
+ c.toBlob(async blob=>{
+  const file=new File([blob],fileName,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Ingresso CHOPPTROP'});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+ },'image/png');
+}
+
+$('againBtn').addEventListener('click',()=>{$('tickets').innerHTML='';window.__tickets=null;$('ticketsView').classList.add('hidden');$('lookupView').classList.remove('hidden');$('lookupMsg').textContent='';$('cpf').focus()});
+</script>
+</body>
+</html>
