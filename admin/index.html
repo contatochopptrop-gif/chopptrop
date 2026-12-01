@@ -669,6 +669,12 @@ async function loadRealParticipants(){
    const byId=new Map((deliveries||[]).map(d=>[d.participant_id,d]));
    realParticipantRows.forEach(p=>p.delivery=byId.get(p.id)||null);
   }else console.warn('Controle de envio QR:',deliveryError.message);
+  const {data:shirtStatuses,error:shirtError}=await chopSupabase.from('ticket_sales_shirt_delivery_status')
+   .select('participant_id,delivered_at,delivered_by').in('participant_id',ids);
+  if(!shirtError){
+   const shirtsById=new Map((shirtStatuses||[]).map(x=>[x.participant_id,x]));
+   realParticipantRows.forEach(p=>p.shirtDelivery=shirtsById.get(p.id)||null);
+  }else console.warn('Controle de entrega de camiseta:',shirtError.message);
  }
  if(!realParticipantRows.length){
   body.innerHTML='<tr><td colspan="8" class="muted">Nenhum participante pago e confirmado encontrado.</td></tr>';
@@ -676,11 +682,11 @@ async function loadRealParticipants(){
   body.innerHTML=realParticipantRows.map(p=>{
    const o=p.order||{},d=p.delivery;
    return `<tr data-id="${safeText(p.id)}" data-name="${safeText(p.full_name)}" data-cpf="${safeText(p.cpf)}" data-type="${safeText(o.modality||'')}" data-shirt="${safeText(p.shirt_size||'')}" data-payment="Pago">
-    <td>${safeText(p.full_name)}</td><td>${safeText(p.cpf)}</td><td>${safeText(o.modality||'—')}</td><td>${safeText(p.shirt_size||'—')}</td>
+    <td>${safeText(p.full_name)}</td><td>${safeText(p.cpf)}</td><td>${safeText(o.modality||'—')}</td><td>${safeText(p.shirt_size||'—')}<small class="muted">${p.shirtDelivery?.delivered_at?'Camiseta entregue':'Camiseta pendente'}</small></td>
     <td><span class="tag">Pagamento aprovado</span><small class="muted">${safeText(o.order_code||'')}</small></td>
     <td>${d?'<span class="tag">QR enviado</span>':'<span class="tag red">Pendente</span>'}</td>
     <td>${d?safeText(new Date(d.sent_at).toLocaleString('pt-BR'))+' · '+(d.channel==='whatsapp_manual'?'WhatsApp':'Manual'):'—'}</td>
-    <td><button class="btn delivery-action" type="button" onclick="openParticipantTicket('${safeText(p.id)}')">${d?'Ver QR / WhatsApp':'Gerar QR / WhatsApp'}</button></td>
+    <td><button class="btn delivery-action" type="button" onclick="openParticipantTicket('${safeText(p.id)}')">Opção</button></td>
    </tr>`;
   }).join('');
  }
@@ -696,10 +702,17 @@ function ensureTicketDeliveryModal(){
  if(document.getElementById('ticketDeliveryModal'))return;
  const modal=document.createElement('div');modal.id='ticketDeliveryModal';modal.className='hidden';
  modal.innerHTML=`<div class="td-card">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;color:var(--yellow)">ENVIO MANUAL DO INGRESSO</h2><button class="btn ghost" type="button" onclick="closeTicketDelivery()">FECHAR ✕</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;color:var(--yellow)">OPÇÕES DE ENTREGA</h2><button class="btn ghost" type="button" onclick="closeTicketDelivery()">FECHAR ✕</button></div>
   <p id="tdParticipant" class="muted">Carregando ingresso…</p>
   <div id="tdQr" class="td-qr"><span style="color:#111">Gerando QR Code…</span></div>
   <p id="tdOrder" class="muted" style="text-align:center"></p>
+  <section style="border:1px solid #454545;border-radius:10px;padding:14px;margin:14px 0">
+   <h3 style="margin:0 0 8px;color:var(--yellow)">ENTREGA DA CAMISETA</h3>
+   <p id="tdShirtInfo" class="muted">Tamanho: — · Status: pendente</p>
+   <button id="tdShirtToggle" class="btn ghost full" type="button" onclick="toggleShirtDelivery()">MARCAR CAMISETA COMO ENTREGUE</button>
+   <p id="tdShirtMessage" class="muted" aria-live="polite"></p>
+  </section>
+  <h3 style="color:var(--yellow);margin:10px 0">INGRESSO / QR CODE</h3>
   <div class="td-actions">
    <button class="btn" type="button" onclick="downloadTicketQr()">Baixar QR PNG</button>
    <button class="btn ghost" type="button" onclick="openTicketWhatsApp()">Abrir WhatsApp</button>
@@ -735,6 +748,10 @@ async function openParticipantTicket(id){
   const participant=data.participant||{},order=data.order||{};
   document.getElementById('tdParticipant').textContent=participant.full_name||'Participante';
   document.getElementById('tdOrder').textContent='Pedido '+(order.order_code||'')+' · Ingresso individual CHOPPTROP 2027';
+  const row=realParticipantRows.find(p=>String(p.id)===String(id));
+  currentTicketDelivery.shirtDelivery=row?.shirtDelivery||null;
+  currentTicketDelivery.shirtSize=participant.shirt_size||row?.shirt_size||'Não informado';
+  renderShirtDeliveryControls();
   qr.innerHTML='';
   await loadQrLibrary();
   new QRCode(qr,{text:String(data.qr_content||data.token||''),width:230,height:230,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
@@ -744,6 +761,39 @@ async function openParticipantTicket(id){
   document.getElementById('tdMessage').textContent='Não foi possível liberar o QR. Confirme se o pagamento foi aprovado e se a função está atualizada.';
  }
 }
+function renderShirtDeliveryControls(){
+ const d=currentTicketDelivery?.shirtDelivery,done=!!d?.delivered_at;
+ const size=currentTicketDelivery?.shirtSize||'Não informado';
+ const info=document.getElementById('tdShirtInfo');
+ if(info)info.textContent='Tamanho: '+size+' · Status: '+(done?'ENTREGUE':'PENDENTE');
+ const btn=document.getElementById('tdShirtToggle');
+ if(btn){btn.textContent=done?'MARCAR CAMISETA COMO PENDENTE':'MARCAR CAMISETA COMO ENTREGUE';btn.disabled=!currentTicketDelivery;}
+}
+async function toggleShirtDelivery(){
+ if(!currentTicketDelivery)return;
+ const participantId=currentTicketDelivery.participantId;
+ const currently=!!currentTicketDelivery.shirtDelivery?.delivered_at;
+ const btn=document.getElementById('tdShirtToggle'),msg=document.getElementById('tdShirtMessage');
+ btn.disabled=true;msg.textContent='Salvando status da camiseta…';
+ try{
+  if(currently){
+   const {error}=await chopSupabase.from('ticket_sales_shirt_delivery_status').delete().eq('participant_id',participantId);
+   if(error)throw error;
+   currentTicketDelivery.shirtDelivery=null;
+  }else{
+   const {data:sessionData}=await chopSupabase.auth.getSession();
+   const {error}=await chopSupabase.from('ticket_sales_shirt_delivery_status').upsert({
+    participant_id:participantId,delivered_at:new Date().toISOString(),delivered_by:sessionData?.session?.user?.id||null
+   },{onConflict:'participant_id'});
+   if(error)throw error;
+   currentTicketDelivery.shirtDelivery={delivered_at:new Date().toISOString()};
+  }
+  msg.textContent='Status da camiseta atualizado.';
+  renderShirtDeliveryControls();
+  await loadRealParticipants();
+ }catch(e){msg.textContent='Erro ao atualizar camiseta: '+(e.message||e);btn.disabled=false;}
+}
+
 function downloadTicketQr(){
  const qr=document.getElementById('tdQr'),canvas=qr?.querySelector('canvas'),img=qr?.querySelector('img');
  const src=canvas?canvas.toDataURL('image/png'):img?.src;
