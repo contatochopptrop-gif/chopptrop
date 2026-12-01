@@ -149,6 +149,8 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 
 /* menu do topo no computador: nunca cortar o primeiro item */
 @media(min-width:1101px){.side{gap:16px!important}.side .nav{justify-content:flex-start!important;gap:2px!important;overflow-x:auto}.side .nav>button:first-child{margin-left:auto}.side .nav button{padding:10px 9px!important;letter-spacing:.1px!important}}
+
+.shirt-sizes{display:flex;flex-wrap:wrap;gap:10px}.shirt-size{background:#111;border:1px solid #333;border-radius:8px;padding:10px 14px;min-width:82px;text-align:center}.shirt-size b{display:block;font-size:18px;color:var(--yellow)}.shirt-size span{font-size:13px;color:#ddd}.shirt-btn{margin-top:6px;padding:6px 10px!important;font-size:10px!important;min-height:0!important}
 </style></head><body>
 <div class="login-wrap" id="loginScreen"><div class="login">
 <div class="logo"><img alt="Logo CHOPPTROP" class="admin-logo-img" src="../assets/logo.webp"/><div>CHOPPTROP<small>KERB FEST · ADMIN</small></div></div>
@@ -202,9 +204,9 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 </div></section>
 
 <section class="page hidden" id="people"><div class="pagehead"><div><h1>Participantes</h1><div class="muted">Controle de entrega de ingressos e camisetas aos participantes.</div></div></div>
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px"><div class="card kpi"><span>Participantes pagos</span><strong id="deliveryPaid">—</strong></div><div class="card kpi"><span>Entregas realizadas</span><strong id="deliveryDone">—</strong></div><div class="card kpi"><span>Pendentes de entrega</span><strong id="deliveryPending">—</strong></div></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px"><div class="card kpi"><span>Participantes pagos</span><strong id="deliveryPaid">—</strong></div><div class="card kpi"><span>QR enviados</span><strong id="deliveryDone">—</strong></div><div class="card kpi"><span>QR a enviar</span><strong id="deliveryPending">—</strong></div><div class="card kpi"><span>Camisetas entregues</span><strong id="shirtDone">—</strong><em id="shirtDoneNote"></em></div></div><div class="card" style="margin-bottom:16px"><h2 style="margin:0 0 6px">Camisetas por tamanho</h2><p class="muted" style="margin:0 0 10px">Entregues / total vendido em cada tamanho.</p><div id="shirtSizes" class="shirt-sizes"><span class="muted">Carregando…</span></div></div>
 <div class="toolbar"><input class="search" id="filter" oninput="filterPeople()" placeholder="Buscar nome ou CPF..."/><button class="btn" type="button" onclick="exportParticipantsCSV()">Exportar Excel</button><button class="btn ghost" type="button" onclick="printParticipantsReport()">Imprimir / PDF</button></div>
-<div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>Nome</th><th>CPF</th><th>Modalidade</th><th>Camiseta</th><th>Pagamento</th><th>Entrega</th><th>Data / Responsável</th><th>Ação</th></tr></thead><tbody id="peopleRows"><tr><td colspan="8" class="muted">Nenhum participante carregado. A lista será preenchida pelo Supabase.</td></tr></tbody></table></div></div><p class="hint">Lista e entrega consultadas e registradas no Supabase. Somente participantes com pagamento confirmado e ingresso validado aparecem aqui.</p></section>
+<div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>Nome</th><th>CPF</th><th>Modalidade</th><th>Camiseta</th><th>Pagamento</th><th>Envio do QR</th><th>Data / Canal</th><th>Ação</th></tr></thead><tbody id="peopleRows"><tr><td colspan="8" class="muted">Nenhum participante carregado. A lista será preenchida pelo Supabase.</td></tr></tbody></table></div></div><p class="hint">Lista e entrega consultadas e registradas no Supabase. Somente participantes com pagamento confirmado e ingresso validado aparecem aqui.</p></section>
 
 
 <section class="page hidden" id="gate"><div class="pagehead"><div><h1>Portaria</h1><div class="muted">Validação dos ingressos na entrada, feita no celular e registrada no banco.</div></div></div><div class="split"><div class="card"><h2>Modo portaria</h2><p class="muted">Abra no celular de cada pessoa da entrada. A câmera lê o QR Code do ingresso e o banco libera cada ingresso uma única vez, mesmo com vários celulares ao mesmo tempo. Se o QR não ler, dá para buscar pelo CPF.</p><a class="btn" href="../portaria/" target="_blank" rel="noopener" style="display:inline-flex;text-decoration:none">Abrir modo portaria</a><p class="hint" style="margin-top:14px">Endereço para abrir no celular: <b>contatochopptrop-gif.github.io/chopptrop/portaria/</b>. Entre com um usuário de papel <b>admin</b> ou <b>portaria</b>.</p></div><div class="card"><h2>Entradas</h2><div class="kpi"><span>Ingressos que já entraram</span><strong id="gateCount">—</strong><em id="gateTotal"></em></div><button class="btn ghost" type="button" onclick="loadGateStats()">Atualizar</button></div></div></section>
@@ -693,7 +695,7 @@ async function loadRealParticipants(){
   body.innerHTML=realParticipantRows.map(p=>{
    const o=p.order||{},d=p.delivery;
    return `<tr data-id="${safeText(p.id)}" data-name="${safeText(p.full_name)}" data-cpf="${safeText(p.cpf)}" data-type="${safeText(o.modality||'')}" data-shirt="${safeText(p.shirt_size||'')}" data-payment="Pago">
-    <td>${safeText(p.full_name)}</td><td>${safeText(p.cpf)}</td><td>${safeText(o.modality||'—')}</td><td>${safeText(p.shirt_size||'—')}<small class="muted">${p.shirtDelivery?.delivered_at?'Camiseta entregue':'Camiseta pendente'}</small></td>
+    <td>${safeText(p.full_name)}</td><td>${safeText(p.cpf)}</td><td>${safeText(o.modality||'—')}</td><td><b>${safeText(p.shirt_size||'—')}</b> ${p.shirtDelivery?.delivered_at?'<span class="tag">Entregue</span>':'<span class="tag red">Pendente</span>'}<br><button class="btn ghost shirt-btn" type="button" onclick="quickToggleShirt('${safeText(p.id)}')">${p.shirtDelivery?.delivered_at?'Desfazer':'Marcar entregue'}</button></td>
     <td><span class="tag">Pagamento aprovado</span><small class="muted">${safeText(o.order_code||'')}</small></td>
     <td>${d?'<span class="tag">QR enviado</span>':'<span class="tag red">Pendente</span>'}</td>
     <td>${d?safeText(new Date(d.sent_at).toLocaleString('pt-BR'))+' · '+(d.channel==='whatsapp_manual'?'WhatsApp':'Manual'):'—'}</td>
@@ -707,6 +709,7 @@ async function loadRealParticipants(){
  if(doneEl)doneEl.textContent=String(done);
  if(pendingEl)pendingEl.textContent=String(realParticipantRows.length-done);
  const overviewPeople=document.getElementById('kPeople');if(overviewPeople)overviewPeople.textContent=String(realParticipantRows.length);
+ renderShirtSummary();
 }
 let currentTicketDelivery=null;
 function ensureTicketDeliveryModal(){
@@ -771,6 +774,26 @@ async function openParticipantTicket(id){
   qr.innerHTML='<span style="color:#b00;padding:8px">'+safeText(e.message)+'</span>';
   document.getElementById('tdMessage').textContent='Não foi possível liberar o QR. Confirme se o pagamento foi aprovado e se a função está atualizada.';
  }
+}
+function renderShirtSummary(){
+ const rows=realParticipantRows||[],done=rows.filter(p=>p.shirtDelivery?.delivered_at).length;
+ const a=document.getElementById('shirtDone'),n=document.getElementById('shirtDoneNote'),box=document.getElementById('shirtSizes');
+ if(a)a.textContent=String(done);if(n)n.textContent='de '+rows.length+' camisetas';
+ if(!box)return;
+ const sizes=['PP','P','M','G','GG','XG','EXG'],tot={},ok={};
+ rows.forEach(p=>{const z=p.shirt_size||'?';tot[z]=(tot[z]||0)+1;if(p.shirtDelivery?.delivered_at)ok[z]=(ok[z]||0)+1});
+ box.innerHTML=sizes.filter(z=>tot[z]).concat(Object.keys(tot).filter(z=>!sizes.includes(z))).map(z=>`<div class="shirt-size"><b>${safeText(z)}</b><span>${ok[z]||0} / ${tot[z]}</span></div>`).join('')||'<span class="muted">Nenhuma camiseta vendida ainda.</span>';
+}
+async function quickToggleShirt(id){
+ const p=(realParticipantRows||[]).find(x=>String(x.id)===String(id));if(!p)return;
+ const done=!!p.shirtDelivery?.delivered_at;
+ if(done&&!confirm('Desfazer a entrega da camiseta de '+p.full_name+'?'))return;
+ try{
+  if(done){const {error}=await chopSupabase.from('ticket_sales_shirt_delivery_status').delete().eq('participant_id',id);if(error)throw error}
+  else{const {error}=await chopSupabase.from('ticket_sales_shirt_delivery_status').upsert({participant_id:id,delivered_at:new Date().toISOString(),delivered_by:chopAuthUser?.id||null},{onConflict:'participant_id'});if(error)throw error}
+  await loadRealParticipants();
+  const f=document.getElementById('filter');if(f&&f.value)filterPeople();
+ }catch(e){alert('Não foi possível atualizar a camiseta: '+(e.message||e))}
 }
 function renderShirtDeliveryControls(){
  const d=currentTicketDelivery?.shirtDelivery,done=!!d?.delivered_at;
@@ -838,7 +861,7 @@ async function undoParticipantDelivery(id){
  await loadRealParticipants();
 }
 function renderParticipantDeliveries(){loadRealParticipants();}
-function participantReportRows(){return realParticipantRows.map(p=>{const o=p.order||{},d=p.delivery;return {nome:p.full_name||'',cpf:p.cpf||'',modalidade:o.modality||'',camiseta:p.shirt_size||'',pagamento:'Pago',entrega:d?'QR enviado':'QR pendente',data:d?new Date(d.sent_at).toLocaleString('pt-BR'):'',responsavel:d?.channel==='whatsapp_manual'?'WhatsApp':'Manual'}})}
+function participantReportRows(){return realParticipantRows.map(p=>{const o=p.order||{},d=p.delivery,sd=p.shirtDelivery;return {nome:p.full_name||'',cpf:p.cpf||'',modalidade:o.modality||'',camiseta:(p.shirt_size||'')+(sd?.delivered_at?' (entregue '+new Date(sd.delivered_at).toLocaleString('pt-BR')+')':' (pendente)'),pagamento:'Pago',entrega:d?'QR enviado':'QR pendente',data:d?new Date(d.sent_at).toLocaleString('pt-BR'):'',responsavel:d?.channel==='whatsapp_manual'?'WhatsApp':'Manual'}})}
 function exportParticipantsCSV(){const rows=participantReportRows(),headers=['Nome','CPF','Modalidade','Camiseta','Pagamento','Entrega','Data da entrega','Responsável'];const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv='\ufeff'+[headers,...rows.map(r=>[r.nome,r.cpf,r.modalidade,r.camiseta,r.pagamento,r.entrega,r.data,r.responsavel])].map(row=>row.map(esc).join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='relatorio-entrega-participantes-chopptrop.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 function printParticipantsReport(){
   const rows = participantReportRows();
