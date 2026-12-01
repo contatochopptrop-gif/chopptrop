@@ -127,12 +127,14 @@ body.modal-open .event-whatsapp-cta{display:none!important}
 const defaultTicketConfig={activeLot:0,prices:{Masculino:[235,245,255],Feminino:[215,225,235],Casal:[430,440,450]}};
 const CHOP_SUPABASE_URL='https://cmbfzkydqyqmoeaplmde.supabase.co';
 const CHOP_SUPABASE_ANON_KEY='sb_publishable_2HddSkUtQU621mPacB_u8w_GiA9Womc';
-let ticketConfig={...defaultTicketConfig},prices=defaultTicketConfig.prices,chosen='';
+let ticketConfig={...defaultTicketConfig},prices=defaultTicketConfig.prices,chosen='',salesCloseAt=null;
+const salesClosed=()=>!!salesCloseAt&&Date.now()>=salesCloseAt.getTime();
+const closeLabel=()=>salesCloseAt?salesCloseAt.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'})+' às '+salesCloseAt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}):'';
 function publicSupabaseHeaders(){return {'apikey':CHOP_SUPABASE_ANON_KEY,'Accept':'application/json'}}
 async function publicSupabaseGet(path){const response=await fetch(CHOP_SUPABASE_URL+'/rest/v1/'+path,{headers:publicSupabaseHeaders(),cache:'no-store'});const body=await response.text();if(!response.ok)throw new Error('Supabase '+response.status+': '+body.slice(0,240));return body?JSON.parse(body):[]}
 async function publicSupabaseRpc(name){const response=await fetch(CHOP_SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{...publicSupabaseHeaders(),'Content-Type':'application/json'},body:'{}',cache:'no-store'});const body=await response.text();if(!response.ok)throw new Error('RPC '+name+' ('+response.status+'): '+body.slice(0,240));return body?JSON.parse(body):null}
 async function publicSupabaseRpcArgs(name,args){const response=await fetch(CHOP_SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{...publicSupabaseHeaders(),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(args),cache:'no-store'});const body=await response.text();if(!response.ok)throw new Error('RPC '+name+' ('+response.status+'): '+body.slice(0,400));return body?JSON.parse(body):null}
-function renderTicketCards(){const lot=Math.max(0,Math.min(2,Number(ticketConfig.activeLot)||0)),lotNames=['1º LOTE','2º LOTE','3º LOTE'];document.getElementById('ticketCards').innerHTML=Object.entries(prices).map(([n,p])=>`<article class="ticket"><span class="lot">${lotNames[lot]}</span><h3>${n}</h3><div class="price">R$ ${Number(p[lot]).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div><p>${n==='Casal'?'Ingresso para duas pessoas':'Ingresso individual'} com os benefícios do evento.</p><div class="included"><p>${n==='Casal'?'✓ Entrada para duas pessoas<br>✓ Open Bar<br>✓ Duas camisetas oficiais':'✓ Entrada no Kerb Fest<br>✓ Open Bar<br>✓ Camiseta oficial'}</p></div><button class="btn btn-yellow" onclick="openBuy('${n}')">Escolher ingresso</button></article>`).join('')}
+function renderTicketCards(){const lot=Math.max(0,Math.min(2,Number(ticketConfig.activeLot)||0)),lotNames=['1º LOTE','2º LOTE','3º LOTE'];document.getElementById('ticketCards').innerHTML=Object.entries(prices).map(([n,p])=>`<article class="ticket"><span class="lot">${lotNames[lot]}</span><h3>${n}</h3><div class="price">R$ ${Number(p[lot]).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div><p>${n==='Casal'?'Ingresso para duas pessoas':'Ingresso individual'} com os benefícios do evento.</p><div class="included"><p>${n==='Casal'?'✓ Entrada para duas pessoas<br>✓ Open Bar<br>✓ Duas camisetas oficiais':'✓ Entrada no Kerb Fest<br>✓ Open Bar<br>✓ Camiseta oficial'}</p></div>${salesClosed()?'<button class="btn btn-outline" type="button" disabled>Vendas encerradas</button>':`<button class="btn btn-yellow" onclick="openBuy('${n}')">Escolher ingresso</button>`}</article>`).join('')}
 async function loadTicketConfig(){
  const notice=document.querySelector('#tickets .notice');
  if(notice)notice.textContent='Consultando preços e lote atual...';
@@ -157,6 +159,7 @@ async function loadTicketConfig(){
   ticketConfig={activeLot:displayedLot-1,prices};
   renderTicketCards();
   if(notice)notice.textContent='Preços e lote atualizados diretamente do sistema. Pagamento seguro pela InfinitePay, com Pix ou cartão.';
+  applySalesWindow();
  }catch(error){
   console.error('Falha ao sincronizar preços públicos do CHOPPTROP:',error);
   // Não apresentar preços antigos como se fossem atuais quando o banco não responder.
@@ -166,7 +169,7 @@ async function loadTicketConfig(){
 }
 loadTicketConfig();
 function go(id){const target=document.getElementById(id);if(!target){console.warn('Seção não encontrada:',id);return}target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
-function openBuy(n){if(!prices[n])return;chosen=n;document.getElementById('modalTitle').textContent='INGRESSO '+n.toUpperCase();const activeLot=Math.max(0,Math.min(2,Number(ticketConfig.activeLot)||0));document.getElementById('modalPrice').textContent='Preço consultado: R$ '+Number(prices[n][activeLot]).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});document.getElementById('coupleParticipant').style.display=n==='Casal'?'block':'none';['person1Name','person1Cpf','person1Dob','person2Name','person2Cpf','person2Dob','shirtSize','shirtSize2'].forEach(id=>document.getElementById(id).value='');document.getElementById('acceptTerms').checked=false;document.getElementById('modal').style.display='flex';document.body.style.overflow='hidden';document.body.classList.add('modal-open');showBuyStep(1);document.getElementById('buyer').focus()}function closeModal(){document.getElementById('modal').style.display='none';document.body.style.overflow='';document.body.classList.remove('modal-open')}
+function openBuy(n){if(!prices[n])return;if(salesClosed()){toast('As vendas online foram encerradas.');return}chosen=n;document.getElementById('modalTitle').textContent='INGRESSO '+n.toUpperCase();const activeLot=Math.max(0,Math.min(2,Number(ticketConfig.activeLot)||0));document.getElementById('modalPrice').textContent='Preço consultado: R$ '+Number(prices[n][activeLot]).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});document.getElementById('coupleParticipant').style.display=n==='Casal'?'block':'none';['person1Name','person1Cpf','person1Dob','person2Name','person2Cpf','person2Dob','shirtSize','shirtSize2'].forEach(id=>document.getElementById(id).value='');document.getElementById('acceptTerms').checked=false;document.getElementById('modal').style.display='flex';document.body.style.overflow='hidden';document.body.classList.add('modal-open');showBuyStep(1);document.getElementById('buyer').focus()}function closeModal(){document.getElementById('modal').style.display='none';document.body.style.overflow='';document.body.classList.remove('modal-open')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});function validCpfChop(value){const cpf=String(value||'').replace(/\D/g,'');if(cpf.length!==11||/^(\d)\1{10}$/.test(cpf))return false;let sum=0;for(let i=0;i<9;i++)sum+=Number(cpf[i])*(10-i);let d1=(sum*10)%11;if(d1===10)d1=0;if(d1!==Number(cpf[9]))return false;sum=0;for(let i=0;i<10;i++)sum+=Number(cpf[i])*(11-i);let d2=(sum*10)%11;if(d2===10)d2=0;return d2===Number(cpf[10])}
 function adultOnEventDate(value){if(!value)return false;const p=value.split('-').map(Number);if(p.length!==3||!p.every(Number.isFinite))return false;const [y,m,d]=p;const dob=new Date(y,m-1,d),eventDate=new Date(2027,1,6);if(dob.getFullYear()!==y||dob.getMonth()!==m-1||dob.getDate()!==d||dob>eventDate)return false;let age=eventDate.getFullYear()-y;if(eventDate.getMonth()<m-1||(eventDate.getMonth()===m-1&&eventDate.getDate()<d))age--;return age>=18}
 function showBuyStep(step){[1,2,3].forEach(n=>{document.getElementById('buyPanel'+n).style.display=n===step?'block':'none';const dot=document.getElementById('buyStepDot'+n);dot.classList.toggle('active',n===step);dot.classList.toggle('done',n<step)});const modal=document.querySelector('.modal');if(modal)modal.scrollTop=0}
@@ -262,8 +265,20 @@ async function loadPublicEventInfo(){
  let info={};
  try{const r=await publicSupabaseRpc('get_public_event_info');info=(Array.isArray(r)?r[0]:r)||{}}catch(e){console.warn('Não foi possível carregar as informações do evento:',e);return}
  if(/^https:\/\//i.test(info.shirt_model_url||'')){const img=document.getElementById('shirtPublicImg');img.loading='lazy';img.src=info.shirt_model_url;document.getElementById('shirtPublic').style.display='flex'}
+ if(info.sales_close_at){salesCloseAt=new Date(info.sales_close_at);applySalesWindow()}
  const btn=document.getElementById('eventWhatsappCta');let digits=String(info.whatsapp||'').replace(/\D/g,'');if(digits.length===10||digits.length===11)digits='55'+digits;
  if(btn&&digits.length>=12&&digits.length<=13){btn.href='https://wa.me/'+digits+'?text='+encodeURIComponent('Olá! Gostaria de informações sobre o CHOPPTROP Kerb Fest 2027.');btn.style.display='inline-flex'}
+}
+function applySalesWindow(){
+ if(!salesCloseAt)return;
+ const notice=document.querySelector('#tickets .notice');
+ if(salesClosed()){
+  if(document.querySelector('#ticketCards .ticket'))renderTicketCards();
+  document.querySelectorAll('.buytop').forEach(b=>{b.textContent='Vendas encerradas';b.onclick=()=>go('tickets')});
+  if(notice)notice.textContent='As vendas online foram encerradas em '+closeLabel()+'. Dúvidas: fale com a organização.';
+ }else if(notice&&!/encerra/.test(notice.textContent)){
+  notice.textContent+=' Vendas online até '+closeLabel()+'.';
+ }
 }
 loadPublicEventInfo();
 
