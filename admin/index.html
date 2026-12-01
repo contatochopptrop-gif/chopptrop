@@ -598,8 +598,6 @@ async function renderAdminUsers(){
   return `<tr><td>${escapeHtml(u.full_name||'—')}</td><td>${escapeHtml(u.email)}</td><td>${escapeHtml(ROLE_LABEL[u.role]||u.role)}</td><td>${areas.length?areas.map(escapeHtml).join(', '):'<span class="tag red">Nenhuma</span>'}</td><td><span class="tag ${u.is_active?'':'red'}">${u.is_active?'Ativo':'Bloqueado'}</span></td><td style="white-space:nowrap">${actions}</td></tr>`;
  }).join('');
 }
-function getAdminUsers(){try{return JSON.parse(localStorage.getItem('chopptrop_admin_users')||'[]')}catch(e){return []}}
-function setAdminUsers(users){localStorage.setItem('chopptrop_admin_users',JSON.stringify(users))}
 function applyAdminPermissions(){
  const allowed=new Set(chopCurrentAdminUser?.permissions||[]);
  document.querySelectorAll('#nav button[data-page]').forEach(b=>{b.style.display=allowed.has(b.dataset.page)?'flex':'none'});
@@ -614,39 +612,6 @@ async function logout(){
  chopAuthUser=null;chopCurrentAdminUser=null;document.body.classList.remove('portaria-mode');document.getElementById('app').style.display='none';document.getElementById('loginScreen').style.display='grid';document.querySelector('.side').style.display='';document.querySelector('.main').style.marginLeft='';document.querySelector('.top-left .home-return').style.display='';document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!=='overview'));document.getElementById('nav').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===0));
 }
 
-function getProductionOrders(){try{return JSON.parse(localStorage.getItem('chopptrop_production_orders')||'[]')}catch(e){return []}}
-function saveProductionOrders(list){localStorage.setItem('chopptrop_production_orders',JSON.stringify(list))}
-function addProductionOrder(){
- const supplier=document.getElementById('prodSupplier').value.trim();
- const sizes={PP:+document.getElementById('prodPP').value||0,P:+document.getElementById('prodP').value||0,M:+document.getElementById('prodM').value||0,G:+document.getElementById('prodG').value||0,GG:+document.getElementById('prodGG').value||0,XG:+document.getElementById('prodXG').value||0,EXG:+document.getElementById('prodEXG').value||0};
- const total=Object.values(sizes).reduce((a,b)=>a+b,0),received=+document.getElementById('prodReceivedQty').value||0;
- const msg=document.getElementById('prodMsg');
- if(!supplier){msg.textContent='Informe o fornecedor ou a fábrica.';return}
- if(total<=0){msg.textContent='Informe pelo menos uma quantidade de camiseta.';return}
- if(received>total){msg.textContent='A quantidade recebida não pode superar o total solicitado.';return}
- const item={id:'fab_'+Date.now(),supplier,orderDate:document.getElementById('prodOrderDate').value,dueDate:document.getElementById('prodDueDate').value,status:document.getElementById('prodStatus').value,sizes,total,received,notes:document.getElementById('prodNotes').value.trim(),createdAt:new Date().toISOString()};
- const list=getProductionOrders();list.unshift(item);
- try{saveProductionOrders(list);renderProductionOrders();msg.textContent='Pedido de fabricação salvo.';['prodSupplier','prodOrderDate','prodDueDate','prodNotes'].forEach(id=>document.getElementById(id).value='');['prodPP','prodP','prodM','prodG','prodGG','prodXG','prodEXG','prodReceivedQty'].forEach(id=>document.getElementById(id).value=0);document.getElementById('prodStatus').value='Pedido enviado'}catch(e){msg.textContent='Não foi possível salvar. Verifique o espaço disponível no navegador.'}
-}
-function renderProductionOrders(){
- const list=getProductionOrders(),body=document.getElementById('productionRows');if(!body)return;
- const total=list.reduce((a,x)=>a+(x.total||0),0),received=list.reduce((a,x)=>a+(x.received||0),0),making=list.filter(x=>!['Pronto','Enviado pela fábrica','Recebido parcialmente','Recebido completo'].includes(x.status)).reduce((a,x)=>a+x.total,0),ready=list.filter(x=>['Pronto','Enviado pela fábrica','Recebido parcialmente'].includes(x.status)).reduce((a,x)=>a+Math.max(0,x.total-x.received),0);
- document.getElementById('prodTotal').textContent=total;document.getElementById('prodMaking').textContent=making;document.getElementById('prodReady').textContent=ready;document.getElementById('prodReceived').textContent=received;
- if(!list.length){body.innerHTML='<tr><td colspan="7" class="muted">Nenhum pedido cadastrado.</td></tr>';return}
- body.innerHTML=list.map(x=>`<tr><td>${escapeHtml(x.supplier)}</td><td>${x.orderDate||'—'}</td><td>${x.dueDate||'—'}</td><td>${x.total} <small>${Object.entries(x.sizes).filter(a=>a[1]>0).map(a=>a[0]+': '+a[1]).join(' · ')}</small></td><td>${x.received}/${x.total}</td><td><span class="tag">${escapeHtml(x.status)}</span></td><td><div class="prod-actions"><button class="btn ghost" onclick="advanceProduction('${x.id}')">Atualizar</button><button class="btn ghost" onclick="deleteProduction('${x.id}')">Excluir</button></div></td></tr>`).join('');
-}
-function advanceProduction(id){
- const list=getProductionOrders(),x=list.find(a=>a.id===id);if(!x)return;
- const status=prompt('Novo status da fabricação/entrega:',x.status);if(status===null)return;
- const received=prompt('Quantidade total recebida até agora:',String(x.received));if(received===null)return;
- const q=Number(received);if(!Number.isInteger(q)||q<0||q>x.total){alert('Informe uma quantidade entre 0 e '+x.total+'.');return}
- x.status=status;x.received=q;saveProductionOrders(list);renderProductionOrders();
-}
-function deleteProduction(id){if(!confirm('Excluir este pedido de fabricação?'))return;saveProductionOrders(getProductionOrders().filter(x=>x.id!==id));renderProductionOrders()}
-function exportProduction(){
- const list=getProductionOrders();const lines=['CONTROLE DE FABRICAÇÃO — CHOPPTROP',...list.map(x=>`${x.supplier} | Pedido: ${x.orderDate||'-'} | Previsão: ${x.dueDate||'-'} | ${Object.entries(x.sizes).map(a=>a[0]+':'+a[1]).join(', ')} | Total: ${x.total} | Recebidas: ${x.received} | Status: ${x.status} | ${x.notes||''}`)];
- const txt=lines.join('\n');if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(()=>alert('Relatório copiado.')).catch(()=>alert(txt))}else alert(txt);
-}
 function showAdminHome(){
  const b=document.querySelector('#nav button[data-page="overview"]');
  if(!b||b.style.display==='none'){const first=[...document.querySelectorAll('#nav button[data-page]')].find(x=>x.style.display!=='none');if(first)first.click();return;}
@@ -655,7 +620,7 @@ function showAdminHome(){
  const crumb=document.getElementById('crumb');if(crumb)crumb.textContent='VISÃO GERAL';
  window.scrollTo({top:0,behavior:'smooth'});
 }
-function bindAdminNav(){document.getElementById('nav')?.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));document.getElementById('crumb').textContent=b.textContent.trim().toUpperCase();if(b.dataset.page==='production')renderProductionOrders();if(b.dataset.page==='people')loadRealParticipants();if(b.dataset.page==='users')renderAdminUsers();if(b.dataset.page==='sponsors')renderSponsorAdmin();if(b.dataset.page==='gate')loadGateStats();if(b.dataset.page==='overview')refreshOverview();if(b.dataset.page==='finance')loadFinance()})}
+function bindAdminNav(){document.getElementById('nav')?.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));document.getElementById('crumb').textContent=b.textContent.trim().toUpperCase();if(b.dataset.page==='production')if(b.dataset.page==='people')loadRealParticipants();if(b.dataset.page==='users')renderAdminUsers();if(b.dataset.page==='sponsors')renderSponsorAdmin();if(b.dataset.page==='gate')loadGateStats();if(b.dataset.page==='overview')refreshOverview();if(b.dataset.page==='finance')loadFinance()})}
 async function loadGateStats(){const el=document.getElementById('gateCount');if(!el||!chopAuthUser)return;const {data,error}=await chopSupabase.rpc('gate_stats');if(error){el.textContent='—';document.getElementById('gateTotal').textContent='Sem permissão para ver as entradas.';return}el.textContent=data.redeemed;document.getElementById('gateTotal').textContent='de '+data.total+' ingressos emitidos'}
 function gateCpfDigits(v){return String(v||'').replace(/\D/g,'')}
 function filterPeople(){const q=document.getElementById('filter').value.toLowerCase();document.querySelectorAll('#peopleRows tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none')}
@@ -665,8 +630,6 @@ function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 function brlCents(v){return (Number(v||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
 
 
-function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function brlCents(v){return (Number(v||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
 async function callTicketDelivery(action,participantId){
  const {data:sessionData}=await chopSupabase.auth.getSession();
  const token=sessionData?.session?.access_token;
@@ -776,7 +739,6 @@ async function openParticipantTicket(id){
   const row=realParticipantRows.find(p=>String(p.id)===String(id));
   currentTicketDelivery.shirtDelivery=row?.shirtDelivery||null;
   currentTicketDelivery.shirtSize=participant.shirt_size||row?.shirt_size||'Não informado';
-  renderShirtDeliveryControls();
   qr.innerHTML='';
   await loadQrLibrary();
   new QRCode(qr,{text:String(data.qr_content||data.token||''),width:230,height:230,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
@@ -805,38 +767,6 @@ async function quickToggleShirt(id){
   await loadRealParticipants();
   const f=document.getElementById('filter');if(f&&f.value)filterPeople();
  }catch(e){alert('Não foi possível atualizar a camiseta: '+(e.message||e))}
-}
-function renderShirtDeliveryControls(){
- const d=currentTicketDelivery?.shirtDelivery,done=!!d?.delivered_at;
- const size=currentTicketDelivery?.shirtSize||'Não informado';
- const info=document.getElementById('tdShirtInfo');
- if(info)info.textContent='Tamanho: '+size+' · Status: '+(done?'ENTREGUE':'PENDENTE');
- const btn=document.getElementById('tdShirtToggle');
- if(btn){btn.textContent=done?'MARCAR CAMISETA COMO PENDENTE':'MARCAR CAMISETA COMO ENTREGUE';btn.disabled=!currentTicketDelivery;}
-}
-async function toggleShirtDelivery(){
- if(!currentTicketDelivery)return;
- const participantId=currentTicketDelivery.participantId;
- const currently=!!currentTicketDelivery.shirtDelivery?.delivered_at;
- const btn=document.getElementById('tdShirtToggle'),msg=document.getElementById('tdShirtMessage');
- btn.disabled=true;msg.textContent='Salvando status da camiseta…';
- try{
-  if(currently){
-   const {error}=await chopSupabase.from('ticket_sales_shirt_delivery_status').delete().eq('participant_id',participantId);
-   if(error)throw error;
-   currentTicketDelivery.shirtDelivery=null;
-  }else{
-   const {data:sessionData}=await chopSupabase.auth.getSession();
-   const {error}=await chopSupabase.from('ticket_sales_shirt_delivery_status').upsert({
-    participant_id:participantId,delivered_at:new Date().toISOString(),delivered_by:sessionData?.session?.user?.id||null
-   },{onConflict:'participant_id'});
-   if(error)throw error;
-   currentTicketDelivery.shirtDelivery={delivered_at:new Date().toISOString()};
-  }
-  msg.textContent='Status da camiseta atualizado.';
-  renderShirtDeliveryControls();
-  await loadRealParticipants();
- }catch(e){msg.textContent='Erro ao atualizar camiseta: '+(e.message||e);btn.disabled=false;}
 }
 
 function downloadTicketQr(){
@@ -1056,7 +986,6 @@ async function deleteSponsor(id){
  if(sp.logo_url&&sp.logo_url.includes(marker)){try{await chopSupabase.storage.from(SPONSOR_BUCKET).remove([decodeURIComponent(sp.logo_url.split(marker)[1])])}catch(e){console.warn('Logo não removida:',e)}}
  await renderSponsorAdmin();
 }
-function saveShirts(){document.getElementById('shirtMsg').textContent='Acompanhamento de produção salvo nesta demonstração: '+document.getElementById('shirtStatus').value+'.'}
 function exportShirts(){const rows=[...document.querySelectorAll('#shirtStats .card')].map(x=>x.innerText.replace(/\n/g,' '));const text='CHOPPTROP — quantidade de camisetas\\n'+rows.join('\\n');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>alert('Resumo copiado para colar no WhatsApp.')).catch(()=>alert(text))}else alert(text)}
 function previewShirtModel(){const file=document.getElementById('shirtModelFile')?.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){document.getElementById('shirtModelMsg').textContent='Selecione um arquivo de imagem.';return}if(file.size>5*1024*1024){document.getElementById('shirtModelMsg').textContent='A imagem deve ter no máximo 5 MB.';return}const reader=new FileReader();reader.onload=()=>{document.getElementById('shirtModelPreview').src=reader.result;document.getElementById('shirtModelPreviewWrap').style.display='block';document.getElementById('shirtModelMsg').textContent='Prévia carregada. Clique em Salvar foto da camiseta para publicar no site.'};reader.readAsDataURL(file)}
 const EVENT_BUCKET='evento';
@@ -1235,7 +1164,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('loginScreen')?.style.display!=='none'&&document.activeElement?.id==='pass'){login()}});
 
-renderProductionOrders();
+
 function openSalesRules(){const el=document.getElementById('salesRulesModal');if(el)el.classList.remove('hidden')}
 function closeSalesRules(){const el=document.getElementById('salesRulesModal');if(el)el.classList.add('hidden')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSalesRules()});
@@ -1254,5 +1183,4 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSalesRules()});
  </div>
 </div>
 
-<div id="deliveryModal" role="dialog" aria-modal="true" aria-labelledby="deliveryModalTitle" style="display:none;position:fixed;inset:0;z-index:10010;background:#000c;place-items:center;padding:18px"><div style="width:min(440px,100%);background:#151515;border:1px solid #5b4b16;border-top:4px solid #f2c51b;border-radius:14px;padding:22px"><h2 id="deliveryModalTitle" style="color:#f2c51b;margin-top:0">Registrar entrega</h2><p>Participante: <b id="deliveryPersonName"></b></p><label for="deliveryResponsible">Nome de quem realizou a entrega</label><input id="deliveryResponsible" class="search" style="width:100%;margin:8px 0 18px" placeholder="Nome do responsável" autocomplete="name"><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" type="button" onclick="closeDeliveryModal()">Cancelar</button><button class="btn" type="button" onclick="confirmParticipantDelivery()">Confirmar entrega</button></div></div></div>
 </body></html>
