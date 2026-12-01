@@ -83,6 +83,25 @@ body.modal-open .event-whatsapp-cta{display:none!important}
 @media(max-width:760px){.section-title{flex-direction:column;align-items:flex-start;gap:10px}.section-title p{font-size:14px;line-height:1.5}}
 .event-whatsapp-cta{position:fixed;right:20px;bottom:20px;z-index:25;align-items:center;gap:8px;background:#20c45a;color:#06140b;padding:10px 16px 10px 13px;border-radius:999px;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 6px 18px #0008;transition:transform .15s}.event-whatsapp-cta:hover{transform:translateY(-2px)}@media(max-width:760px){.event-whatsapp-cta{right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;justify-content:center}.event-whatsapp-cta span{display:none}.event-whatsapp-cta svg{width:24px;height:24px}}
 
+
+.size-guide-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:none;border:0;padding:4px 0;color:var(--yellow);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#sizeGuide{display:none;position:fixed;inset:0;z-index:80;background:#000e;align-items:center;justify-content:center;padding:14px}
+#sizeGuide.open{display:flex}
+#sizeGuide .sg-box{background:#171717;border:1px solid #555;border-top:5px solid var(--yellow);border-radius:10px;width:min(560px,100%);max-height:92dvh;overflow-y:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+#sizeGuide .sg-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#sizeGuide .sg-head h3{margin:0;font-size:24px}
+#sizeGuide .sg-close{background:#262626;border:1px solid #444;color:#fff;border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer;flex:none}
+.sg-viewer{margin:14px 0 6px;background:radial-gradient(circle at 50% 40%,#2a2a2a,#121212);border-radius:8px;height:300px;display:flex;align-items:center;justify-content:center;perspective:900px;touch-action:pan-y;user-select:none;overflow:hidden}
+.sg-viewer model-viewer{width:100%;height:100%;--poster-color:transparent}
+.sg-card{position:relative;width:78%;height:88%;transform-style:preserve-3d;cursor:grab}
+.sg-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.sg-card img.back{transform:rotateY(180deg)}
+.sg-hint{text-align:center;color:var(--muted);font-size:12px;margin:0 0 12px}
+.sg-table{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.sg-table th,.sg-table td{padding:9px 6px;text-align:center;border-bottom:1px solid #333}
+.sg-table th{color:var(--yellow);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.sg-table td:first-child{font-weight:800}
+.sg-note{color:var(--muted);font-size:12.5px;line-height:1.5;margin:12px 0 0}
 </style></head><body>
 <header class="top"><div class="nav"><div class="brand"><img src="assets/logo.webp" alt="Logo oficial CHOPPTROP"><div><b>CHOPPTROP</b><small>KERB FEST • 2027</small></div></div><div class="links"><button onclick="go('event')">O evento</button><button onclick="go('tickets')">Ingressos</button><button onclick="location.href='meu-ingresso/'">Meu ingresso</button><button class="buytop" onclick="go('tickets')">Comprar ingresso</button></div></div></header>
 <main id="public">
@@ -120,7 +139,7 @@ body.modal-open .event-whatsapp-cta{display:none!important}
 <div class="modalbg" id="modal"><div class="modal"><button class="close" onclick="closeModal()" aria-label="Fechar">×</button><div class="kicker">CHOPPTROP KERB FEST</div><h2 id="modalTitle">SELECIONE SEU INGRESSO</h2><p id="modalPrice" style="color:var(--yellow);font-weight:800"></p>
 <div class="buy-progress" aria-label="Etapas da compra"><span class="buy-step active" id="buyStepDot1">1 <small>Comprador</small></span><i></i><span class="buy-step" id="buyStepDot2">2 <small>Participantes</small></span><i></i><span class="buy-step" id="buyStepDot3">3 <small>Revisão</small></span></div>
 <section class="buy-panel" id="buyPanel1"><h3 class="buy-heading">DADOS DO COMPRADOR</h3><label class="field">Nome completo<input id="buyer" autocomplete="name" placeholder="Nome completo" maxlength="160"></label><label class="field">E-mail<input id="email" type="email" autocomplete="email" placeholder="seu@email.com" maxlength="180"></label><label class="field">WhatsApp com DDD<input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000" maxlength="20"></label><button class="btn btn-yellow" type="button" onclick="nextBuyerStep()">Continuar</button></section>
-<section class="buy-panel" id="buyPanel2" style="display:none"><h3 class="buy-heading">DADOS DOS PARTICIPANTES</h3><p class="notice">Todos os participantes precisam ter 18 anos completos em 06/02/2027. Cada pessoa terá seu próprio ingresso e QR Code após a confirmação do pagamento.</p><div class="participant-block"><h3>PARTICIPANTE 1</h3><label class="field">Nome completo<input id="person1Name" autocomplete="name" placeholder="Nome completo" maxlength="160"></label><label class="field">CPF<input id="person1Cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label><label class="field">Data de nascimento<input id="person1Dob" class="dob-input" inputmode="numeric" autocomplete="bday" placeholder="DD/MM/AAAA" maxlength="10"></label><label class="field">Tamanho da camiseta<select id="shirtSize"><option value="">Selecione o tamanho</option><option>PP</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>XG</option><option>EXG</option></select></label></div><div class="participant-block" id="coupleParticipant" style="display:none"><h3>PARTICIPANTE 2</h3><label class="field">Nome completo<input id="person2Name" placeholder="Nome completo" maxlength="160"></label><label class="field">CPF<input id="person2Cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label><label class="field">Data de nascimento<input id="person2Dob" class="dob-input" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10"></label><label class="field">Tamanho da camiseta<select id="shirtSize2"><option value="">Selecione o tamanho</option><option>PP</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>XG</option><option>EXG</option></select></label></div><div class="buy-actions"><button class="btn btn-outline" type="button" onclick="showBuyStep(1)">Voltar</button><button class="btn btn-yellow" type="button" onclick="reviewOrder()">Revisar pedido</button></div></section>
+<section class="buy-panel" id="buyPanel2" style="display:none"><h3 class="buy-heading">DADOS DOS PARTICIPANTES</h3><p class="notice">Todos os participantes precisam ter 18 anos completos em 06/02/2027. Cada pessoa terá seu próprio ingresso e QR Code após a confirmação do pagamento.</p><div class="participant-block"><h3>PARTICIPANTE 1</h3><label class="field">Nome completo<input id="person1Name" autocomplete="name" placeholder="Nome completo" maxlength="160"></label><label class="field">CPF<input id="person1Cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label><label class="field">Data de nascimento<input id="person1Dob" class="dob-input" inputmode="numeric" autocomplete="bday" placeholder="DD/MM/AAAA" maxlength="10"></label><label class="field">Tamanho da camiseta<select id="shirtSize"><option value="">Selecione o tamanho</option><option>PP</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>XG</option><option>EXG</option></select><button type="button" class="size-guide-link" onclick="openSizeGuide()">📏 Ver modelo e tabela de medidas</button></label></div><div class="participant-block" id="coupleParticipant" style="display:none"><h3>PARTICIPANTE 2</h3><label class="field">Nome completo<input id="person2Name" placeholder="Nome completo" maxlength="160"></label><label class="field">CPF<input id="person2Cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label><label class="field">Data de nascimento<input id="person2Dob" class="dob-input" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10"></label><label class="field">Tamanho da camiseta<select id="shirtSize2"><option value="">Selecione o tamanho</option><option>PP</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>XG</option><option>EXG</option></select><button type="button" class="size-guide-link" onclick="openSizeGuide()">📏 Ver modelo e tabela de medidas</button></label></div><div class="buy-actions"><button class="btn btn-outline" type="button" onclick="showBuyStep(1)">Voltar</button><button class="btn btn-yellow" type="button" onclick="reviewOrder()">Revisar pedido</button></div></section>
 <section class="buy-panel" id="buyPanel3" style="display:none"><h3 class="buy-heading">CONFIRA SEU PEDIDO</h3><div id="orderReview" class="order-review"></div><p class="notice">Ao confirmar, você será levado ao checkout seguro da InfinitePay para pagar com Pix ou cartão. Os ingressos com QR Code são emitidos assim que o pagamento for confirmado e ficam disponíveis em <b>Meu ingresso</b>, com o CPF e a data de nascimento de cada participante.</p><label class="accept"><input type="checkbox" id="acceptTerms"> <span>Li e aceito os <a href="termos/" target="_blank" rel="noopener">Termos de compra</a> e a <a href="privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label><div class="buy-actions"><button class="btn btn-outline" type="button" onclick="showBuyStep(2)">Voltar e editar</button><button class="btn btn-yellow" id="submitOrderBtn" type="button" onclick="createRealOrder()">Confirmar e pagar</button></div><p id="orderSubmitMessage" class="notice" role="status" aria-live="polite"></p></section>
 </div></div><div class="toast" id="toast"></div>
 <script>
@@ -261,9 +280,47 @@ async function renderPublicSponsors(){
  grid.innerHTML=others.length?others.map(x=>{const u=safeLogoUrl(x.logo_url);return `<div class="sponsor supporter-card">${u?`<img src="${u}" alt="Logo ${sponsorText(x.name)}" loading="lazy">`:''}<strong>${sponsorText(x.name)}</strong><small>${sponsorText(x.segment||'Apoiador')}</small></div>`}).join(''):'<div class="sponsor supporter-empty">Sua marca pode estar aqui. Em breve, nossos apoiadores.</div>';
 }
 
+
+const DEFAULT_SIZE_CHART=[{size:'PP',width:48,height:66},{size:'P',width:50,height:70},{size:'M',width:53,height:72},{size:'G',width:56,height:74},{size:'GG',width:59,height:76},{size:'XG',width:62,height:78},{size:'EXG',width:65,height:80}];
+let shirtInfo={front:'',back:'',model3d:'',chart:DEFAULT_SIZE_CHART};
+let sgAngle=0,sgAuto=null,sgDrag=null;
+function renderSizeGuide(){
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ document.getElementById('sgRows').innerHTML=(shirtInfo.chart||[]).map(r=>`<tr><td>${esc(r.size)}</td><td>${esc(r.width)} cm</td><td>${esc(r.height)} cm</td></tr>`).join('');
+ const v=document.getElementById('sgViewer'),hint=document.getElementById('sgHint');
+ if(shirtInfo.model3d){
+  if(!customElements.get('model-viewer')){const sc=document.createElement('script');sc.type='module';sc.src='https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';document.head.appendChild(sc)}
+  v.innerHTML=`<model-viewer src="${esc(shirtInfo.model3d)}" alt="Camiseta oficial em 3D" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="25deg" interaction-prompt="none" shadow-intensity="1"></model-viewer>`;
+  v.style.display='flex';hint.textContent='Arraste para girar 360° · use dois dedos para aproximar';hint.style.display='block';return;
+ }
+ if(shirtInfo.front){
+  v.innerHTML=`<div class="sg-card" id="sgCard"><img class="front" src="${esc(shirtInfo.front)}" alt="Frente da camiseta">${shirtInfo.back?`<img class="back" src="${esc(shirtInfo.back)}" alt="Costas da camiseta">`:''}</div>`;
+  v.style.display='flex';
+  if(shirtInfo.back){hint.textContent='Arraste para os lados para girar a camiseta';hint.style.display='block';bindSgDrag(v)}else{hint.style.display='none'}
+  return;
+ }
+ v.style.display='none';hint.style.display='none';
+}
+function sgApply(){const c=document.getElementById('sgCard');if(c)c.style.transform=`rotateY(${sgAngle}deg)`}
+function bindSgDrag(v){
+ if(v.dataset.bound)return;v.dataset.bound='1';
+ v.addEventListener('pointerdown',e=>{sgDrag={x:e.clientX,a:sgAngle};stopSgAuto();v.setPointerCapture?.(e.pointerId)});
+ v.addEventListener('pointermove',e=>{if(!sgDrag)return;sgAngle=sgDrag.a+(e.clientX-sgDrag.x)*0.8;sgApply()});
+ const end=()=>{sgDrag=null};v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);
+}
+function stopSgAuto(){if(sgAuto){cancelAnimationFrame(sgAuto);sgAuto=null}}
+function startSgAuto(){stopSgAuto();if(!shirtInfo.back||shirtInfo.model3d)return;let last=performance.now();const step=t=>{sgAngle+=(t-last)*0.03;last=t;sgApply();sgAuto=requestAnimationFrame(step)};sgAuto=requestAnimationFrame(step)}
+function openSizeGuide(){renderSizeGuide();sgAngle=0;sgApply();document.getElementById('sizeGuide').classList.add('open');startSgAuto()}
+function closeSizeGuide(){stopSgAuto();document.getElementById('sizeGuide').classList.remove('open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('sizeGuide')?.classList.contains('open'))closeSizeGuide()});
 async function loadPublicEventInfo(){
  let info={};
  try{const r=await publicSupabaseRpc('get_public_event_info');info=(Array.isArray(r)?r[0]:r)||{}}catch(e){console.warn('Não foi possível carregar as informações do evento:',e);return}
+ const okUrl=u=>/^https:\/\//i.test(u||'');
+ if(okUrl(info.shirt_model_url))shirtInfo.front=info.shirt_model_url;
+ if(okUrl(info.shirt_back_url))shirtInfo.back=info.shirt_back_url;
+ if(okUrl(info.shirt_3d_url))shirtInfo.model3d=info.shirt_3d_url;
+ if(Array.isArray(info.size_chart)&&info.size_chart.length){shirtInfo.chart=info.size_chart;document.getElementById('sgDisclaimer').textContent='Medidas em centímetros, podem variar cerca de 2 cm.'}
  if(/^https:\/\//i.test(info.shirt_model_url||'')){const img=document.getElementById('shirtPublicImg');img.loading='lazy';img.src=info.shirt_model_url;document.getElementById('shirtPublic').style.display='flex'}
  if(info.sales_close_at){salesCloseAt=new Date(info.sales_close_at);applySalesWindow()}
  const btn=document.getElementById('eventWhatsappCta');let digits=String(info.whatsapp||'').replace(/\D/g,'');if(digits.length===10||digits.length===11)digits='55'+digits;
@@ -283,4 +340,5 @@ function applySalesWindow(){
 loadPublicEventInfo();
 
 renderPublicSponsors();
-</script></body></html>
+</script><div id="sizeGuide" role="dialog" aria-modal="true" aria-labelledby="sgTitle" onclick="if(event.target===this)closeSizeGuide()"><div class="sg-box"><div class="sg-head"><h3 id="sgTitle">CAMISETA OFICIAL</h3><button type="button" class="sg-close" onclick="closeSizeGuide()" aria-label="Fechar">×</button></div><div id="sgViewer" class="sg-viewer" style="display:none"></div><p id="sgHint" class="sg-hint" style="display:none"></p><table class="sg-table"><thead><tr><th>Tamanho</th><th>Largura</th><th>Altura</th></tr></thead><tbody id="sgRows"></tbody></table><p class="sg-note"><b>Como medir:</b> estenda uma camiseta sua numa mesa. <b>Largura</b> é de uma axila à outra; <b>altura</b> é do ponto mais alto do ombro até a barra. Compare com a tabela.<br><span id="sgDisclaimer">Medidas de referência em centímetros, podem variar cerca de 2 cm.</span></p></div></div>
+</body></html>
