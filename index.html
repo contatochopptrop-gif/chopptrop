@@ -235,21 +235,21 @@ function loadPublicShirt(){try{const img=localStorage.getItem('chopptrop_shirt_m
 window.addEventListener('storage',e=>{if(e.key==='chopptrop_shirt_model')loadPublicShirt()});loadPublicShirt();
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
 
-function renderPublicSponsors(){
- const key='chopptrop_public_sponsors';let list=[];try{list=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
- list=list.filter(x=>x&&x.active!==false);
- const master=list.find(x=>x.type==='Master');
+function sponsorText(v){return String(v||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function safeLogoUrl(u){return /^https:\/\//i.test(String(u||''))?sponsorText(u):''}
+async function renderPublicSponsors(){
+ let list=[];
+ try{list=await publicSupabaseRpc('get_public_sponsors')||[]}catch(e){console.warn('Não foi possível carregar os apoiadores:',e);return}
+ const master=list.find(x=>x.sponsor_type==='master');
  const name=document.getElementById('masterSponsorName'),seg=document.getElementById('masterSponsorSegment'),logo=document.getElementById('masterSponsorLogo');
- if(master){name.textContent=master.name;seg.textContent=master.segment||'Patrocinador Master';if(master.logo){logo.src=master.logo;logo.style.display='block'}}else{logo.style.display='none'}
+ if(master){name.textContent=master.name;seg.textContent=master.segment||'Patrocinador Master';const u=safeLogoUrl(master.logo_url);if(u){logo.src=master.logo_url;logo.alt='Logo '+master.name;logo.style.display='block'}}else{logo.style.display='none'}
  const grid=document.getElementById('supporterGrid');if(!grid)return;
- const others=list.filter(x=>x.type!=='Master');
- grid.innerHTML=others.length?others.map(x=>`<div class="sponsor supporter-card"><img src="${x.logo}" alt="Logo ${String(x.name).replace(/[<>\"]/g,'')}"><strong>${String(x.name).replace(/[<>\"]/g,'')}</strong><small>${String(x.segment||'Apoiador').replace(/[<>\"]/g,'')}</small></div>`).join(''):'<div class="sponsor supporter-empty">Sua marca pode estar aqui. Em breve, nossos apoiadores.</div>';
+ const others=list.filter(x=>x.sponsor_type!=='master');
+ grid.innerHTML=others.length?others.map(x=>{const u=safeLogoUrl(x.logo_url);return `<div class="sponsor supporter-card">${u?`<img src="${u}" alt="Logo ${sponsorText(x.name)}" loading="lazy">`:''}<strong>${sponsorText(x.name)}</strong><small>${sponsorText(x.segment||'Apoiador')}</small></div>`}).join(''):'<div class="sponsor supporter-empty">Sua marca pode estar aqui. Em breve, nossos apoiadores.</div>';
 }
 
 function updateEventWhatsappCta(){const btn=document.getElementById('eventWhatsappCta');if(!btn)return;let cfg={};try{cfg=JSON.parse(localStorage.getItem('chopptrop_event_preferences')||'{}')}catch(e){};let digits=String(cfg.whatsapp||'').replace(/\D/g,'');if(digits.length===10||digits.length===11)digits='55'+digits;if(digits.length>=12&&digits.length<=13){btn.href='https://wa.me/'+digits+'?text='+encodeURIComponent('Olá! Gostaria de informações sobre o CHOPPTROP Kerb Fest 2027.');btn.style.display='inline-flex'}else{btn.style.display='none';btn.removeAttribute('href')}}
 updateEventWhatsappCta();window.addEventListener('storage',e=>{if(e.key==='chopptrop_event_preferences')updateEventWhatsappCta()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateEventWhatsappCta()});
 
 renderPublicSponsors();
-document.addEventListener('DOMContentLoaded',renderPublicSponsors);
-window.addEventListener('storage',e=>{if(e.key==='chopptrop_public_sponsors')renderPublicSponsors()});
 </script></body></html>
