@@ -152,7 +152,7 @@ function renderTickets(list){
   el.innerHTML=`<div class="ticket-head"><img src="../assets/logo.webp" alt=""><div><b>CHOPPTROP KERB FEST</b><small>06 FEV 2027 • ARABUTÃ/SC</small></div></div>
    <div class="ticket-body">${t.modality==='CASAL'?`<span class="who">${t.is_self?'Seu ingresso':'Ingresso do(a) parceiro(a)'}</span>`:''}<h2 class="ticket-name">${esc(t.name)}</h2><p class="ticket-sub">Ingresso ${esc(MODALITY[t.modality]||t.modality)} · ${esc(t.ticket_lot)}º lote</p>
    ${paid&&t.qr&&!canceled&&!used?`<div class="qr" id="qr${i}" aria-label="QR Code do ingresso"></div>`:''}${status}</div>
-   <div class="ticket-info"><div><span>Pedido</span><b>${esc(t.order_code)}</b></div><div><span>Camiseta</span><b>${esc(t.shirt_size||'—')}</b></div><div><span>Entrada</span><b>A partir das 16h</b></div><div><span>Valor do pedido</span><b>${esc(brl(t.total_cents))}</b></div></div>${actions}`;
+   <div class="ticket-info"><div><span>Pedido</span><b>${esc(t.order_code)}</b></div><div><span>Camiseta</span><b>${esc((/^BL-/.test(t.shirt_size||'')?'Baby Look '+t.shirt_size.slice(3):t.shirt_size)||'—')}</b></div><div><span>Entrada</span><b>A partir das 16h</b></div><div><span>Valor do pedido</span><b>${esc(brl(t.total_cents))}</b></div></div>${actions}`;
   box.appendChild(el);
   if(paid&&t.qr&&!canceled&&!used){new QRCode($('qr'+i),{text:t.qr,width:520,height:520,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
  });
