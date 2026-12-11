@@ -104,10 +104,29 @@ body.modal-open .event-whatsapp-cta{display:none!important}
 .sg-tabs{display:flex;gap:8px;margin:4px 0 6px}.sg-tab{flex:1;background:#232323;border:1px solid #444;color:#ddd;border-radius:999px;padding:9px 10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.sg-tab.on{background:var(--yellow);border-color:var(--yellow);color:#111}
 .sg-note{color:var(--muted);font-size:12.5px;line-height:1.5;margin:12px 0 0}
 .footer-ig{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:800;text-decoration:none;border:1px solid #444;border-radius:999px;padding:9px 16px}.footer-ig:hover{border-color:var(--yellow);color:var(--yellow)}
+
+.countdown{display:inline-flex;align-items:center;gap:8px;margin:2px 0 18px;padding:6px 12px;border:1px solid #3a3a3a;border-radius:999px;background:#0008;color:var(--muted);font-size:13px}
+.countdown b{color:var(--white);font-weight:800}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:st}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 16px;position:relative}
+.step:before{counter-increment:st;content:counter(st);display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--yellow);color:#111;font-weight:900;font-size:14px;margin-bottom:10px}
+.step h3{margin:0 0 6px;font-size:17px;letter-spacing:.5px}
+.step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.faq{display:grid;gap:10px;max-width:860px}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 18px}
+.faq summary{cursor:pointer;list-style:none;padding:16px 28px 16px 0;font-weight:800;position:relative;font-size:15px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:0;top:12px;color:var(--yellow);font-size:22px;font-weight:700}
+.faq details[open] summary:after{content:"−"}
+.faq details p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.6}
+.faq details a{color:var(--yellow);font-weight:700}
+.drink-notice{margin-top:14px;font-size:11.5px;color:#8f8c85;letter-spacing:.3px}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}.step{display:grid;grid-template-columns:34px 1fr;column-gap:12px;align-items:start;padding:14px}.step:before{grid-row:span 2;margin:0}.step h3{font-size:16px}}
 </style></head><body>
 <header class="top"><div class="nav"><div class="brand"><img src="assets/logo.webp" alt="Logo oficial CHOPPTROP"><div><b>CHOPPTROP</b><small>KERB FEST • 2027</small></div></div><div class="links"><button onclick="go('event')">O evento</button><button onclick="go('tickets')">Ingressos</button><button onclick="location.href='meu-ingresso/'">Meu ingresso</button><button class="buytop" onclick="go('tickets')">Comprar ingresso</button></div></div></header>
 <main id="public">
-<section class="hero"><div class="hero-inner"><div><div class="kicker">11ª edição • Sábado, 06/02/2027</div><h1>O KERB<br>VAI <span>FERVER!</span></h1><p>Tradição, música, amigos e muito chopp! Vem viver uma noite inesquecível na CHOPPTROP Kerb Fest, em Arabutã/SC.</p><div class="hero-actions"><button class="btn btn-yellow" onclick="go('tickets')">Garantir meu ingresso →</button><button class="btn btn-outline" onclick="go('event')">Ver programação</button></div></div><div class="hero-art"><img class="hero-logo" fetchpriority="high" src="assets/logo.webp" alt="Logo oficial do evento"><div class="date-stamp">06 FEV 2027</div></div></div></section>
+<section class="hero"><div class="hero-inner"><div><div class="kicker">11ª edição • Sábado, 06/02/2027</div><h1>O KERB<br>VAI <span>FERVER!</span></h1><p>Tradição, música, amigos e muito chopp! Vem viver uma noite inesquecível na CHOPPTROP Kerb Fest, em Arabutã/SC.</p><div class="countdown" id="countdown" style="display:none" aria-live="polite"></div><div class="hero-actions"><button class="btn btn-yellow" onclick="go('tickets')">Garantir meu ingresso →</button><button class="btn btn-outline" onclick="go('event')">Ver programação</button></div></div><div class="hero-art"><img class="hero-logo" fetchpriority="high" src="assets/logo.webp" alt="Logo oficial do evento"><div class="date-stamp">06 FEV 2027</div></div></div></section>
 <div class="strip">OPEN BAR • CAMISETA OFICIAL • ENTRADA • EXPERIÊNCIA CHOPPTROP</div>
 <section class="wrap" id="event"><div class="section-title"><div><div class="kicker">Prepare-se para a festa</div><h2>UMA NOITE. MUITA HISTÓRIA.</h2><div class="redline"></div></div><p>Campo SER 25 de Julho<br>Arabutã • Santa Catarina<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Campo+SER+25+de+Julho+Arabut%C3%A3+SC" target="_blank" rel="noopener" style="color:var(--yellow);font-weight:700">Ver no mapa →</a></p></div><div class="event-grid"><article class="info-card"><div class="icon">🍺</div><h3>Esquenta</h3><div class="time">16H — 21H</div><p>Chegue cedo, encontre a galera e entre no clima da festa.</p></article><article class="info-card"><div class="icon">🎶</div><h3>Baile</h3><div class="time">21H — 04H</div><p>A noite continua até a madrugada de domingo, 07 de fevereiro.</p></article><article class="info-card"><div class="icon">🎟️</div><h3>Seu ingresso inclui</h3><div class="time">OPEN BAR + CAMISETA</div><p>Entrada no evento, chopp Brahma liberado e camiseta oficial.</p></article></div><p class="notice">Evento exclusivo para maiores de 18 anos. Documento oficial será solicitado na entrada. A duração e as regras do open bar serão informadas pela organização.</p></section>
 <section class="wrap" id="tickets"><div class="section-title"><div><div class="kicker">Escolha sua modalidade</div><h2>GARANTA SEU INGRESSO</h2><div class="redline"></div></div><p>Três lotes com virada automática<br>conforme participantes confirmados.</p></div><div class="ticket-grid" id="ticketCards">
@@ -133,11 +152,28 @@ body.modal-open .event-whatsapp-cta{display:none!important}
   <button class="btn btn-yellow" onclick="openBuy('Casal')">Escolher ingresso</button>
 </article>
 </div><p class="notice">Preços consultados diretamente no sistema. Pagamento seguro pela InfinitePay, com Pix ou cartão.</p></section>
+<section class="wrap" id="como-funciona"><div class="section-title"><div><div class="kicker">Simples e rápido</div><h2>COMO FUNCIONA</h2><div class="redline"></div></div><p>Tudo pelo celular,<br>em poucos minutos.</p></div><div class="steps">
+<article class="step"><h3>Escolha</h3><p>Masculino, Feminino ou Casal, no preço do lote atual.</p></article>
+<article class="step"><h3>Preencha</h3><p>Nome, CPF, nascimento e camiseta de cada participante. No Feminino e na parceira do Casal dá para escolher Baby Look.</p></article>
+<article class="step"><h3>Pague</h3><p>Pix ou cartão em até 3x sem juros, no pagamento seguro da InfinitePay.</p></article>
+<article class="step"><h3>Receba o QR</h3><p>O ingresso aparece na hora em <a href="meu-ingresso/" style="color:var(--yellow);font-weight:700">Meu ingresso</a> e também chega pelo WhatsApp.</p></article>
+<article class="step"><h3>Curta a festa</h3><p>Pegue a camiseta antes do evento e, no dia, mostre o QR com um documento com foto.</p></article>
+</div></section>
+<section class="wrap" id="duvidas"><div class="section-title"><div><div class="kicker">Ficou alguma dúvida?</div><h2>PERGUNTAS FREQUENTES</h2><div class="redline"></div></div></div><div class="faq">
+<details><summary>Perdi meu ingresso. E agora?</summary><p>Sem problema. Abra <a href="meu-ingresso/">Meu ingresso</a>, informe seu CPF e sua data de nascimento, e o QR Code aparece de novo. Dá para salvar como imagem no celular.</p></details>
+<details><summary>Posso comprar o ingresso para outra pessoa?</summary><p>Pode. Quem paga pode ser outra pessoa, mas o ingresso é nominal: preencha o nome, o CPF e a data de nascimento de quem vai à festa. Todos os participantes precisam ter 18 anos completos em 06/02/2027.</p></details>
+<details><summary>Como funciona o ingresso Casal?</summary><p>É um pedido para duas pessoas. Você preenche os dados das duas, e cada uma recebe o próprio QR Code. Na hora de consultar em Meu ingresso, qualquer um dos dois CPFs mostra os dois ingressos.</p></details>
+<details><summary>Quando recebo a camiseta?</summary><p>As camisetas são entregues antes do evento, no tamanho e modelo escolhidos na compra. A organização avisa data e local pelo WhatsApp e pelo Instagram. Antes de comprar, confira a tabela de medidas no formulário.</p></details>
+<details><summary>Preciso levar documento?</summary><p>Sim. Na entrada, mostre o QR Code e um documento oficial com foto. O evento é exclusivo para maiores de 18 anos.</p></details>
+<details><summary>Dá para parcelar?</summary><p>Sim. No cartão, em até 3x sem juros. A partir de 4x, os juros da parcela ficam por conta de quem compra. No Pix, o pagamento é à vista.</p></details>
+<details><summary>Até quando posso comprar?</summary><p>As vendas online vão até 05/02/2027, um dia antes do evento, ou até acabarem os ingressos. O preço sobe a cada virada de lote, então quem compra antes paga menos.</p></details>
+<details><summary>Posso desistir da compra?</summary><p>Pode, em até 7 dias corridos depois da compra, com devolução integral. Mande um e-mail para <a href="mailto:contatochopptrop@gmail.com">contatochopptrop@gmail.com</a> com o código do pedido. Veja os detalhes nos <a href="termos/">Termos de compra</a>.</p></details>
+</div></section>
 <section class="wrap"><div class="section-title"><div><div class="kicker">Quem faz acontecer</div><h2>APOIADORES</h2><div class="redline"></div></div></div><div id="masterSponsorSlot" class="sponsor master master-banner"><div class="master-copy"><span class="master-kicker">APRESENTA / PATROCINADOR MASTER</span><strong id="masterSponsorName">ESPAÇO MASTER</strong><span id="masterSponsorSegment">Sua marca em posição de destaque no CHOPPTROP Kerb Fest</span></div><img id="masterSponsorLogo" alt="Logo do apoiador master" style="display:none"/></div><div id="supporterGrid" class="sponsor-grid supporters-grid"><div class="sponsor supporter-empty">Sua marca pode estar aqui. Em breve, nossos apoiadores.</div></div></section>
 </main>
 
 <a id="eventWhatsappCta" class="event-whatsapp-cta" href="#" target="_blank" rel="noopener" aria-label="Falar com a organização pelo WhatsApp" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp</span></a>
-<footer class="footer"><img src="assets/logo.webp" alt="CHOPPTROP"><div><b style="color:#fff;letter-spacing:2px">CHOPPTROP KERB FEST 2027</b></div><p>06 de fevereiro de 2027 • Campo SER 25 de Julho • Arabutã/SC</p><span>Pagamento seguro pela InfinitePay • Pix ou cartão</span><p style="margin-top:16px"><a class="footer-ig" href="https://www.instagram.com/chopptropkerb/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@chopptropkerb</a></p><p style="margin-top:14px"><a href="meu-ingresso/" style="color:var(--yellow);font-weight:800">Já comprou? Veja seu ingresso →</a></p><p style="margin-top:10px"><a href="termos/" style="color:#aaa">Termos de compra</a> · <a href="privacidade/" style="color:#aaa">Política de Privacidade</a> · <a href="mailto:contatochopptrop@gmail.com" style="color:#aaa">contatochopptrop@gmail.com</a></p></footer>
+<footer class="footer"><img src="assets/logo.webp" alt="CHOPPTROP"><div><b style="color:#fff;letter-spacing:2px">CHOPPTROP KERB FEST 2027</b></div><p>06 de fevereiro de 2027 • Campo SER 25 de Julho • Arabutã/SC</p><span>Pagamento seguro pela InfinitePay • Pix ou cartão</span><p style="margin-top:16px"><a class="footer-ig" href="https://www.instagram.com/chopptropkerb/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@chopptropkerb</a></p><p style="margin-top:14px"><a href="meu-ingresso/" style="color:var(--yellow);font-weight:800">Já comprou? Veja seu ingresso →</a></p><p style="margin-top:10px"><a href="termos/" style="color:#aaa">Termos de compra</a> · <a href="privacidade/" style="color:#aaa">Política de Privacidade</a> · <a href="mailto:contatochopptrop@gmail.com" style="color:#aaa">contatochopptrop@gmail.com</a></p><p class="drink-notice">🍺 Beba com moderação. Venda e consumo de bebidas alcoólicas proibidos para menores de 18 anos. Se beber, não dirija.</p></footer>
 <div class="modalbg" id="modal"><div class="modal"><button class="close" onclick="closeModal()" aria-label="Fechar">×</button><div class="kicker">CHOPPTROP KERB FEST</div><h2 id="modalTitle">SELECIONE SEU INGRESSO</h2><p id="modalPrice" style="color:var(--yellow);font-weight:800"></p>
 <div class="buy-progress" aria-label="Etapas da compra"><span class="buy-step active" id="buyStepDot1">1 <small>Comprador</small></span><i></i><span class="buy-step" id="buyStepDot2">2 <small>Participantes</small></span><i></i><span class="buy-step" id="buyStepDot3">3 <small>Revisão</small></span></div>
 <section class="buy-panel" id="buyPanel1"><h3 class="buy-heading">DADOS DO COMPRADOR</h3><label class="field">Nome completo<input id="buyer" autocomplete="name" placeholder="Nome completo" maxlength="160"></label><label class="field">E-mail<input id="email" type="email" autocomplete="email" placeholder="seu@email.com" maxlength="180"></label><label class="field">WhatsApp com DDD<input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000" maxlength="20"></label><button class="btn btn-yellow" type="button" onclick="nextBuyerStep()">Continuar</button></section>
@@ -359,5 +395,20 @@ function applySalesWindow(){
 loadPublicEventInfo();
 
 renderPublicSponsors();
+
+(function(){
+ const el=document.getElementById('countdown');if(!el)return;
+ const start=new Date('2027-02-06T16:00:00-03:00').getTime(),end=new Date('2027-02-07T04:00:00-03:00').getTime();
+ function tick(){
+  const now=Date.now(),ms=start-now;
+  if(now>end){el.style.display='none';return}
+  let t;
+  if(ms<=0)t='⏳ <b>É hoje!</b> A festa já começou';
+  else{const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+   t=d>=2?`⏳ Faltam <b>${d} dias</b> para o Kerb`:d===1?`⏳ Falta <b>1 dia e ${h}h</b> para o Kerb`:`⏳ Faltam <b>${h}h ${String(m).padStart(2,'0')}min</b> para o Kerb`}
+  el.innerHTML=t;el.style.display='inline-flex';
+ }
+ tick();setInterval(tick,60000);
+})();
 </script><div id="sizeGuide" role="dialog" aria-modal="true" aria-labelledby="sgTitle" onclick="if(event.target===this)closeSizeGuide()"><div class="sg-box"><div class="sg-head"><h3 id="sgTitle">CAMISETA OFICIAL</h3><button type="button" class="sg-close" onclick="closeSizeGuide()" aria-label="Fechar">×</button></div><div id="sgViewer" class="sg-viewer" style="display:none"></div><p id="sgHint" class="sg-hint" style="display:none"></p><div class="sg-tabs"><button type="button" class="sg-tab" data-m="tradicional" onclick="setSgModel('tradicional')">Tradicional</button><button type="button" class="sg-tab" data-m="babylook" onclick="setSgModel('babylook')">Baby Look</button></div><table class="sg-table"><thead><tr><th>Tamanho</th><th>Largura</th><th>Altura</th></tr></thead><tbody id="sgRows"></tbody></table><p class="sg-note"><b>Como medir:</b> estenda uma camiseta sua numa mesa. <b>Largura</b> é de uma axila à outra; <b>altura</b> é do ponto mais alto do ombro até a barra. Compare com a tabela.<br><span id="sgDisclaimer">Medidas de referência em centímetros, podem variar cerca de 2 cm.</span></p></div></div>
 </body></html>
