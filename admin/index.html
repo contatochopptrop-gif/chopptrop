@@ -505,7 +505,7 @@ async function loadRealPaymentDashboard(){
   set('paidTotalNote',paid.length+' transação(ões) aprovada(s)');
   if(status)status.textContent='Dados reais atualizados';
   set('paymentIntegrationBadge','InfinitePay conectada · dados confirmados');
-  if(message)message.textContent='Valores dos ingressos em pedidos pagos. "Juros pagos pelos clientes" é o acréscimo do parcelamento a partir de 4x, que a InfinitePay cobra do comprador. A taxa da InfinitePay sobre cada venda não vem no registro: confira no app ou na conta da InfinitePay.';
+  if(message)message.textContent='Valores dos ingressos em pedidos pagos. "Juros pagos pelos clientes" é o acréscimo do parcelamento a partir de 2x, que a InfinitePay cobra do comprador. A taxa da InfinitePay sobre cada venda não vem no registro: confira no app ou na conta da InfinitePay.';
  }catch(error){
   if(status)status.textContent='Falha ao carregar';
   set('paymentIntegrationBadge','Falha na consulta');
