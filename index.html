@@ -105,8 +105,13 @@ body.modal-open .event-whatsapp-cta{display:none!important}
 .sg-note{color:var(--muted);font-size:12.5px;line-height:1.5;margin:12px 0 0}
 .footer-ig{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:800;text-decoration:none;border:1px solid #444;border-radius:999px;padding:9px 16px}.footer-ig:hover{border-color:var(--yellow);color:var(--yellow)}
 
-.countdown{display:inline-flex;align-items:center;gap:8px;margin:2px 0 18px;padding:6px 12px;border:1px solid #3a3a3a;border-radius:999px;background:#0008;color:var(--muted);font-size:13px}
-.countdown b{color:var(--white);font-weight:800}
+.countdown{display:flex;align-items:stretch;gap:8px;margin:4px 0 22px}
+.countdown .cd-box{min-width:66px;padding:9px 10px 7px;border:1px solid #3a3a3a;border-radius:10px;background:#000a;text-align:center}
+.countdown .cd-num{display:block;font-size:28px;font-weight:900;line-height:1;color:var(--white);font-variant-numeric:tabular-nums}
+.countdown .cd-lbl{display:block;margin-top:5px;font-size:10px;font-weight:800;letter-spacing:2px;color:var(--yellow)}
+.countdown .cd-sep{align-self:center;color:#555;font-weight:900;font-size:20px}
+.countdown .cd-today{padding:10px 16px;border:1px solid var(--yellow);border-radius:10px;color:var(--yellow);font-weight:900;letter-spacing:1px}
+@media(max-width:380px){.countdown .cd-box{min-width:58px}.countdown .cd-num{font-size:24px}}
 .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:st}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 16px;position:relative}
 .step:before{counter-increment:st;content:counter(st);display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--yellow);color:#111;font-weight:900;font-size:14px;margin-bottom:10px}
@@ -399,16 +404,17 @@ renderPublicSponsors();
 (function(){
  const el=document.getElementById('countdown');if(!el)return;
  const start=new Date('2027-02-06T16:00:00-03:00').getTime(),end=new Date('2027-02-07T04:00:00-03:00').getTime();
+ const box=(n,l)=>`<div class="cd-box"><span class="cd-num">${String(n).padStart(2,'0')}</span><span class="cd-lbl">${l}</span></div>`;
  function tick(){
   const now=Date.now(),ms=start-now;
   if(now>end){el.style.display='none';return}
-  let t;
-  if(ms<=0)t='⏳ <b>É hoje!</b> A festa já começou';
+  if(ms<=0){el.innerHTML='<div class="cd-today">🍺 É HOJE! A FESTA JÁ COMEÇOU</div>'}
   else{const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
-   t=d>=2?`⏳ Faltam <b>${d} dias</b> para o Kerb`:d===1?`⏳ Falta <b>1 dia e ${h}h</b> para o Kerb`:`⏳ Faltam <b>${h}h ${String(m).padStart(2,'0')}min</b> para o Kerb`}
-  el.innerHTML=t;el.style.display='inline-flex';
+   el.innerHTML=box(d,d===1?'DIA':'DIAS')+'<span class="cd-sep">:</span>'+box(h,'HORAS')+'<span class="cd-sep">:</span>'+box(m,'MIN');
+   el.setAttribute('aria-label',`Faltam ${d} dias, ${h} horas e ${m} minutos para o evento`)}
+  el.style.display='flex';
  }
- tick();setInterval(tick,60000);
+ tick();setInterval(tick,15000);
 })();
 </script><div id="sizeGuide" role="dialog" aria-modal="true" aria-labelledby="sgTitle" onclick="if(event.target===this)closeSizeGuide()"><div class="sg-box"><div class="sg-head"><h3 id="sgTitle">CAMISETA OFICIAL</h3><button type="button" class="sg-close" onclick="closeSizeGuide()" aria-label="Fechar">×</button></div><div id="sgViewer" class="sg-viewer" style="display:none"></div><p id="sgHint" class="sg-hint" style="display:none"></p><div class="sg-tabs"><button type="button" class="sg-tab" data-m="tradicional" onclick="setSgModel('tradicional')">Tradicional</button><button type="button" class="sg-tab" data-m="babylook" onclick="setSgModel('babylook')">Baby Look</button></div><table class="sg-table"><thead><tr><th>Tamanho</th><th>Largura</th><th>Altura</th></tr></thead><tbody id="sgRows"></tbody></table><p class="sg-note"><b>Como medir:</b> estenda uma camiseta sua numa mesa. <b>Largura</b> é de uma axila à outra; <b>altura</b> é do ponto mais alto do ombro até a barra. Compare com a tabela.<br><span id="sgDisclaimer">Medidas de referência em centímetros, podem variar cerca de 2 cm.</span></p></div></div>
 </body></html>
