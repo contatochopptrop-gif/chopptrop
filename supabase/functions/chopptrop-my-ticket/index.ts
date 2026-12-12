@@ -12,6 +12,8 @@ const TICKET_SECRET = Deno.env.get("CHOPPTROP_TICKET_SECRET") ?? "";
 
 const ALLOWED_ORIGINS = new Set([
   "https://contatochopptrop-gif.github.io",
+  "https://chopptrop.com.br",
+  "https://www.chopptrop.com.br",
   "http://localhost:5500",
   "http://127.0.0.1:5500",
 ]);
