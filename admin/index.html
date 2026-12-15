@@ -219,6 +219,27 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
  input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-height:48px;line-height:1.2;text-align:left}
  input[type=date]::-webkit-date-and-time-value{text-align:left}
  .management-form{grid-template-columns:1fr!important}
+
+ /* apoiadores e apoios recebidos em cartões */
+ #sponsors .tablewrap,#finance .tablewrap:has(#sponsorIncomeRows){overflow:visible!important;border:0!important}
+ #sponsors .table,#finance .table:has(#sponsorIncomeRows){min-width:0!important;display:block}
+ #sponsors .table thead,#finance .table:has(#sponsorIncomeRows) thead{display:none}
+ #sponsorRows,#sponsorIncomeRows{display:grid;gap:10px}
+ #sponsorRows tr,#sponsorIncomeRows tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#151515}
+ #sponsorRows td,#sponsorIncomeRows td{display:block;padding:0!important;border:0!important;font-size:13px;min-width:0}
+ #sponsorRows td[colspan],#sponsorIncomeRows td[colspan]{grid-column:1/-1}
+ #sponsorRows td:nth-child(1){grid-column:1/-1;font-size:15px}
+ #sponsorRows td:nth-child(2){grid-column:1/-1;color:var(--muted)}
+ #sponsorRows td:nth-child(4)::before{content:"Valor ";color:var(--muted);font-size:11px;display:block}
+ #sponsorRows td:nth-child(4){font-weight:800;color:#fff;text-align:right}
+ #sponsorRows td:nth-child(5){grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid #2a2a2a!important;padding-top:10px!important}
+ #sponsorRows td:nth-child(5) small{margin:0!important}
+ #sponsorRows td:nth-child(5) .btn{margin:0 0 0 auto!important;width:auto!important;display:inline-flex!important}
+ #sponsorRows td:nth-child(7){grid-column:1/-1;white-space:normal!important;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #sponsorRows td:nth-child(7) .btn{margin:0!important;width:100%;padding:8px 6px!important;font-size:10.5px!important}
+ #sponsorIncomeRows td:nth-child(1){grid-column:1/-1;font-size:14px}
+ #sponsorIncomeRows td:nth-child(2),#sponsorIncomeRows td:nth-child(3){color:var(--muted);font-size:12px}
+ #sponsorIncomeRows td:nth-child(4){grid-column:1/-1;font-size:16px}
  .mnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(12,12,12,.97);border-top:1px solid #333;padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
  .mnav button{background:none;border:0;color:#9a978f;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 10.5px Montserrat,Arial,sans-serif;padding:6px 2px;min-height:50px;cursor:pointer}
  .mnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -235,6 +256,13 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
  body.msheet-open .msheet{transform:none}
  .modal-wrap,.modal{max-height:92dvh}
 }
+
+#sponsorEditModal{position:fixed;inset:0;z-index:10000;background:#000d;display:grid;place-items:center;padding:16px}
+#sponsorEditModal.hidden{display:none}
+#sponsorEditModal .sp-card{width:min(560px,100%);max-height:92vh;overflow:auto;background:#171717;border:1px solid #5a4a17;border-top:4px solid var(--yellow);border-radius:14px;padding:20px}
+#sponsorEditModal .sp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+#sponsorEditModal .sp-head h2{margin:0;color:var(--yellow)}
+#sponsorEditModal .btn.full{width:100%;margin-top:12px}
 </style></head><body>
 <div class="login-wrap" id="loginScreen"><div class="login">
 <div class="logo"><img alt="Logo CHOPPTROP" class="admin-logo-img" src="../assets/logo.webp"/><div>CHOPPTROP<small>KERB FEST · ADMIN</small></div></div>
@@ -294,8 +322,8 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 
 
 <section class="page hidden" id="gate"><div class="pagehead"><div><h1>Portaria</h1><div class="muted">Validação dos ingressos na entrada, feita no celular e registrada no banco.</div></div></div><div class="split"><div class="card"><h2>Modo portaria</h2><p class="muted">Abra no celular de cada pessoa da entrada. A câmera lê o QR Code do ingresso e o banco libera cada ingresso uma única vez, mesmo com vários celulares ao mesmo tempo. Se o QR não ler, dá para buscar pelo CPF.</p><a class="btn" href="../portaria/" target="_blank" rel="noopener" style="display:inline-flex;text-decoration:none">Abrir modo portaria</a><p class="hint" style="margin-top:14px">Endereço para abrir no celular: <b>www.chopptrop.com.br/portaria/</b>. Entre com um usuário de papel <b>admin</b> ou <b>portaria</b>.</p></div><div class="card"><h2>Entradas</h2><div class="kpi"><span>Ingressos que já entraram</span><strong id="gateCount">—</strong><em id="gateTotal"></em></div><button class="btn ghost" type="button" onclick="loadGateStats()">Atualizar</button></div></div><div class="card" style="margin-top:16px"><h2>Plano B: lista impressa</h2><p class="muted">Se a internet cair na entrada, a equipe confere pelo papel. A lista traz todos os ingressos pagos em ordem alfabética, com CPF, pedido e camiseta, e um quadrinho para marcar quem entrou. Gere no dia do evento, o mais perto possível da abertura, para pegar as últimas vendas.</p><button class="btn" type="button" onclick="printGateList()">Gerar lista da portaria (imprimir / PDF)</button><p id="gateListMsg" class="hint"></p><p class="hint">A lista tem dados pessoais: guarde com a equipe da entrada e destrua depois do evento.</p></div></section>
-<section class="page hidden" id="finance"><div class="pagehead"><div><h1>Financeiro</h1><div class="muted">Vendas pagas, patrocínios negociados e despesas, direto do banco.</div></div><button class="btn ghost" type="button" onclick="loadFinance()">Atualizar</button></div><div class="grid"><div class="card kpi"><span>Receita de ingressos</span><strong id="finRevenue">—</strong><em id="finRevenueNote"></em></div><div class="card kpi"><span>Patrocínios</span><strong id="finSponsors">—</strong><em id="finSponsorsNote"></em></div><div class="card kpi"><span>Despesas</span><strong id="finExpenses">—</strong><em id="finExpensesNote"></em></div><div class="card kpi"><span>Saldo estimado</span><strong id="finBalance">—</strong><em>Receita + patrocínios − despesas</em></div></div><div class="card section"><h2>Lançar despesa</h2><div class="management-form"><div class="finance-field"><label>Descrição</label><input id="expDesc" maxlength="160" placeholder="Ex.: aluguel de estrutura"/></div><div class="finance-field"><label>Categoria</label><select id="expCat"><option>Estrutura</option><option>Bebidas</option><option>Camisetas</option><option>Música e som</option><option>Marketing</option><option>Equipe</option><option>Taxas</option><option>Outros</option></select></div><div class="finance-field"><label>Valor (R$)</label><input id="expValue" inputmode="decimal" min="0" placeholder="0,00" step="0.01" type="number"/></div><div class="finance-field"><label>Data</label><input id="expDate" type="date"/></div><div class="finance-field"><label>Forma de pagamento</label><select id="expMethod"><option value="">—</option><option>Pix</option><option>Dinheiro</option><option>Cartão</option><option>Transferência</option><option>Boleto</option></select></div><div class="finance-field"><label>Observações (opcional)</label><input id="expNotes" maxlength="300" placeholder="Fornecedor, nota fiscal…"/></div></div><button class="btn" type="button" id="expSaveBtn" onclick="addExpense()">Lançar despesa</button><p id="expMsg" class="muted" aria-live="polite"></p></div><div class="card section"><div class="pagehead" style="margin:0 0 8px"><h2 style="margin:0">Despesas lançadas</h2><button class="btn ghost" type="button" onclick="exportExpensesCSV()">Exportar CSV</button></div><p class="muted" id="finByCategory"></p><div class="tablewrap"><table class="table"><thead><tr><th>Descrição</th><th>Categoria</th><th>Data</th><th>Pagamento</th><th>Valor</th><th></th></tr></thead><tbody id="expenseRows"><tr><td colspan="6" class="muted">Entre no painel para ver o financeiro.</td></tr></tbody></table></div></div></section>
-<section class="page hidden" id="sponsors"><div class="pagehead"><div><h1>Apoiadores</h1><div class="muted">Cadastre nome, segmento, valor negociado e logo. O valor é privado; a marca aparece no site público.</div></div></div><div class="card"><h2>Novo apoiador</h2><div class="management-form"><div class="finance-field"><label>Nome</label><input id="spName" placeholder="Nome da empresa"/></div><div class="finance-field"><label>Segmento</label><input id="spSegment" placeholder="Ex.: bebidas"/></div><div class="finance-field"><label>Valor negociado (R$)</label><input id="spValue" min="0" step="0.01" type="number"/></div><div class="finance-field"><label>Classificação</label><select id="spType"><option value="Apoiador">Apoiador</option><option value="Master">Master</option></select></div><div class="finance-field"><label>Foto ou logo da marca</label><input id="spLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="previewSponsorLogo()"/><img id="spLogoPreview" alt="Prévia da logo" style="display:none;max-width:220px;max-height:110px;object-fit:contain;background:#fff;border-radius:8px;padding:8px"/></div></div><p class="muted">O valor negociado fica somente no administrativo. A foto/logo e o nome serão exibidos na área pública de apoiadores.</p><button class="btn" onclick="addSponsor()">Salvar apoiador</button><p id="sponsorMsg" class="muted" aria-live="polite"></p></div><div class="card section"><h2>Apoiadores cadastrados</h2><p class="muted" id="sponsorTotal"></p><div class="tablewrap"><table class="table"><thead><tr><th>Empresa</th><th>Segmento</th><th>Classificação</th><th>Valor negociado (privado)</th><th>Publicação</th><th>Ações</th></tr></thead><tbody id="sponsorRows"><tr><td class="muted" colspan="6">Entre no painel para ver os apoiadores.</td></tr></tbody></table></div></div></section>
+<section class="page hidden" id="finance"><div class="pagehead"><div><h1>Financeiro</h1><div class="muted">Vendas pagas, patrocínios negociados e despesas, direto do banco.</div></div><button class="btn ghost" type="button" onclick="loadFinance()">Atualizar</button></div><div class="grid"><div class="card kpi"><span>Receita de ingressos</span><strong id="finRevenue">—</strong><em id="finRevenueNote"></em></div><div class="card kpi"><span>Patrocínios</span><strong id="finSponsors">—</strong><em id="finSponsorsNote"></em></div><div class="card kpi"><span>Despesas</span><strong id="finExpenses">—</strong><em id="finExpensesNote"></em></div><div class="card kpi"><span>Saldo estimado</span><strong id="finBalance">—</strong><em>Receita + patrocínios − despesas</em></div></div><div class="card section"><h2>Lançar despesa</h2><div class="management-form"><div class="finance-field"><label>Descrição</label><input id="expDesc" maxlength="160" placeholder="Ex.: aluguel de estrutura"/></div><div class="finance-field"><label>Categoria</label><select id="expCat"><option>Estrutura</option><option>Bebidas</option><option>Camisetas</option><option>Música e som</option><option>Marketing</option><option>Equipe</option><option>Taxas</option><option>Outros</option></select></div><div class="finance-field"><label>Valor (R$)</label><input id="expValue" inputmode="decimal" min="0" placeholder="0,00" step="0.01" type="number"/></div><div class="finance-field"><label>Data</label><input id="expDate" type="date"/></div><div class="finance-field"><label>Forma de pagamento</label><select id="expMethod"><option value="">—</option><option>Pix</option><option>Dinheiro</option><option>Cartão</option><option>Transferência</option><option>Boleto</option></select></div><div class="finance-field"><label>Observações (opcional)</label><input id="expNotes" maxlength="300" placeholder="Fornecedor, nota fiscal…"/></div></div><button class="btn" type="button" id="expSaveBtn" onclick="addExpense()">Lançar despesa</button><p id="expMsg" class="muted" aria-live="polite"></p></div><div class="card section"><h2>Apoios recebidos</h2><p class="muted">Entram aqui automaticamente quando o apoiador é marcado como pago em Patrocinadores.</p><div class="tablewrap"><table class="table"><thead><tr><th>Apoiador</th><th>Recebido em</th><th>Forma</th><th>Valor</th></tr></thead><tbody id="sponsorIncomeRows"><tr><td colspan="4" class="muted">Entre no painel para ver.</td></tr></tbody></table></div></div><div class="card section"><div class="pagehead" style="margin:0 0 8px"><h2 style="margin:0">Despesas lançadas</h2><button class="btn ghost" type="button" onclick="exportExpensesCSV()">Exportar CSV</button></div><p class="muted" id="finByCategory"></p><div class="tablewrap"><table class="table"><thead><tr><th>Descrição</th><th>Categoria</th><th>Data</th><th>Pagamento</th><th>Valor</th><th></th></tr></thead><tbody id="expenseRows"><tr><td colspan="6" class="muted">Entre no painel para ver o financeiro.</td></tr></tbody></table></div></div></section>
+<section class="page hidden" id="sponsors"><div class="pagehead"><div><h1>Apoiadores</h1><div class="muted">Cadastre nome, segmento, valor negociado e logo. O valor é privado; a marca aparece no site público.</div></div></div><div class="card"><h2>Novo apoiador</h2><div class="management-form"><div class="finance-field"><label>Nome</label><input id="spName" placeholder="Nome da empresa"/></div><div class="finance-field"><label>Segmento</label><input id="spSegment" placeholder="Ex.: bebidas"/></div><div class="finance-field"><label>Valor negociado (R$)</label><input id="spValue" min="0" step="0.01" type="number"/></div><div class="finance-field"><label>Classificação</label><select id="spType"><option value="Apoiador">Apoiador</option><option value="Master">Master</option></select></div><div class="finance-field"><label>Foto ou logo da marca</label><input id="spLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="previewSponsorLogo()"/><img id="spLogoPreview" alt="Prévia da logo" style="display:none;max-width:220px;max-height:110px;object-fit:contain;background:#fff;border-radius:8px;padding:8px"/></div></div><p class="muted">O valor negociado fica somente no administrativo. A foto/logo e o nome serão exibidos na área pública de apoiadores.</p><button class="btn" onclick="addSponsor()">Salvar apoiador</button><p id="sponsorMsg" class="muted" aria-live="polite"></p></div><div class="card section"><h2>Apoiadores cadastrados</h2><p class="muted" id="sponsorTotal"></p><div class="tablewrap"><table class="table"><thead><tr><th>Empresa</th><th>Segmento</th><th>Classificação</th><th>Valor (privado)</th><th>Pagamento</th><th>Publicação</th><th>Ações</th></tr></thead><tbody id="sponsorRows"><tr><td class="muted" colspan="7">Entre no painel para ver os apoiadores.</td></tr></tbody></table></div></div></section>
 <section class="page hidden" id="settings"><div class="pagehead"><div><h1>Configurações</h1><div class="muted">Informações básicas do evento.</div></div></div><div class="card"><p><b>Evento:</b> CHOPPTROP Kerb Fest</p><p><b>Data:</b> 06/02/2027</p><p><b>Local:</b> Campo SER 25 de Julho, Arabutã/SC</p><p><b>Contato:</b> contatochopptrop@gmail.com</p><p><b>Faixa etária:</b> 18 anos ou mais</p><hr style="border-color:#333;margin:20px 0"/><h2>Quantidade de lotes e ingressos liberados</h2><p class="muted">Defina quantos lotes o evento terá e quantos ingressos serão disponibilizados em cada um. A soma representa a quantidade planejada de ingressos liberados.</p><div class="toolbar" style="align-items:end"><label class="finance-field">Número de lotes<select id="lotCount" class="search" onchange="renderLotCapacityFields()"><option value="1">1 lote</option><option value="2">2 lotes</option><option value="3" selected>3 lotes</option></select></label><div class="finance-field"><span class="muted">Total de ingressos liberados</span><strong id="lotCapacityTotal" style="font-size:24px;color:#f5c400">300</strong></div></div><div id="lotCapacityFields" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0"></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0"><label class="finance-field">Modo de virada<select id="lotMode" class="search"><option value="automatic">Automático — por participantes pagos e confirmados</option><option value="manual">Manual — escolha do administrador</option></select></label><div class="finance-field"><span class="muted">Participantes pagos e confirmados</span><strong id="paidConfirmedCount" style="font-size:24px;color:#f5c400">—</strong><small id="lotStatusText" class="muted">Carregando situação dos lotes...</small></div></div><button class="btn" type="button" onclick="saveLotCapacity()">Salvar quantidade e modo dos lotes</button><button class="btn ghost" type="button" onclick="refreshTicketLotStatus()">Atualizar contagem</button><p id="lotCapacityMsg" class="hint"></p><hr style="border-color:#333;margin:20px 0"/><h2>Preços e lote atual</h2><p class="muted">Altere os valores de cada modalidade e escolha manualmente qual lote será exibido no site público.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0"><div class="finance-field"><label for="manualLot">Lote anunciado no site</label><select id="manualLot" class="search"><option value="0">1º Lote</option><option value="1">2º Lote</option><option value="2">3º Lote</option></select></div></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"><div class="card"><h3>Masculino</h3><label>1º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceM0" value="220"></label><label>2º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceM1" value="245"></label><label>3º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceM2" value="255"></label></div><div class="card"><h3>Feminino</h3><label>1º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceF0" value="200"></label><label>2º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceF1" value="225"></label><label>3º lote (R$)<input class="search" type="number" min="0" step="0.01" id="priceF2" value="235"></label></div></div><button class="btn" type="button" onclick="saveTicketPricing()">Salvar preços e lote</button><p id="pricingMsg" class="hint"></p><hr style="border-color:#333;margin:20px 0"/><h2>Foto da camiseta oficial</h2><p class="muted">Envie uma foto da frente da camiseta. Ela aparece no site na janela "Ver modelo e tabela de medidas", na hora da compra.</p><div class="management-form"><div class="finance-field"><label>Imagem da camiseta</label><input id="shirtModelFile" type="file" accept="image/png,image/jpeg,image/webp"/><small class="muted">Recomendado: JPG ou PNG, imagem nítida e fundo simples. Até 5 MB.</small></div></div><div id="shirtModelPreviewWrap" style="display:none;margin:14px 0"><img id="shirtModelPreview" alt="Prévia da camiseta oficial" style="max-width:260px;max-height:260px;object-fit:contain;background:#222;border:1px solid #444;border-radius:8px;padding:8px"/></div><button class="btn" type="button" onclick="saveShirtModel()">Salvar foto da camiseta</button><button class="btn ghost" type="button" onclick="removeShirtModel()">Remover foto</button><p id="shirtModelMsg" class="hint"></p>
 <h2 style="margin-top:22px">Foto das costas</h2><p class="muted">Com frente e costas cadastradas, a camiseta gira na janela "Ver modelo e tabela de medidas" do site.</p><div class="management-form"><div class="finance-field"><label>Imagem das costas</label><input id="shirtBackFile" type="file" accept="image/png,image/jpeg,image/webp"/><small class="muted">Mesmo enquadramento e fundo da foto da frente. Até 5 MB.</small></div></div><div id="shirtBackPreviewWrap" style="display:none;margin:14px 0"><img id="shirtBackPreview" alt="Prévia das costas" style="max-width:260px;max-height:260px;object-fit:contain;background:#222;border:1px solid #444;border-radius:8px;padding:8px"/></div><button class="btn" type="button" onclick="saveShirtAsset('back')">Salvar foto das costas</button><button class="btn ghost" type="button" onclick="removeShirtAsset('back')">Remover</button><p id="shirtBackMsg" class="hint"></p>
 <h2 style="margin-top:22px">Modelo 3D (opcional)</h2><p class="muted">Arquivo .glb do mockup 3D. Quando cadastrado, o site mostra a camiseta em 360° com zoom, no lugar das fotos.</p><div class="management-form"><div class="finance-field"><label>Arquivo 3D (.glb)</label><input id="shirt3dFile" type="file" accept=".glb,model/gltf-binary"/><small class="muted">Até 20 MB. Peça o arquivo .glb para quem fez a arte ou para a fábrica.</small></div></div><p id="shirt3dCurrent" class="muted" style="display:none"></p><button class="btn" type="button" onclick="saveShirtAsset('3d')">Salvar modelo 3D</button><button class="btn ghost" type="button" onclick="removeShirtAsset('3d')">Remover</button><p id="shirt3dMsg" class="hint"></p>
@@ -968,6 +996,13 @@ function safeSessionSet(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
 function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 let chopExpensesCache=[];
 const brlCentsFmt=c=>(Number(c||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+function renderSponsorIncome(list){
+ const body=document.getElementById('sponsorIncomeRows');if(!body)return;
+ if(list==null){body.innerHTML='<tr><td colspan="4" class="muted">Sem permissão para ver patrocínios.</td></tr>';return}
+ if(!list.length){body.innerHTML='<tr><td colspan="4" class="muted">Nenhum apoio recebido ainda. Marque como pago em Patrocinadores.</td></tr>';return}
+ body.innerHTML=[...list].sort((a,b)=>String(b.paid_at||'').localeCompare(String(a.paid_at||''))).map(x=>`<tr><td><b>${escapeHtml(x.name)}</b></td><td>${x.paid_at?new Date(x.paid_at).toLocaleDateString('pt-BR'):'—'}</td><td>${escapeHtml(x.payment_method||'—')}</td><td style="color:#7ee2a0;font-weight:800">+ ${brlCentsFmt(x.negotiated_value_cents)}</td></tr>`).join('');
+}
 async function loadFinance(){
  const body=document.getElementById('expenseRows');if(!body)return;
  if(!chopAuthUser){body.innerHTML='<tr><td colspan="6" class="muted">Entre no painel para ver o financeiro.</td></tr>';return}
@@ -976,16 +1011,19 @@ async function loadFinance(){
  const [exp,ord,spo]=await Promise.all([
   chopSupabase.from('expenses').select('id,description,category,amount_cents,expense_date,payment_method,notes,created_at').order('expense_date',{ascending:false}).order('created_at',{ascending:false}),
   chopSupabase.from('ticket_sales_orders').select('total_cents,status').eq('status','paid'),
-  chopSupabase.from('sponsors').select('negotiated_value_cents')
+  chopSupabase.from('sponsors').select('name,negotiated_value_cents,payment_status,paid_at,payment_method')
  ]);
  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
  if(exp.error){body.innerHTML='<tr><td colspan="6" class="muted">Sem permissão ou erro ao carregar despesas: '+escapeHtml(exp.error.message)+'</td></tr>';return}
  chopExpensesCache=exp.data||[];
  const revenue=ord.error?null:(ord.data||[]).reduce((a,o)=>a+Number(o.total_cents||0),0);
- const sponsors=spo.error?null:(spo.data||[]).reduce((a,s)=>a+Number(s.negotiated_value_cents||0),0);
+ const spPaid=spo.error?[]:(spo.data||[]).filter(x=>x.payment_status==='paid');
+ const sponsors=spo.error?null:spPaid.reduce((a,s)=>a+Number(s.negotiated_value_cents||0),0);
+ const spPending=spo.error?0:(spo.data||[]).filter(x=>x.payment_status!=='paid').reduce((a,s)=>a+Number(s.negotiated_value_cents||0),0);
+ renderSponsorIncome(spo.error?null:spPaid);
  const expenses=chopExpensesCache.reduce((a,e)=>a+Number(e.amount_cents||0),0);
  set('finRevenue',revenue==null?'—':brlCentsFmt(revenue));set('finRevenueNote',ord.error?'Sem permissão para ver vendas':(ord.data||[]).length+' pedido(s) pago(s)');
- set('finSponsors',sponsors==null?'—':brlCentsFmt(sponsors));set('finSponsorsNote',spo.error?'Sem permissão para ver patrocínios':'Valores negociados');
+ set('finSponsors',sponsors==null?'—':brlCentsFmt(sponsors));set('finSponsorsNote',spo.error?'Sem permissão para ver patrocínios':spPaid.length+' recebido(s) · '+brlCentsFmt(spPending)+' a receber');
  set('finExpenses',brlCentsFmt(expenses));set('finExpensesNote',chopExpensesCache.length+' lançamento(s)');
  set('finBalance',revenue==null||sponsors==null?'—':brlCentsFmt(revenue+sponsors-expenses));
  {const el=document.getElementById('finBalance');if(el)el.style.color=(revenue!=null&&sponsors!=null&&revenue+sponsors-expenses<0)?'#ff6b61':''}
@@ -1070,16 +1108,93 @@ async function addSponsor(){
 }
 async function renderSponsorAdmin(){
  const body=document.getElementById('sponsorRows');if(!body)return;
- if(!chopAuthUser){body.innerHTML='<tr><td class="muted" colspan="6">Entre no painel para ver os apoiadores.</td></tr>';return}
- body.innerHTML='<tr><td class="muted" colspan="6">Carregando apoiadores...</td></tr>';
- const {data,error}=await chopSupabase.from('sponsors').select('id,name,segment,sponsor_type,logo_url,public_visible,negotiated_value_cents,created_at').order('created_at');
- if(error){body.innerHTML='<tr><td class="muted" colspan="6">Erro ao carregar apoiadores: '+escapeHtml(error.message)+'</td></tr>';return}
+ if(!chopAuthUser){body.innerHTML='<tr><td class="muted" colspan="7">Entre no painel para ver os apoiadores.</td></tr>';return}
+ body.innerHTML='<tr><td class="muted" colspan="7">Carregando apoiadores...</td></tr>';
+ const {data,error}=await chopSupabase.from('sponsors').select('id,name,segment,sponsor_type,logo_url,public_visible,negotiated_value_cents,payment_status,paid_at,payment_method,created_at').order('created_at');
+ if(error){body.innerHTML='<tr><td class="muted" colspan="7">Erro ao carregar apoiadores: '+escapeHtml(error.message)+'</td></tr>';return}
  chopSponsorsCache=data||[];
  const total=chopSponsorsCache.reduce((a,x)=>a+(Number(x.negotiated_value_cents)||0),0);
- const tot=document.getElementById('sponsorTotal');if(tot)tot.textContent=chopSponsorsCache.length+' apoiador(es) · '+money(total/100)+' negociados';
- if(!chopSponsorsCache.length){body.innerHTML='<tr><td class="muted" colspan="6">Nenhum apoiador cadastrado ainda.</td></tr>';return}
+ const tot=document.getElementById('sponsorTotal');if(tot){const paid=chopSponsorsCache.filter(x=>x.payment_status==='paid').reduce((a,x)=>a+(Number(x.negotiated_value_cents)||0),0);tot.textContent=chopSponsorsCache.length+' apoiador(es) · '+money(total/100)+' negociados · '+money(paid/100)+' recebidos · '+money((total-paid)/100)+' a receber'}
+ if(!chopSponsorsCache.length){body.innerHTML='<tr><td class="muted" colspan="7">Nenhum apoiador cadastrado ainda.</td></tr>';return}
  const sorted=[...chopSponsorsCache].sort((a,b)=>(b.sponsor_type==='master')-(a.sponsor_type==='master'));
- body.innerHTML=sorted.map(x=>`<tr><td><div style="display:flex;align-items:center;gap:10px">${x.logo_url?`<img src="${escapeHtml(x.logo_url)}" alt="" style="width:56px;height:36px;object-fit:contain;background:#fff;border-radius:5px;padding:3px">`:''}<b>${escapeHtml(x.name)}</b></div></td><td>${escapeHtml(x.segment||'—')}</td><td><span class="tag">${sponsorTypeLabel(x.sponsor_type)}</span></td><td>${x.negotiated_value_cents==null?'—':money(x.negotiated_value_cents/100)}</td><td><span class="tag">${x.public_visible?'Visível no site':'Oculto'}</span></td><td style="white-space:nowrap"><button class="btn ghost" type="button" onclick="toggleSponsorVisibility('${x.id}')">${x.public_visible?'Ocultar':'Mostrar'}</button> ${x.sponsor_type==='master'?'':`<button class="btn ghost" type="button" onclick="makeSponsorMaster('${x.id}')">Tornar Master</button>`} <button class="btn ghost" type="button" onclick="deleteSponsor('${x.id}')">Remover</button></td></tr>`).join('');
+ body.innerHTML=sorted.map(x=>`<tr><td><div style="display:flex;align-items:center;gap:10px">${x.logo_url?`<img src="${escapeHtml(x.logo_url)}" alt="" style="width:56px;height:36px;object-fit:contain;background:#fff;border-radius:5px;padding:3px">`:''}<b>${escapeHtml(x.name)}</b></div></td><td>${escapeHtml(x.segment||'—')}</td><td><span class="tag">${sponsorTypeLabel(x.sponsor_type)}</span></td><td>${x.negotiated_value_cents==null?'—':money(x.negotiated_value_cents/100)}</td><td>${x.payment_status==='paid'?`<span class="tag">Pago</span><small class="muted" style="display:block;margin-top:4px">${x.paid_at?new Date(x.paid_at).toLocaleDateString('pt-BR'):''}${x.payment_method?' · '+escapeHtml(x.payment_method):''}</small><button class="btn ghost" type="button" style="margin-top:6px" onclick="markSponsorPaid('${x.id}',false)">Desfazer</button>`:`<span class="tag red">A pagar</span><button class="btn" type="button" style="margin-top:6px;display:block" onclick="markSponsorPaid('${x.id}',true)">Marcar pago</button>`}</td><td><span class="tag">${x.public_visible?'Visível no site':'Oculto'}</span></td><td style="white-space:nowrap"><button class="btn ghost" type="button" onclick="openSponsorEdit('${x.id}')">Editar</button> <button class="btn ghost" type="button" onclick="toggleSponsorVisibility('${x.id}')">${x.public_visible?'Ocultar':'Mostrar'}</button> ${x.sponsor_type==='master'?'':`<button class="btn ghost" type="button" onclick="makeSponsorMaster('${x.id}')">Tornar Master</button>`} <button class="btn ghost" type="button" onclick="deleteSponsor('${x.id}')">Remover</button></td></tr>`).join('');
+}
+
+async function markSponsorPaid(id,paid){
+ const sp=chopSponsorsCache.find(x=>x.id===id);if(!sp)return;
+ if(paid){
+  if(sp.negotiated_value_cents==null||!(Number(sp.negotiated_value_cents)>0)){alert('Informe o valor do apoio de "'+sp.name+'" antes de marcar como pago. Use o botão Editar.');openSponsorEdit(id);return}
+  openSponsorPayment(id);return;
+ }
+ if(!confirm('Desfazer o recebimento de "'+sp.name+'"? O valor sai do financeiro e volta para "a pagar".'))return;
+ const {error}=await chopSupabase.from('sponsors').update({payment_status:'pending',paid_at:null,payment_method:null}).eq('id',id);
+ if(error){alert('Não foi possível alterar: '+error.message);return}
+ await renderSponsorAdmin();if(typeof loadFinance==='function')loadFinance();
+}
+function sponsorModal(html){
+ let m=document.getElementById('sponsorEditModal');
+ if(!m){m=document.createElement('div');m.id='sponsorEditModal';m.addEventListener('click',e=>{if(e.target===m)closeSponsorModal()});document.body.appendChild(m)}
+ m.innerHTML='<div class="sp-card">'+html+'</div>';m.classList.remove('hidden');
+}
+function closeSponsorModal(){const m=document.getElementById('sponsorEditModal');if(m)m.classList.add('hidden')}
+function todayISO(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function openSponsorPayment(id){
+ const sp=chopSponsorsCache.find(x=>x.id===id);if(!sp)return;
+ sponsorModal(`<div class="sp-head"><h2>Confirmar recebimento</h2><button class="btn ghost" type="button" onclick="closeSponsorModal()">Fechar ✕</button></div>
+ <p class="muted"><b style="color:#fff">${escapeHtml(sp.name)}</b> · ${money(sp.negotiated_value_cents/100)}</p>
+ <div class="management-form"><div class="finance-field"><label>Data do recebimento</label><input id="spPayDate" type="date" value="${todayISO()}"/></div>
+ <div class="finance-field"><label>Forma de pagamento</label><select id="spPayMethod"><option>Pix</option><option>Dinheiro</option><option>Transferência</option><option>Cartão</option><option>Boleto</option><option>Permuta</option></select></div></div>
+ <p class="muted">O valor entra no Financeiro como patrocínio recebido.</p>
+ <button class="btn full" type="button" id="spPaySave" onclick="saveSponsorPayment('${id}')">Confirmar pago</button><p id="spPayMsg" class="muted" aria-live="polite"></p>`);
+}
+async function saveSponsorPayment(id){
+ const d=document.getElementById('spPayDate').value,mth=document.getElementById('spPayMethod').value,msg=document.getElementById('spPayMsg'),btn=document.getElementById('spPaySave');
+ if(!d){msg.textContent='Informe a data do recebimento.';return}
+ btn.disabled=true;btn.textContent='Salvando...';
+ const {error}=await chopSupabase.from('sponsors').update({payment_status:'paid',paid_at:new Date(d+'T12:00:00').toISOString(),payment_method:mth}).eq('id',id);
+ if(error){msg.textContent='Não foi possível salvar: '+error.message;btn.disabled=false;btn.textContent='Confirmar pago';return}
+ closeSponsorModal();await renderSponsorAdmin();if(typeof loadFinance==='function')loadFinance();
+}
+function openSponsorEdit(id){
+ const sp=chopSponsorsCache.find(x=>x.id===id);if(!sp)return;
+ sponsorModal(`<div class="sp-head"><h2>Editar apoiador</h2><button class="btn ghost" type="button" onclick="closeSponsorModal()">Fechar ✕</button></div>
+ <div class="management-form">
+ <div class="finance-field"><label>Nome</label><input id="seName" maxlength="120" value="${escapeHtml(sp.name||'')}"/></div>
+ <div class="finance-field"><label>Segmento (opcional)</label><input id="seSegment" maxlength="120" value="${escapeHtml(sp.segment||'')}" placeholder="Em branco mostra só “Apoiador”"/></div>
+ <div class="finance-field"><label>Valor do apoio (R$)</label><input id="seValue" type="number" min="0" step="0.01" inputmode="decimal" value="${sp.negotiated_value_cents==null?'':(sp.negotiated_value_cents/100).toFixed(2)}"/></div>
+ <div class="finance-field"><label>Classificação</label><select id="seType"><option value="apoiador"${sp.sponsor_type!=='master'?' selected':''}>Apoiador</option><option value="master"${sp.sponsor_type==='master'?' selected':''}>Master</option></select></div>
+ <div class="finance-field"><label>Trocar logo (opcional)</label><input id="seLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"/>${sp.logo_url?`<img src="${escapeHtml(sp.logo_url)}" alt="Logo atual" style="max-width:200px;max-height:90px;object-fit:contain;background:#fff;border-radius:8px;padding:6px;margin-top:8px">`:''}</div>
+ </div>
+ <button class="btn full" type="button" id="seSave" onclick="saveSponsorEdit('${id}')">Salvar alterações</button><p id="seMsg" class="muted" aria-live="polite"></p>`);
+}
+async function saveSponsorEdit(id){
+ const sp=chopSponsorsCache.find(x=>x.id===id);if(!sp)return;
+ const msg=document.getElementById('seMsg'),btn=document.getElementById('seSave');
+ const n=document.getElementById('seName').value.trim(),seg=document.getElementById('seSegment').value.trim(),vRaw=document.getElementById('seValue').value,t=document.getElementById('seType').value,f=document.getElementById('seLogo').files?.[0];
+ if(n.length<2){msg.textContent='Informe o nome da empresa.';return}
+ const v=vRaw===''?null:Math.round(Number(vRaw)*100);
+ if(v!==null&&(!Number.isFinite(v)||v<0)){msg.textContent='Informe um valor válido.';return}
+ if(v===null&&sp.payment_status==='paid'){msg.textContent='Este apoio já está marcado como pago. Desfaça o pagamento antes de apagar o valor.';return}
+ const upd={name:n,segment:seg||null,negotiated_value_cents:v,sponsor_type:t};
+ btn.disabled=true;btn.textContent='Salvando...';
+ try{
+  if(f){
+   if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type))throw new Error('Use uma imagem PNG, JPG, WEBP ou SVG.');
+   if(f.size>2*1024*1024)throw new Error('A imagem deve ter no máximo 2 MB.');
+   msg.textContent='Enviando a logo...';
+   const ext=(f.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'png';
+   const path=Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.'+ext;
+   const up=await chopSupabase.storage.from(SPONSOR_BUCKET).upload(path,f,{contentType:f.type,cacheControl:'31536000',upsert:false});
+   if(up.error)throw up.error;
+   upd.logo_url=chopSupabase.storage.from(SPONSOR_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+  if(t==='master'&&sp.sponsor_type!=='master'){const dem=await chopSupabase.from('sponsors').update({sponsor_type:'apoiador'}).eq('sponsor_type','master');if(dem.error)throw dem.error}
+  const {error}=await chopSupabase.from('sponsors').update(upd).eq('id',id);
+  if(error)throw error;
+  const marker='/'+SPONSOR_BUCKET+'/';
+  if(f&&sp.logo_url&&sp.logo_url.includes(marker)){try{await chopSupabase.storage.from(SPONSOR_BUCKET).remove([decodeURIComponent(sp.logo_url.split(marker)[1])])}catch(e){}}
+  closeSponsorModal();await renderSponsorAdmin();if(typeof loadFinance==='function')loadFinance();
+ }catch(e){msg.textContent='Não foi possível salvar: '+(e.message||e);btn.disabled=false;btn.textContent='Salvar alterações'}
 }
 async function toggleSponsorVisibility(id){
  const sp=chopSponsorsCache.find(x=>x.id===id);if(!sp)return;
