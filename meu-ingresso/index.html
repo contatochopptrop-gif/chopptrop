@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="../assets/logo-icon.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap');
-:root{--bg:#090909;--panel:#171717;--line:#353535;--text:#f7f5ef;--muted:#b8b5ad;--yellow:#f3c51b;--red:#b3237a;--green:#1f9d55}
+:root{--bg:#090909;--panel:#171717;--line:#353535;--text:#f7f5ef;--muted:#b8b5ad;--yellow:#f3c51b;--red:#d92d25;--green:#1f9d55}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif}
 button,input,a{font:inherit}button{cursor:pointer;touch-action:manipulation}
@@ -166,7 +166,7 @@ async function saveTicketImage(t,i){
  const qrEl=$('qr'+i).querySelector('canvas')||$('qr'+i).querySelector('img');if(!qrEl)return;
  const W=900,H=1300,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
- x.fillStyle='#111';x.fillRect(0,0,W,190);x.fillStyle='#b3237a';x.fillRect(0,190,W,14);
+ x.fillStyle='#111';x.fillRect(0,0,W,190);x.fillStyle='#d92d25';x.fillRect(0,190,W,14);
  try{const logo=new Image();logo.src='../assets/logo.webp';await logo.decode();x.save();x.beginPath();x.arc(115,95,65,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.clip();x.drawImage(logo,50,30,130,130);x.restore()}catch(_){}
  x.fillStyle='#fff';x.font='900 52px "Barlow Condensed", Impact, sans-serif';x.fillText('CHOPPTROP KERB FEST',205,98);
  x.fillStyle='#f3c51b';x.font='800 26px Montserrat, Arial, sans-serif';x.fillText('06 FEV 2027 • ARABUTÃ/SC',207,142);
