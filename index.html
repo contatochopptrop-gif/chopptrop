@@ -129,6 +129,30 @@ body.modal-open .event-whatsapp-cta{display:none!important}
 @media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.steps{grid-template-columns:1fr}.step{display:grid;grid-template-columns:34px 1fr;column-gap:12px;align-items:start;padding:14px}.step:before{grid-row:span 2;margin:0}.step h3{font-size:16px}}
 .hero-ig{display:inline-flex;align-items:center;gap:10px;margin-top:18px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 16px 10px 12px;border-radius:999px;background:#0009;border:1px solid #3a3a3a;transition:border-color .2s,color .2s}.hero-ig b{color:var(--yellow)}.hero-ig svg{color:var(--yellow);flex:none}.hero-ig:hover{border-color:var(--yellow)}@media(max-width:420px){.hero-ig{font-size:13px;gap:8px;justify-content:center}}
+
+/* ===== Tema da camiseta oficial do ano (cor configurável) ===== */
+:root{--brand:#b5176f;--brand-2:#7e0f50;--bg:#22061a;--bg-2:#2e0a24;--card:#350c2b;--card-2:#401233;--tline:#5c2150;--black:var(--bg);--panel:var(--card);--panel2:var(--card-2);--line:var(--tline);--red:var(--brand);--muted:#dcc3d3}
+body{background:var(--bg)}
+.top{background:rgba(26,4,20,.94)!important;border-bottom-color:var(--tline)!important}
+.hero{border-bottom:5px solid var(--yellow)!important;background:repeating-linear-gradient(60deg,transparent 0 34px,rgba(40,0,40,.28) 34px 36px),repeating-linear-gradient(-60deg,transparent 0 34px,rgba(40,0,40,.28) 34px 36px),linear-gradient(115deg,var(--brand-2) 0%,var(--brand) 55%,var(--brand-2) 100%)!important}
+.hero:before{display:none}
+.hero p{color:#fdeef7}
+.hero .kicker{color:#fff}.hero .kicker:before{background:var(--yellow)!important}
+h1 span{text-shadow:4px 4px 0 var(--bg)!important}
+.btn-yellow{box-shadow:4px 4px 0 var(--bg)!important}
+.btn-outline{border-color:rgba(255,255,255,.7)!important}
+.hero-logo{box-shadow:0 0 0 7px var(--bg),0 18px 55px rgba(0,0,0,.5)!important}
+.date-stamp{box-shadow:4px 4px 0 var(--bg)!important}
+.countdown .cd-box,.hero-ig{background:rgba(30,0,25,.45)!important;border-color:rgba(255,255,255,.28)!important}
+.strip{background:var(--yellow)!important;color:#2a0820!important}
+.info-card,.ticket,.sponsor{background:linear-gradient(180deg,var(--card),var(--bg-2))!important;border-color:var(--tline)!important}
+.ticket .included,.shirt-public{border-color:var(--tline)!important}
+.footer{background:#170412!important;border-top-color:var(--tline)!important}
+.faq details,.step{background:var(--card)!important;border-color:var(--tline)!important}
+.modal{background:#26071d!important}
+.field input,.field select,.modal .field select{background:#18040f!important;border-color:#5a2a4e!important}
+.participant-block,.order-review{background:#1d0517!important;border-color:#5a2a4e!important}
+#sizeGuide .sg-box{background:#26071d!important}
 </style></head><body>
 <header class="top"><div class="nav"><div class="brand"><img src="assets/logo.webp" alt="Logo oficial CHOPPTROP"><div><b>CHOPPTROP</b><small>KERB FEST • 2027</small></div></div><div class="links"><button onclick="go('event')">O evento</button><button onclick="go('tickets')">Ingressos</button><button onclick="location.href='meu-ingresso/'">Meu ingresso</button><button class="buytop" onclick="go('tickets')">Comprar ingresso</button></div></div></header>
 <main id="public">
