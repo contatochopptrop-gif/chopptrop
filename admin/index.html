@@ -284,6 +284,12 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 #idleWarn{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:9999;background:#1d1a0d;border:1px solid var(--yellow);border-radius:12px;padding:14px 16px;display:grid;gap:6px;width:min(420px,calc(100% - 24px));box-shadow:0 10px 30px #000a;font-size:13px}
 #idleWarn b{color:var(--yellow)}#idleWarn .btn{margin-top:4px}
 @media(max-width:760px){#idleWarn{bottom:calc(84px + env(safe-area-inset-bottom))}}
+
+.or-sep{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:2px}
+.or-sep::before,.or-sep::after{content:"";flex:1;height:1px;background:#333}
+.google-btn{width:100%;display:flex!important;align-items:center;justify-content:center;gap:10px;background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;box-shadow:none!important;text-transform:none!important;letter-spacing:.2px!important;font-size:14px!important;font-weight:700}
+.google-btn svg{width:20px;height:20px}
+#loginScreen.mfa-mode .or-sep,#loginScreen.mfa-mode .google-btn{display:none!important}
 </style></head><body>
 <div class="login-wrap" id="loginScreen"><div class="login">
 <div class="logo"><img alt="Logo CHOPPTROP" class="admin-logo-img" src="../assets/logo.webp"/><div>CHOPPTROP<small>KERB FEST · ADMIN</small></div></div>
@@ -291,6 +297,8 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 <div class="field"><label>E-mail</label><input autocomplete="username" id="user" type="email" placeholder="Seu e-mail cadastrado"/></div>
 <div class="field"><label>Senha</label><input autocomplete="current-password" id="pass" placeholder="Sua senha do Supabase" type="password"/></div>
 <button class="btn full" onclick="login()">Entrar no painel administrativo</button>
+<div class="or-sep"><span>ou</span></div>
+<button class="btn google-btn" type="button" onclick="loginWithGoogle()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.7 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
 <div id="mfaBox" style="display:none"></div>
 <p class="hint" id="err" style="color:#ff938c"></p>
 <p style="text-align:center;margin:12px 0 4px"><a href="#" id="forgotPasswordLink" onclick="requestPasswordRecovery(event)" style="color:var(--yellow);font-weight:700;text-decoration:underline">Esqueceu sua senha? Recuperar acesso</a></p>
@@ -445,6 +453,7 @@ function showPasswordRecoveryForm(){
 }
 
 async function initializeAdminAuth(){
+ if(chopOAuthErrorFromUrl())return;
  const params=new URLSearchParams(window.location.search);
  const hashParams=new URLSearchParams((window.location.hash||'').replace(/^#/,''));
  const code=params.get('code');
@@ -467,6 +476,7 @@ async function initializeAdminAuth(){
    const {data,error}=await chopSupabase.auth.setSession({access_token:accessToken,refresh_token:refreshToken});
    if(error) throw error;
    if(isRecovery){chopRecoveryReady=true;showPasswordRecoveryForm();return;}
+   history.replaceState(null,'',location.pathname);
   }
   const {data,error}=await chopSupabase.auth.getSession();
   if(error) throw error;
@@ -1541,7 +1551,6 @@ async function chopMfaGate(authUser,profile){
  const [{data:lv},{data:fl}]=await Promise.all([mfa.getAuthenticatorAssuranceLevel(),mfa.listFactors()]);
  const totp=(fl?.totp||[]).filter(f=>f.status==='verified');
  if(totp.length&&lv?.currentLevel!=='aal2'){chopShowMfaChallenge(authUser,totp[0]);return false}
- if(!totp.length&&profile.role==='admin'){await chopShowMfaEnroll(authUser,true);return false}
  chopMfaReset();
  return true;
 }
@@ -1616,9 +1625,9 @@ async function openSecurityModal(){
  const {data:fl}=await chopSupabase.auth.mfa.listFactors();
  const totp=(fl?.totp||[]).filter(f=>f.status==='verified');
  const isAdmin=chopCurrentAdminUser?.isRoot;
- const info=`<div class="sec-list"><div><b>Senha</b><span>Ativa</span></div><div><b>Saída automática</b><span>Após 30 minutos sem uso</span></div><div><b>Verificação em duas etapas</b><span class="${totp.length?'ok':'off'}">${totp.length?'Ativada':'Desativada'}</span></div></div>`;
+ const info=`<div class="sec-list"><div><b>Entrar com Google</b><span>Disponível (mesmo e-mail do cadastro)</span></div><div><b>Saída automática</b><span>Após 30 minutos sem uso</span></div><div><b>Verificação em duas etapas</b><span class="${totp.length?'ok':'off'}">${totp.length?'Ativada':'Desativada'}</span></div></div>`;
  if(totp.length){
-  secModal(info+`<p class="muted">Ao entrar, além da senha, o painel pede o código de 6 números do aplicativo autenticador.</p>${isAdmin?'<p class="muted">Para a conta de administrador ela é obrigatória. Trocou de celular? Toque abaixo para configurar no aparelho novo.</p><button class="btn full" type="button" onclick="secReEnroll()">Trocar de celular</button>':'<button class="btn ghost full" type="button" onclick="secDisable()">Desativar verificação</button>'}`);
+  secModal(info+`<p class="muted">Ao entrar, além da senha, o painel pede o código de 6 números do aplicativo autenticador.</p><button class="btn full" type="button" onclick="secReEnroll()">Trocar de celular</button><button class="btn ghost full" type="button" onclick="secDisable()">Desativar verificação</button>`);
  }else{
   secModal(info+`<p class="muted">Ative para que, mesmo se alguém descobrir sua senha, não consiga entrar sem o seu celular.</p><button class="btn full" type="button" onclick="secEnroll()">Ativar verificação em duas etapas</button>`);
  }
@@ -1649,6 +1658,26 @@ async function secDisable(){
  const {data:fl}=await chopSupabase.auth.mfa.listFactors();
  for(const f of (fl?.totp||[])){const {error}=await chopSupabase.auth.mfa.unenroll({factorId:f.id});if(error){document.getElementById('secMsg').textContent='Não foi possível desativar: '+error.message;return}}
  await chopSupabase.auth.refreshSession();await openSecurityModal();
+}
+
+async function loginWithGoogle(){
+ const err=document.getElementById('err');err.style.color='#ff938c';err.textContent='';
+ chopIdleTouch();
+ try{
+  const redirectTo=location.origin+location.pathname;
+  const {error}=await chopSupabase.auth.signInWithOAuth({provider:'google',options:{redirectTo,queryParams:{prompt:'select_account'}}});
+  if(error)throw error;
+ }catch(e){err.textContent='Não foi possível abrir o login do Google: '+(e?.message||e)}
+}
+function chopOAuthErrorFromUrl(){
+ const q=new URLSearchParams(location.search),h=new URLSearchParams((location.hash||'').replace(/^#/,''));
+ const d=q.get('error_description')||h.get('error_description');
+ if(!d)return false;
+ const err=document.getElementById('err');
+ const txt=decodeURIComponent(d.replace(/\+/g,' '));
+ if(err){err.style.color='#ff938c';err.textContent=/signup|sign up|not allowed/i.test(txt)?'Este Gmail não está cadastrado no painel. Peça ao administrador para cadastrar exatamente este e-mail em Usuários, ou entre com e-mail e senha.':'O Google não concluiu o login: '+txt}
+ history.replaceState(null,'',location.pathname);
+ return true;
 }
 </script>
 <div id="salesRulesModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="salesRulesTitle" style="position:fixed;inset:0;z-index:9999;background:#000c;display:grid;place-items:center;padding:18px;" onclick="if(event.target===this)closeSalesRules()">
