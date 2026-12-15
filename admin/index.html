@@ -290,6 +290,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 .google-btn{width:100%;display:flex!important;align-items:center;justify-content:center;gap:10px;background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;box-shadow:none!important;text-transform:none!important;letter-spacing:.2px!important;font-size:14px!important;font-weight:700}
 .google-btn svg{width:20px;height:20px}
 #loginScreen.mfa-mode .or-sep,#loginScreen.mfa-mode .google-btn{display:none!important}
+.reset-pass-btn{margin-top:6px;font-size:10.5px!important;padding:7px 10px!important;display:block}
 </style></head><body>
 <div class="login-wrap" id="loginScreen"><div class="login">
 <div class="logo"><img alt="Logo CHOPPTROP" class="admin-logo-img" src="../assets/logo.webp"/><div>CHOPPTROP<small>KERB FEST · ADMIN</small></div></div>
@@ -829,7 +830,7 @@ async function loadRealParticipants(){
     <td><span class="tag">Pagamento aprovado</span><small class="muted">${safeText(o.order_code||'')}</small></td>
     <td>${d?'<span class="tag">QR enviado</span>':'<span class="tag red">Pendente</span>'}</td>
     <td>${d?safeText(new Date(d.sent_at).toLocaleString('pt-BR'))+' · '+(d.channel==='whatsapp_manual'?'WhatsApp':'Manual'):'—'}</td>
-    <td><button class="btn delivery-action" type="button" onclick="openParticipantTicket('${safeText(p.id)}')">Ingresso / QR</button></td>
+    <td><button class="btn delivery-action" type="button" onclick="openParticipantTicket('${safeText(p.id)}')">Ingresso / QR</button><button class="btn ghost reset-pass-btn" type="button" onclick="resetTicketPassword('${safeText(p.cpf)}','${safeText(p.full_name)}')">Redefinir senha</button></td>
    </tr>`;
   }).join('');
  }
@@ -1678,6 +1679,13 @@ function chopOAuthErrorFromUrl(){
  if(err){err.style.color='#ff938c';err.textContent=/signup|sign up|not allowed/i.test(txt)?'Este Gmail não está cadastrado no painel. Peça ao administrador para cadastrar exatamente este e-mail em Usuários, ou entre com e-mail e senha.':'O Google não concluiu o login: '+txt}
  history.replaceState(null,'',location.pathname);
  return true;
+}
+
+async function resetTicketPassword(cpf,name){
+ if(!confirm('Redefinir a senha do ingresso de '+name+'?\n\nA pessoa vai entrar de novo no "Meu ingresso" com CPF + data de nascimento e criar uma senha nova.'))return;
+ const {data,error}=await chopSupabase.rpc('admin_reset_ticket_password',{p_cpf:cpf});
+ if(error){alert('Não foi possível redefinir: '+error.message);return}
+ alert(data?'Senha redefinida. Avise '+name+' para entrar com CPF + data de nascimento e criar uma senha nova.':name+' ainda não tinha criado senha. Ele(a) já pode entrar com CPF + data de nascimento.');
 }
 </script>
 <div id="salesRulesModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="salesRulesTitle" style="position:fixed;inset:0;z-index:9999;background:#000c;display:grid;place-items:center;padding:18px;" onclick="if(event.target===this)closeSalesRules()">

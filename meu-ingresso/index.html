@@ -16,6 +16,7 @@
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif}
 button,input,a{font:inherit}button{cursor:pointer;touch-action:manipulation}
 .hidden{display:none!important}
+.msg.good{color:#8fe0a8;font-weight:700}
 h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.5px;margin:0}
 .top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid #2a2a2a}
 .top a.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;flex:1}
@@ -62,6 +63,15 @@ h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:upperca
 .tips li{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:6px}
 .tips b{color:var(--text)}
 .again{margin-top:16px}
+
+.hidden{display:none!important}
+.pass-wrap{position:relative;display:block}
+.pass-wrap input{padding-right:92px!important}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(calc(-50% + 3px));background:#262626;color:#ddd;border:1px solid #444;border-radius:8px;padding:8px 10px;font:700 12px Montserrat,Arial,sans-serif;cursor:pointer}
+.linkbtn{display:block;width:100%;margin-top:12px;background:none;border:0;color:var(--yellow);font:700 14px Montserrat,Arial,sans-serif;text-decoration:underline;cursor:pointer;padding:8px}
+.newpass{border:1px solid #5a4a17;background:#1d1a0d;border-radius:12px;padding:14px 14px 2px;margin:4px 0 14px}
+.newpass-title{font-weight:900;color:var(--yellow);font-size:16px;margin-bottom:4px}
+.newpass p{margin:0 0 12px;font-size:13px;color:#ddd;line-height:1.5}
 </style>
 </head>
 <body>
@@ -74,13 +84,21 @@ h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:upperca
  <section id="lookupView">
   <div class="kicker">Área do participante</div>
   <h1 class="title">Meu ingresso</h1>
-  <p class="lead">Informe o CPF e a data de nascimento do participante para ver o ingresso com QR Code. É ele que você mostra na entrada do evento.</p>
+  <p class="lead" id="lookupLead">Informe o CPF e a data de nascimento do participante para ver o ingresso com QR Code. No primeiro acesso você cria uma senha para proteger o seu ingresso.</p>
   <form class="card" id="lookupForm" novalidate>
    <label class="field">CPF do participante<input id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required></label>
-   <label class="field">Data de nascimento<input id="birth" inputmode="numeric" autocomplete="bday" placeholder="DD/MM/AAAA" maxlength="10" required></label>
+   <label class="field" id="birthField">Data de nascimento<input id="birth" inputmode="numeric" autocomplete="bday" placeholder="DD/MM/AAAA" maxlength="10"></label>
+   <label class="field hidden" id="passField">Sua senha<span class="pass-wrap"><input id="pass" type="password" autocomplete="current-password" placeholder="Senha criada no primeiro acesso" maxlength="100"><button type="button" class="eye" data-eye="pass" aria-label="Mostrar senha">Mostrar</button></span></label>
+   <div id="newPassBox" class="newpass hidden">
+    <div class="newpass-title">🔒 Crie sua senha</div>
+    <p>Para proteger seu ingresso, crie uma senha. Nas próximas vezes você entra com <b>CPF + senha</b>.</p>
+    <label class="field">Nova senha (mínimo 6 caracteres)<span class="pass-wrap"><input id="newPass" type="password" autocomplete="new-password" maxlength="100"><button type="button" class="eye" data-eye="newPass" aria-label="Mostrar senha">Mostrar</button></span></label>
+    <label class="field">Repita a senha<input id="newPass2" type="password" autocomplete="new-password" maxlength="100"></label>
+   </div>
    <button class="btn btn-yellow" id="lookupBtn" type="submit">Ver meu ingresso</button>
+   <button class="linkbtn" type="button" id="modeBtn">Já criei minha senha</button>
    <div class="msg" id="lookupMsg" role="status" aria-live="polite"></div>
-   <p class="privacy">Por segurança, são permitidas 3 tentativas a cada 15 minutos. Seus dados são usados só para localizar o ingresso e não ficam salvos neste aparelho. <a href="../privacidade/" style="color:#aaa">Política de Privacidade</a>.</p>
+   <p class="privacy">Por segurança, são permitidas 3 tentativas a cada 15 minutos. Esqueceu a senha? <a href="#" id="forgotLink" style="color:#f3c51b">Fale com a organização</a> para liberar um novo acesso. Seus dados são usados só para localizar o ingresso e não ficam salvos neste aparelho. <a href="../privacidade/" style="color:#aaa">Política de Privacidade</a>.</p>
   </form>
  </section>
 
@@ -118,22 +136,55 @@ $('birth').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').s
 function validCpf(v){const c=v.replace(/\D/g,'');if(c.length!==11||/^(\d)\1{10}$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=+c[i]*(10-i);let d=(s*10)%11%10;if(d!==+c[9])return false;s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);d=(s*10)%11%10;return d===+c[10]}
 function parseBirth(v){const m=v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const [_,dd,mm,yy]=m,dt=new Date(+yy,+mm-1,+dd);if(dt.getFullYear()!==+yy||dt.getMonth()!==+mm-1||dt.getDate()!==+dd||+yy<1900||dt>new Date())return null;return `${yy}-${mm}-${dd}`}
 
+let lookupMode='birth';
+function setMode(m){lookupMode=m;$('birthField').classList.toggle('hidden',m!=='birth');$('passField').classList.toggle('hidden',m!=='password');$('newPassBox').classList.add('hidden');$('modeBtn').textContent=m==='birth'?'Já criei minha senha':'Primeiro acesso? Entrar com a data de nascimento';$('lookupBtn').textContent='Ver meu ingresso';$('lookupLead').textContent=m==='birth'?'Informe o CPF e a data de nascimento do participante para ver o ingresso com QR Code. No primeiro acesso você cria uma senha para proteger o seu ingresso.':'Informe o CPF do participante e a senha que você criou no primeiro acesso.';try{localStorage.setItem('chopptrop_ticket_mode',m)}catch(_){}}
+$('modeBtn').addEventListener('click',()=>{const m=$('lookupMsg');m.className='msg';m.textContent='';setMode(lookupMode==='birth'?'password':'birth');(lookupMode==='birth'?$('birth'):$('pass')).focus()});
+document.querySelectorAll('[data-eye]').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.eye);const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Ocultar':'Mostrar';if(b.dataset.eye==='newPass')$('newPass2').type=i.type}));
+$('forgotLink').addEventListener('click',e=>{e.preventDefault();window.open('https://wa.me/5549998076278?text='+encodeURIComponent('Olá! Esqueci a senha do meu ingresso do CHOPPTROP 2027. Pode liberar um novo acesso? Meu nome é '),'_blank','noopener')});
+try{if(localStorage.getItem('chopptrop_ticket_mode')==='password')setMode('password')}catch(_){}
+
 $('lookupForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const msg=$('lookupMsg');msg.className='msg';msg.textContent='';
- const cpf=$('cpf').value,birth=parseBirth($('birth').value.trim());
- if(!validCpf(cpf)){msg.className='msg err';msg.textContent='Confira o CPF.';$('cpf').focus();return}
- if(!birth){msg.className='msg err';msg.textContent='Informe a data de nascimento no formato DD/MM/AAAA.';$('birth').focus();return}
- const btn=$('lookupBtn');btn.disabled=true;btn.textContent='Buscando…';
+ const err=t=>{msg.className='msg err';msg.textContent=t};
+ const cpf=$('cpf').value;
+ if(!validCpf(cpf)){err('Confira o CPF.');$('cpf').focus();return}
+ const payload={cpf:cpf.replace(/\D/g,''),v:2};
+ const creating=!$('newPassBox').classList.contains('hidden');
+ if(lookupMode==='password'){
+  const pw=$('pass').value;
+  if(!pw){err('Digite sua senha.');$('pass').focus();return}
+  payload.password=pw;payload.birth_date='1900-01-01';
+ }else{
+  const birth=parseBirth($('birth').value.trim());
+  if(!birth){err('Informe a data de nascimento no formato DD/MM/AAAA.');$('birth').focus();return}
+  payload.birth_date=birth;
+  if(creating){
+   const a=$('newPass').value,b=$('newPass2').value;
+   if(a.length<6){err('A senha precisa ter pelo menos 6 caracteres.');$('newPass').focus();return}
+   if(a!==b){err('As duas senhas não são iguais.');$('newPass2').focus();return}
+   payload.new_password=a;
+  }
+ }
+ const btn=$('lookupBtn'),label=btn.textContent;btn.disabled=true;btn.textContent='Buscando…';
  try{
-  const r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({cpf:cpf.replace(/\D/g,''),birth_date:birth}),cache:'no-store'});
+  const r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify(payload),cache:'no-store'});
   const data=await r.json().catch(()=>({}));
-  if(r.status===429||data.result==='locked'){msg.className='msg err';msg.textContent='Muitas tentativas. Aguarde 15 minutos e tente de novo.';return}
-  if(!r.ok){msg.className='msg err';msg.textContent=data.error||'Não foi possível consultar agora. Tente novamente.';return}
-  if(data.result!=='ok'||!data.tickets?.length){msg.className='msg err';msg.textContent='Não encontramos ingresso com esse CPF e data de nascimento. Confira os dados. Se a compra foi feita agora, aguarde alguns minutos pela confirmação do pagamento.';return}
+  if(r.status===429||data.result==='locked'){err('Muitas tentativas. Aguarde 15 minutos e tente de novo.');return}
+  if(!r.ok){err(data.error||'Não foi possível consultar agora. Tente novamente.');return}
+  if(data.result==='set_password'){
+   $('newPassBox').classList.remove('hidden');$('modeBtn').classList.add('hidden');$('birth').readOnly=true;$('cpf').readOnly=true;
+   btn.textContent='Salvar senha e ver ingresso';msg.className='msg good';msg.textContent='Ingresso encontrado! Agora crie sua senha.';$('newPass').focus();return;
+  }
+  if(data.result==='weak_password'){err('A senha precisa ter pelo menos 6 caracteres.');return}
+  if(data.result==='password_required'){setMode('password');err('Este CPF já tem senha. Digite a senha que você criou.');$('pass').focus();return}
+  if(data.result==='wrong_password'){err('Senha incorreta. Confira e tente de novo. Esqueceu? Toque em “Fale com a organização” abaixo.');$('pass').select();return}
+  if(data.result!=='ok'||!data.tickets?.length){err(lookupMode==='password'?'Não encontramos ingresso para esse CPF.':'Não encontramos ingresso com esse CPF e data de nascimento. Confira os dados. Se a compra foi feita agora, aguarde alguns minutos pela confirmação do pagamento.');return}
+  if(payload.new_password){try{localStorage.setItem('chopptrop_ticket_mode','password')}catch(_){}}
+  $('pass').value='';$('newPass').value='';$('newPass2').value='';$('cpf').readOnly=false;$('birth').readOnly=false;$('newPassBox').classList.add('hidden');$('modeBtn').classList.remove('hidden');
   renderTickets(data.tickets);
- }catch(_){msg.className='msg err';msg.textContent='Sem conexão. Verifique a internet e tente de novo.'}
- finally{btn.disabled=false;btn.textContent='Ver meu ingresso'}
+ }catch(_){err('Sem conexão. Verifique a internet e tente de novo.')}
+ finally{btn.disabled=false;if(btn.textContent==='Buscando…')btn.textContent=creating?'Salvar senha e ver ingresso':'Ver meu ingresso'}
 });
 
 function renderTickets(list){
@@ -211,7 +262,7 @@ async function saveTicketImage(t,i){
  $('cpf').focus();
 })();
 
-$('againBtn').addEventListener('click',()=>{$('tickets').innerHTML='';window.__tickets=null;$('ticketsView').classList.add('hidden');$('lookupView').classList.remove('hidden');$('lookupMsg').textContent='';$('cpf').focus()});
+$('againBtn').addEventListener('click',()=>{$('cpf').readOnly=false;$('birth').readOnly=false;$('newPassBox').classList.add('hidden');$('modeBtn').classList.remove('hidden');$('lookupBtn').textContent='Ver meu ingresso';$('tickets').innerHTML='';window.__tickets=null;$('ticketsView').classList.add('hidden');$('lookupView').classList.remove('hidden');$('lookupMsg').textContent='';$('cpf').focus()});
 </script>
 </body>
 </html>
