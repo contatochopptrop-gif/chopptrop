@@ -151,6 +151,78 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 @media(min-width:1101px){.side{gap:16px!important}.side .nav{justify-content:flex-start!important;gap:2px!important;overflow-x:auto}.side .nav>button:first-child{margin-left:auto}.side .nav button{padding:10px 9px!important;letter-spacing:.1px!important}}
 
 .shirt-sizes{display:flex;flex-wrap:wrap;gap:10px}.shirt-size{background:#111;border:1px solid #333;border-radius:8px;padding:10px 14px;min-width:82px;text-align:center}.shirt-size b{display:block;font-size:18px;color:var(--yellow)}.shirt-size span{font-size:13px;color:#ddd}.shirt-btn{margin-top:6px;padding:6px 10px!important;font-size:10px!important;min-height:0!important}
+
+/* ===== Painel no celular: barra inferior, cards e telas compactas ===== */
+.mnav,.msheet,.msheet-bg{display:none}
+@media(max-width:760px){
+ .side{display:none!important}
+ .layout{grid-template-columns:1fr!important}
+ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ .top{position:sticky;top:0;z-index:40;padding:8px 12px!important;min-height:0!important;gap:8px}
+ .top .home-return{display:none}
+ .top .muted{display:none}
+ .top #crumb{font-size:15px!important;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+ .top .btn{padding:8px 12px!important;font-size:11px!important}
+ .content{padding:14px 12px!important}
+ .pagehead{margin-bottom:12px!important;gap:6px}
+ .pagehead h1{font-size:28px!important;line-height:1.05;margin:0 0 4px!important}
+ .pagehead .muted{font-size:12.5px}
+ .pagehead .tag{display:none}
+ h2{font-size:21px!important;line-height:1.15}
+ .section{margin-top:18px!important}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .card{padding:14px!important;border-radius:10px}
+ .card.kpi span{font-size:10px!important;letter-spacing:.6px}
+ .card.kpi strong{font-size:22px!important;margin:6px 0 2px!important}
+ .card.kpi em{font-size:11px!important}
+ .toolbar{gap:8px!important}
+ .toolbar .search{flex:1 1 100%;font-size:16px;padding:12px!important}
+ .toolbar .btn{flex:1 1 0;padding:11px 8px!important;font-size:11px!important}
+ .btn,button.btn{min-height:42px}
+ input,select,textarea{font-size:16px!important}
+ /* tabela de participantes vira lista de cartões */
+ #people .tablewrap{overflow:visible!important;border:0!important}
+ #people .table{min-width:0!important;display:block}
+ #people .table thead{display:none}
+ #people .table tbody{display:grid;gap:10px}
+ #peopleRows tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#151515}
+ #peopleRows td{display:block;padding:0!important;border:0!important;font-size:13px}
+ #peopleRows td[colspan]{grid-column:1/-1}
+ #peopleRows td:nth-child(1){grid-column:1/-1;font-weight:800;font-size:15px;color:#fff}
+ #peopleRows td:nth-child(2)::before{content:"CPF ";color:var(--muted);font-size:11px}
+ #peopleRows td:nth-child(3){text-align:right;color:var(--yellow);font-weight:800}
+ #peopleRows td:nth-child(4){grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+ #peopleRows td:nth-child(4) br{display:none}
+ #peopleRows td:nth-child(4)::before{content:"Camiseta";color:var(--muted);font-size:11px}
+ #peopleRows td:nth-child(4) .shirt-btn{margin-left:auto;min-height:36px;padding:6px 10px!important}
+ #peopleRows td:nth-child(5){grid-column:1/-1;font-size:12px}
+ #peopleRows td:nth-child(5) .tag{display:none}
+ #peopleRows td:nth-child(5) small::before{content:"Pedido ";}
+ #peopleRows td:nth-child(6)::before{content:"QR ";color:var(--muted);font-size:11px}
+ #peopleRows td:nth-child(7){text-align:right;font-size:11px;color:var(--muted)}
+ #peopleRows td:nth-child(8){grid-column:1/-1;margin-top:6px}
+ #peopleRows td:nth-child(8) .btn{width:100%}
+ /* demais tabelas rolam de lado dentro do cartão */
+ .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ /* barra inferior */
+ body:not(.adm-in) .mnav,body:not(.adm-in) .msheet{display:none!important}
+ body:not(.adm-in){padding-bottom:0}
+ .mnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(12,12,12,.97);border-top:1px solid #333;padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+ .mnav button{background:none;border:0;color:#9a978f;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 10.5px Montserrat,Arial,sans-serif;padding:6px 2px;min-height:50px;cursor:pointer}
+ .mnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .mnav button.on{color:var(--yellow)}
+ .mnav button.on svg{filter:drop-shadow(0 0 6px rgba(243,197,27,.35))}
+ .msheet-bg{position:fixed;inset:0;background:#000a;z-index:70}
+ .msheet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:#171717;border-top:3px solid var(--yellow);border-radius:16px 16px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom));flex-direction:column;gap:8px;transform:translateY(100%);transition:transform .22s ease}
+ .msheet-grip{width:40px;height:4px;border-radius:4px;background:#444;margin:2px auto 8px}
+ .msheet button{background:#202020;border:1px solid #333;color:#fff;border-radius:10px;min-height:52px;font:800 14px Montserrat,Arial,sans-serif;text-align:left;padding:0 16px;cursor:pointer}
+ .msheet button.on{border-color:var(--yellow);color:var(--yellow)}
+ .msheet .msheet-out{background:none;color:#ff8a80;border-color:#5a2a26;text-align:center}
+ body.msheet-open .msheet-bg{display:block}
+ .msheet{display:flex}
+ body.msheet-open .msheet{transform:none}
+ .modal-wrap,.modal{max-height:92dvh}
+}
 </style></head><body>
 <div class="login-wrap" id="loginScreen"><div class="login">
 <div class="logo"><img alt="Logo CHOPPTROP" class="admin-logo-img" src="../assets/logo.webp"/><div>CHOPPTROP<small>KERB FEST · ADMIN</small></div></div>
@@ -1271,6 +1343,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementB
 function openSalesRules(){const el=document.getElementById('salesRulesModal');if(el)el.classList.remove('hidden')}
 function closeSalesRules(){const el=document.getElementById('salesRulesModal');if(el)el.classList.add('hidden')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSalesRules()});
+
+function mobileGo(page){if(page==='more'){openMoreSheet();return}closeMoreSheet();const b=document.querySelector('#nav button[data-page="'+page+'"]');if(b&&b.style.display!=='none'){b.click();window.scrollTo({top:0,behavior:'instant'})}syncMobileNav()}
+function openMoreSheet(){syncMobileNav();document.body.classList.add('msheet-open')}
+function closeMoreSheet(){document.body.classList.remove('msheet-open')}
+function syncMobileNav(){const app=document.getElementById('app');document.body.classList.toggle('adm-in',!!app&&getComputedStyle(app).display!=='none');const active=document.querySelector('#nav button.active')?.dataset.page;const vis=p=>{const b=document.querySelector('#nav button[data-page="'+p+'"]');return !!b&&b.style.display!=='none'};
+ document.querySelectorAll('#mnav [data-go],#msheet [data-go]').forEach(x=>{const g=x.dataset.go;if(g==='more'){const any=['sponsors','settings','users'].some(vis);x.classList.toggle('on',['sponsors','settings','users'].includes(active));return}x.style.display=vis(g)?'':'none';x.classList.toggle('on',g===active)})}
+document.addEventListener('click',e=>{const t=e.target.closest('#mnav [data-go],#msheet [data-go]');if(t)mobileGo(t.dataset.go)});
+document.addEventListener('click',e=>{if(e.target.closest('#nav button[data-page]'))setTimeout(syncMobileNav,0)});
+setInterval(syncMobileNav,1500);
 </script>
 <div id="salesRulesModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="salesRulesTitle" style="position:fixed;inset:0;z-index:9999;background:#000c;display:grid;place-items:center;padding:18px;" onclick="if(event.target===this)closeSalesRules()">
  <div style="width:min(760px,100%);max-height:88vh;overflow:auto;background:#151515;border:1px solid #5b4b16;border-top:4px solid #f2c51b;border-radius:14px;padding:22px;box-shadow:0 20px 70px #000;">
@@ -1286,4 +1367,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSalesRules()});
  </div>
 </div>
 
+<nav class="mnav" id="mnav" aria-label="Menu do painel"><button type="button" data-go="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Início</span></button><button type="button" data-go="people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.3 1.9 5 4.9"/></svg><span>Pessoas</span></button><button type="button" data-go="gate"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg><span>Entrada</span></button><button type="button" data-go="finance"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg><span>Financeiro</span></button><button type="button" data-go="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mais</span></button></nav>
+<div class="msheet-bg" id="msheetBg" onclick="closeMoreSheet()"></div><div class="msheet" id="msheet" role="dialog" aria-label="Mais opções"><div class="msheet-grip"></div><button type="button" data-go="sponsors">☆ Patrocinadores</button><button type="button" data-go="settings">⚙ Configurações</button><button type="button" data-go="users">♙ Usuários e permissões</button><button type="button" class="msheet-out" onclick="logout()">Sair do painel</button></div>
 </body></html>
