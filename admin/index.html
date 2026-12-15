@@ -207,6 +207,18 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
  /* barra inferior */
  body:not(.adm-in) .mnav,body:not(.adm-in) .msheet{display:none!important}
  body:not(.adm-in){padding-bottom:0}
+
+ /* ajustes 14/12: formulários das configurações e financeiro */
+ .card .grid{grid-template-columns:1fr!important}
+ #lotCapacityFields{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .card .finance-field,.card label.finance-field{min-width:0;width:100%}
+ .card .toolbar{flex-direction:column;align-items:stretch!important}
+ .card select,.card input,.card textarea{width:100%!important;max-width:100%;min-width:0;box-sizing:border-box}
+ .card .btn{width:100%;margin:6px 0 4px!important}
+ .card .btn + .btn{margin-top:12px!important}
+ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-height:48px;line-height:1.2;text-align:left}
+ input[type=date]::-webkit-date-and-time-value{text-align:left}
+ .management-form{grid-template-columns:1fr!important}
  .mnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(12,12,12,.97);border-top:1px solid #333;padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
  .mnav button{background:none;border:0;color:#9a978f;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 10.5px Montserrat,Arial,sans-serif;padding:6px 2px;min-height:50px;cursor:pointer}
  .mnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
