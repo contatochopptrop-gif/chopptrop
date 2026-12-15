@@ -263,6 +263,27 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 #sponsorEditModal .sp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
 #sponsorEditModal .sp-head h2{margin:0;color:var(--yellow)}
 #sponsorEditModal .btn.full{width:100%;margin-top:12px}
+#secModal{position:fixed;inset:0;z-index:10000;background:#000d;display:grid;place-items:center;padding:16px}
+#secModal.hidden{display:none}
+#secModal .sp-card{width:min(520px,100%);max-height:92vh;overflow:auto;background:#171717;border:1px solid #5a4a17;border-top:4px solid var(--yellow);border-radius:14px;padding:20px}
+#secModal .sp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+#secModal .sp-head h2{margin:0;color:var(--yellow)}
+#secModal .btn.full{width:100%;margin-top:12px}
+.sec-list{display:grid;gap:8px;margin:6px 0 12px}
+.sec-list div{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;background:#101010;border:1px solid #2c2c2c;border-radius:9px;font-size:13px}
+.sec-list span{color:var(--muted);text-align:right}.sec-list .ok{color:#7ee2a0;font-weight:800}.sec-list .off{color:#ff938c;font-weight:800}
+#loginScreen.mfa-mode .login>.field,#loginScreen.mfa-mode .login>button.btn.full,#loginScreen.mfa-mode .login>p:has(#forgotPasswordLink),#loginScreen.mfa-mode .login>h1,#loginScreen.mfa-mode .login>h1+p{display:none!important}
+.mfa-title{color:var(--yellow);margin:24px 0 6px;font-size:22px}
+.mfa-steps{padding-left:20px;color:#ddd;font-size:13.5px;line-height:1.5;margin:8px 0}
+.mfa-qr{background:#fff;border-radius:12px;padding:10px;width:max-content;margin:12px auto}
+.mfa-qr img{width:190px;height:190px;display:block}
+.mfa-secret{margin:8px 0;font-size:13px}.mfa-secret summary{cursor:pointer;color:var(--yellow)}
+.mfa-secret code{display:block;word-break:break-all;background:#0d0d0d;border:1px solid #333;padding:8px;border-radius:6px;font-size:13px;letter-spacing:1px}
+.mfa-code{width:100%;box-sizing:border-box;margin:12px 0 4px;padding:14px;font-size:26px!important;letter-spacing:10px;text-align:center;background:#0d0d0d;border:1px solid #444;border-radius:10px;color:#fff;font-weight:800}
+.sec-btn{margin:10px 14px 0;width:calc(100% - 28px);font-size:11px!important}
+#idleWarn{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:9999;background:#1d1a0d;border:1px solid var(--yellow);border-radius:12px;padding:14px 16px;display:grid;gap:6px;width:min(420px,calc(100% - 24px));box-shadow:0 10px 30px #000a;font-size:13px}
+#idleWarn b{color:var(--yellow)}#idleWarn .btn{margin-top:4px}
+@media(max-width:760px){#idleWarn{bottom:calc(84px + env(safe-area-inset-bottom))}}
 </style></head><body>
 <div class="login-wrap" id="loginScreen"><div class="login">
 <div class="logo"><img alt="Logo CHOPPTROP" class="admin-logo-img" src="../assets/logo.webp"/><div>CHOPPTROP<small>KERB FEST · ADMIN</small></div></div>
@@ -270,6 +291,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 <div class="field"><label>E-mail</label><input autocomplete="username" id="user" type="email" placeholder="Seu e-mail cadastrado"/></div>
 <div class="field"><label>Senha</label><input autocomplete="current-password" id="pass" placeholder="Sua senha do Supabase" type="password"/></div>
 <button class="btn full" onclick="login()">Entrar no painel administrativo</button>
+<div id="mfaBox" style="display:none"></div>
 <p class="hint" id="err" style="color:#ff938c"></p>
 <p style="text-align:center;margin:12px 0 4px"><a href="#" id="forgotPasswordLink" onclick="requestPasswordRecovery(event)" style="color:var(--yellow);font-weight:700;text-decoration:underline">Esqueceu sua senha? Recuperar acesso</a></p>
 <div id="passwordRecoveryBox" class="card" style="display:none;margin-top:16px;padding:16px">
@@ -288,7 +310,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 <div class="logo"><img alt="Logo CHOPPTROP" class="admin-logo-img" src="../assets/logo.webp"/><div>CHOPPTROP<small>ADMINISTRAÇÃO</small></div></div>
 <nav class="nav" id="nav">
 <button class="active" data-page="overview">▦ Visão geral</button><button data-page="people">♙ Participantes</button><button data-page="gate">⌑ Entrada / QR Code</button><button data-page="finance">R$ Financeiro</button><button data-page="sponsors">☆ Patrocinadores</button><button data-page="settings">⚙ Configurações</button><button data-page="users">♙ Usuários e permissões</button>
-</nav><div class="side-foot">CHOPPTROP Kerb Fest<br/>06 de fevereiro de 2027<br/><span style="color:var(--yellow)">Painel da organização</span></div></aside>
+</nav><button type="button" class="btn ghost sec-btn" onclick="openSecurityModal()">🔒 Segurança da conta</button><div class="side-foot">CHOPPTROP Kerb Fest<br/>06 de fevereiro de 2027<br/><span style="color:var(--yellow)">Painel da organização</span></div></aside>
 <div class="main"><header class="top"><div class="top-left"><button type="button" class="btn ghost home-return" onclick="showAdminHome()">⌂ Início</button><strong id="crumb">VISÃO GERAL</strong></div><div><span class="muted">Administrador</span>   <button class="btn ghost" onclick="logout()">Sair</button></div></header><main class="content">
 <section class="page" id="overview"><div class="pagehead"><div><h1>Visão geral</h1><div class="muted">Resumo operacional do CHOPPTROP Kerb Fest</div></div><span class="tag">06/02/2027 · Arabutã/SC</span></div>
 <div class="grid"><div class="card kpi"><span>Participantes confirmados</span><strong id="kPeople">—</strong><em id="kPeopleNote">Pagos e confirmados</em></div><div class="card kpi"><span>Faturamento confirmado</span><strong id="overviewPaidRevenue">—</strong><em id="overviewPaidRevenueNote">Pagamentos confirmados no Supabase</em></div><div class="card kpi"><span>Disponíveis no lote atual</span><strong id="kLotLeft">—</strong><em id="kLotNote">Calculado pelo banco</em></div><div class="card kpi"><span>Entradas registradas</span><strong id="kCheck">—</strong><em id="kCheckNote">Portaria</em></div></div>
@@ -449,7 +471,7 @@ async function initializeAdminAuth(){
   const {data,error}=await chopSupabase.auth.getSession();
   if(error) throw error;
   if(isRecovery && data?.session){chopRecoveryReady=true;showPasswordRecoveryForm();return;}
-  if(data?.session?.user) await loadChopptropProfile(data.session.user);
+  if(data?.session?.user){if(chopIdleExpired()){await chopSupabase.auth.signOut();const er=document.getElementById("err");if(er){er.style.color="#ffd166";er.textContent="Sua sessão foi encerrada após 30 minutos sem uso. Entre novamente."}return}await loadChopptropProfile(data.session.user)}
  }catch(e){
   const err=document.getElementById('err');
   if(err){err.style.color='#ff938c';err.textContent='Não foi possível validar o link de recuperação. Solicite um novo link e abra-o no mesmo navegador. '+(e?.message||'');}
@@ -481,6 +503,7 @@ async function loadChopptropProfile(authUser){
  if(error) throw error;
  if(!profile){await chopSupabase.auth.signOut();throw new Error('Seu perfil ainda não foi criado. Peça ao administrador para verificar seu cadastro.')}
  if(!profile.is_active){await chopSupabase.auth.signOut();throw new Error('Seu acesso está aguardando liberação do administrador.')}
+ if(!(await chopMfaGate(authUser,profile)))return;
  let permissions=[];
  if(profile.role==='admin'){
   permissions=['overview','people','gate','finance','sponsors','settings','users'];
@@ -508,7 +531,7 @@ async function restoreChopptropSession(){
   const {data,error}=await chopSupabase.auth.getSession();
   if(error) throw error;
   if(chopPasswordRecoveryMode) return;
-  if(data?.session?.user) await loadChopptropProfile(data.session.user);
+  if(data?.session?.user){if(chopIdleExpired()){await chopSupabase.auth.signOut();const er=document.getElementById("err");if(er){er.style.color="#ffd166";er.textContent="Sua sessão foi encerrada após 30 minutos sem uso. Entre novamente."}return}await loadChopptropProfile(data.session.user)}
  }catch(e){
   const err=document.getElementById('err'); if(err) err.textContent=e?.message||'Não foi possível restaurar a sessão.';
  }
@@ -626,6 +649,7 @@ async function loadRealPaymentDashboard(){
  }
 }
 function enterAdminApp(){
+ chopStartIdle();setTimeout(()=>{try{syncMobileNav()}catch(e){}},0);
  document.getElementById('loginScreen').style.display='none';document.getElementById('app').style.display='block';document.getElementById('err').textContent='';
  document.querySelector('.top .muted').textContent=(chopCurrentAdminUser?.name||'Equipe')+' · '+(chopCurrentAdminUser?.role||'Usuário');
  applyAdminPermissions();
@@ -723,6 +747,7 @@ function applyAdminPermissions(){
 
 function loginPortaria(){login();}
 async function logout(){
+ chopStopIdle();chopMfaReset();
  try{await chopSupabase.auth.signOut()}catch(e){console.error(e)}
  chopAuthUser=null;chopCurrentAdminUser=null;document.body.classList.remove('portaria-mode');document.getElementById('app').style.display='none';document.getElementById('loginScreen').style.display='grid';document.querySelector('.side').style.display='';document.querySelector('.main').style.marginLeft='';document.querySelector('.top-left .home-return').style.display='';document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!=='overview'));document.getElementById('nav').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===0));
 }
@@ -1479,6 +1504,152 @@ function syncMobileNav(){const app=document.getElementById('app');document.body.
 document.addEventListener('click',e=>{const t=e.target.closest('#mnav [data-go],#msheet [data-go]');if(t)mobileGo(t.dataset.go)});
 document.addEventListener('click',e=>{if(e.target.closest('#nav button[data-page]'))setTimeout(syncMobileNav,0)});
 setInterval(syncMobileNav,1500);
+/* ===== Segurança: verificação em duas etapas (2FA) e saída por inatividade ===== */
+const CHOP_IDLE_MS=30*60*1000, CHOP_IDLE_WARN_MS=28*60*1000, CHOP_IDLE_KEY='chopptrop_last_activity';
+let chopIdleTimer=null, chopIdleBound=false, chopIdleLocal=Date.now(), chopPendingMfa=null;
+function chopIdleGet(){try{return Number(localStorage.getItem(CHOP_IDLE_KEY))||chopIdleLocal}catch(e){return chopIdleLocal}}
+function chopIdleTouch(){chopIdleLocal=Date.now();try{localStorage.setItem(CHOP_IDLE_KEY,String(chopIdleLocal))}catch(e){}const w=document.getElementById('idleWarn');if(w)w.remove()}
+function chopIdleExpired(){let v=null;try{v=localStorage.getItem(CHOP_IDLE_KEY)}catch(e){}return !!v&&Date.now()-Number(v)>CHOP_IDLE_MS}
+function chopStartIdle(){
+ chopIdleTouch();
+ if(!chopIdleBound){chopIdleBound=true;let last=0;const h=()=>{if(!chopAuthUser)return;const n=Date.now();if(n-last>5000){last=n;chopIdleTouch()}};
+  ['pointerdown','keydown','scroll','touchstart','wheel'].forEach(ev=>window.addEventListener(ev,h,{passive:true,capture:true}));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chopIdleCheck()});}
+ clearInterval(chopIdleTimer);chopIdleTimer=setInterval(chopIdleCheck,15000);
+}
+function chopStopIdle(){clearInterval(chopIdleTimer);chopIdleTimer=null;const w=document.getElementById('idleWarn');if(w)w.remove()}
+async function chopIdleCheck(){
+ if(!chopAuthUser)return;
+ const idle=Date.now()-chopIdleGet();
+ if(idle>=CHOP_IDLE_MS){
+  try{closeSponsorModal()}catch(e){}closeSecurityModal();
+  await logout();
+  const er=document.getElementById('err');if(er){er.style.color='#ffd166';er.textContent='Sua sessão foi encerrada após 30 minutos sem uso. Entre novamente para continuar.'}
+  try{localStorage.removeItem(CHOP_IDLE_KEY)}catch(e){}
+  return;
+ }
+ if(idle>=CHOP_IDLE_WARN_MS&&!document.getElementById('idleWarn')){
+  const d=document.createElement('div');d.id='idleWarn';
+  d.innerHTML='<b>Você está sem mexer há um tempo.</b><span>Por segurança, o painel será desconectado em 2 minutos.</span><button class="btn" type="button" onclick="chopIdleTouch()">Continuar conectado</button>';
+  document.body.appendChild(d);
+ }
+}
+function chopMfaReset(){try{setTimeout(syncMobileNav,0)}catch(e){}chopPendingMfa=null;const sc=document.getElementById('loginScreen');if(sc)sc.classList.remove('mfa-mode');const b=document.getElementById('mfaBox');if(b){b.style.display='none';b.innerHTML=''}}
+async function chopMfaGate(authUser,profile){
+ const mfa=chopSupabase.auth.mfa;
+ if(!mfa)return true;
+ const [{data:lv},{data:fl}]=await Promise.all([mfa.getAuthenticatorAssuranceLevel(),mfa.listFactors()]);
+ const totp=(fl?.totp||[]).filter(f=>f.status==='verified');
+ if(totp.length&&lv?.currentLevel!=='aal2'){chopShowMfaChallenge(authUser,totp[0]);return false}
+ if(!totp.length&&profile.role==='admin'){await chopShowMfaEnroll(authUser,true);return false}
+ chopMfaReset();
+ return true;
+}
+function chopMfaScreen(html){
+ const sc=document.getElementById('loginScreen');sc.style.display='grid';document.getElementById('app').style.display='none';
+ sc.classList.add('mfa-mode');const b=document.getElementById('mfaBox');b.innerHTML=html;b.style.display='block';
+ try{syncMobileNav()}catch(e){}
+ const er=document.getElementById('err');if(er){er.textContent='';er.style.color='#ff938c'}
+ setTimeout(()=>{const i=b.querySelector('input');if(i)i.focus()},50);
+}
+function chopCodeInput(id){return `<input id="${id}" class="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="000000" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,6)"/>`}
+function chopShowMfaChallenge(authUser,factor){
+ chopPendingMfa={authUser,factorId:factor.id};
+ chopMfaScreen(`<h2 class="mfa-title">Verificação em duas etapas</h2><p class="muted">Abra o aplicativo autenticador no seu celular e digite o código de 6 números do <b>CHOPPTROP</b>.</p>${chopCodeInput('mfaCode')}
+ <button class="btn full" type="button" id="mfaGo" onclick="chopVerifyMfa()">Confirmar código</button>
+ <p style="text-align:center;margin-top:12px"><a href="#" onclick="event.preventDefault();logout()" style="color:var(--muted)">Voltar e entrar com outra conta</a></p>`);
+ document.getElementById('mfaCode').addEventListener('keydown',e=>{if(e.key==='Enter')chopVerifyMfa()});
+}
+async function chopVerifyMfa(){
+ const code=(document.getElementById('mfaCode')?.value||'').trim(),er=document.getElementById('err'),btn=document.getElementById('mfaGo');
+ if(!/^\d{6}$/.test(code)){er.textContent='Digite os 6 números do aplicativo.';return}
+ btn.disabled=true;btn.textContent='Verificando...';
+ const {error}=await chopSupabase.auth.mfa.challengeAndVerify({factorId:chopPendingMfa.factorId,code});
+ if(error){er.textContent='Código incorreto ou vencido. Confira o aplicativo e tente de novo.';btn.disabled=false;btn.textContent='Confirmar código';return}
+ const u=chopPendingMfa.authUser;chopMfaReset();
+ try{await loadChopptropProfile(u)}catch(e){er.textContent=e?.message||'Não foi possível entrar.'}
+}
+async function chopStartEnroll(){
+ const mfa=chopSupabase.auth.mfa;
+ const {data:fl}=await mfa.listFactors();
+ for(const f of (fl?.all||[]).filter(f=>f.status!=='verified')){try{await mfa.unenroll({factorId:f.id})}catch(e){}}
+ const {data,error}=await mfa.enroll({factorType:'totp',friendlyName:'CHOPPTROP '+Date.now(),issuer:'CHOPPTROP Admin'});
+ if(error)throw error;
+ return data;
+}
+function chopEnrollHtml(data,forced){
+ return `<h2 class="mfa-title">${forced?'Ative a verificação em duas etapas':'Ativar verificação em duas etapas'}</h2>
+ ${forced?'<p class="muted">Por segurança, a conta de <b>administrador</b> precisa de um código do celular além da senha. Leva 1 minuto:</p>':''}
+ <ol class="mfa-steps"><li>Instale no celular o <b>Google Authenticator</b> ou <b>Microsoft Authenticator</b> (gratuitos).</li>
+ <li>No aplicativo, toque em <b>+</b> e <b>leia o QR Code</b> abaixo.</li><li>Digite o código de 6 números que aparecer.</li></ol>
+ <div class="mfa-qr"><img alt="QR Code da verificação" src="${data.totp.qr_code}"/></div>
+ <details class="mfa-secret"><summary>Está no celular e não consegue ler o QR?</summary><p class="muted">No aplicativo, escolha "inserir chave" e digite:</p><code>${escapeHtml(data.totp.secret)}</code></details>
+ ${chopCodeInput('mfaEnrollCode')}`;
+}
+async function chopShowMfaEnroll(authUser,forced){
+ chopPendingMfa={authUser};
+ chopMfaScreen('<p class="muted">Preparando...</p>');
+ try{
+  const data=await chopStartEnroll();chopPendingMfa.factorId=data.id;
+  chopMfaScreen(chopEnrollHtml(data,forced)+`<button class="btn full" type="button" id="mfaGo" onclick="chopFinishEnroll()">Ativar e entrar</button>
+  <p style="text-align:center;margin-top:12px"><a href="#" onclick="event.preventDefault();logout()" style="color:var(--muted)">Sair</a></p>`);
+ }catch(e){document.getElementById('err').textContent='Não foi possível preparar a verificação: '+(e?.message||e)}
+}
+async function chopFinishEnroll(){
+ const code=(document.getElementById('mfaEnrollCode')?.value||'').trim(),er=document.getElementById('err'),btn=document.getElementById('mfaGo');
+ if(!/^\d{6}$/.test(code)){er.textContent='Digite os 6 números que aparecem no aplicativo.';return}
+ btn.disabled=true;btn.textContent='Ativando...';
+ const {error}=await chopSupabase.auth.mfa.challengeAndVerify({factorId:chopPendingMfa.factorId,code});
+ if(error){er.textContent='Código incorreto. Confira se leu o QR certo e digite o código atual.';btn.disabled=false;btn.textContent='Ativar e entrar';return}
+ const u=chopPendingMfa.authUser;chopMfaReset();
+ try{await loadChopptropProfile(u)}catch(e){er.textContent=e?.message||'Não foi possível entrar.'}
+}
+function closeSecurityModal(){const m=document.getElementById('secModal');if(m)m.classList.add('hidden')}
+function secModal(html){
+ let m=document.getElementById('secModal');
+ if(!m){m=document.createElement('div');m.id='secModal';m.addEventListener('click',e=>{if(e.target===m)closeSecurityModal()});document.body.appendChild(m)}
+ m.innerHTML='<div class="sp-card"><div class="sp-head"><h2>Segurança da conta</h2><button class="btn ghost" type="button" onclick="closeSecurityModal()">Fechar ✕</button></div>'+html+'<p id="secMsg" class="muted" aria-live="polite"></p></div>';
+ m.classList.remove('hidden');
+}
+async function openSecurityModal(){
+ secModal('<p class="muted">Carregando...</p>');
+ const {data:fl}=await chopSupabase.auth.mfa.listFactors();
+ const totp=(fl?.totp||[]).filter(f=>f.status==='verified');
+ const isAdmin=chopCurrentAdminUser?.isRoot;
+ const info=`<div class="sec-list"><div><b>Senha</b><span>Ativa</span></div><div><b>Saída automática</b><span>Após 30 minutos sem uso</span></div><div><b>Verificação em duas etapas</b><span class="${totp.length?'ok':'off'}">${totp.length?'Ativada':'Desativada'}</span></div></div>`;
+ if(totp.length){
+  secModal(info+`<p class="muted">Ao entrar, além da senha, o painel pede o código de 6 números do aplicativo autenticador.</p>${isAdmin?'<p class="muted">Para a conta de administrador ela é obrigatória. Trocou de celular? Toque abaixo para configurar no aparelho novo.</p><button class="btn full" type="button" onclick="secReEnroll()">Trocar de celular</button>':'<button class="btn ghost full" type="button" onclick="secDisable()">Desativar verificação</button>'}`);
+ }else{
+  secModal(info+`<p class="muted">Ative para que, mesmo se alguém descobrir sua senha, não consiga entrar sem o seu celular.</p><button class="btn full" type="button" onclick="secEnroll()">Ativar verificação em duas etapas</button>`);
+ }
+}
+async function secEnroll(){
+ try{const data=await chopStartEnroll();chopPendingMfa={factorId:data.id};
+  secModal(chopEnrollHtml(data,false)+'<button class="btn full" type="button" id="secGo" onclick="secFinish()">Ativar</button>');
+ }catch(e){document.getElementById('secMsg').textContent='Não foi possível preparar: '+(e?.message||e)}
+}
+async function secFinish(){
+ const code=(document.getElementById('mfaEnrollCode')?.value||'').trim(),msg=document.getElementById('secMsg'),btn=document.getElementById('secGo');
+ if(!/^\d{6}$/.test(code)){msg.textContent='Digite os 6 números do aplicativo.';return}
+ btn.disabled=true;btn.textContent='Ativando...';
+ const {error}=await chopSupabase.auth.mfa.challengeAndVerify({factorId:chopPendingMfa.factorId,code});
+ if(error){msg.textContent='Código incorreto. Tente o código atual do aplicativo.';btn.disabled=false;btn.textContent='Ativar';return}
+ const old=chopPendingMfa.replace;chopPendingMfa=null;
+ if(old){try{await chopSupabase.auth.mfa.unenroll({factorId:old})}catch(e){}}
+ await openSecurityModal();document.getElementById('secMsg').textContent='Pronto! A verificação em duas etapas está ativa.';
+}
+async function secReEnroll(){
+ const {data:fl}=await chopSupabase.auth.mfa.listFactors();const cur=(fl?.totp||[]).find(f=>f.status==='verified');
+ try{const data=await chopStartEnroll();chopPendingMfa={factorId:data.id,replace:cur?.id};
+  secModal('<p class="muted">Configure no celular novo. O celular antigo deixa de funcionar quando você ativar.</p>'+chopEnrollHtml(data,false)+'<button class="btn full" type="button" id="secGo" onclick="secFinish()">Ativar no celular novo</button>');
+ }catch(e){document.getElementById('secMsg').textContent='Não foi possível preparar: '+(e?.message||e)}
+}
+async function secDisable(){
+ if(!confirm('Desativar a verificação em duas etapas? Sua conta ficará protegida só pela senha.'))return;
+ const {data:fl}=await chopSupabase.auth.mfa.listFactors();
+ for(const f of (fl?.totp||[])){const {error}=await chopSupabase.auth.mfa.unenroll({factorId:f.id});if(error){document.getElementById('secMsg').textContent='Não foi possível desativar: '+error.message;return}}
+ await chopSupabase.auth.refreshSession();await openSecurityModal();
+}
 </script>
 <div id="salesRulesModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="salesRulesTitle" style="position:fixed;inset:0;z-index:9999;background:#000c;display:grid;place-items:center;padding:18px;" onclick="if(event.target===this)closeSalesRules()">
  <div style="width:min(760px,100%);max-height:88vh;overflow:auto;background:#151515;border:1px solid #5b4b16;border-top:4px solid #f2c51b;border-radius:14px;padding:22px;box-shadow:0 20px 70px #000;">
@@ -1495,5 +1666,5 @@ setInterval(syncMobileNav,1500);
 </div>
 
 <nav class="mnav" id="mnav" aria-label="Menu do painel"><button type="button" data-go="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Início</span></button><button type="button" data-go="people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.3 1.9 5 4.9"/></svg><span>Pessoas</span></button><button type="button" data-go="gate"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg><span>Entrada</span></button><button type="button" data-go="finance"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg><span>Financeiro</span></button><button type="button" data-go="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mais</span></button></nav>
-<div class="msheet-bg" id="msheetBg" onclick="closeMoreSheet()"></div><div class="msheet" id="msheet" role="dialog" aria-label="Mais opções"><div class="msheet-grip"></div><button type="button" data-go="sponsors">☆ Patrocinadores</button><button type="button" data-go="settings">⚙ Configurações</button><button type="button" data-go="users">♙ Usuários e permissões</button><button type="button" class="msheet-out" onclick="logout()">Sair do painel</button></div>
+<div class="msheet-bg" id="msheetBg" onclick="closeMoreSheet()"></div><div class="msheet" id="msheet" role="dialog" aria-label="Mais opções"><div class="msheet-grip"></div><button type="button" data-go="sponsors">☆ Patrocinadores</button><button type="button" data-go="settings">⚙ Configurações</button><button type="button" data-go="users">♙ Usuários e permissões</button><button type="button" onclick="closeMoreSheet();openSecurityModal()">🔒 Segurança da conta</button><button type="button" class="msheet-out" onclick="logout()">Sair do painel</button></div>
 </body></html>
