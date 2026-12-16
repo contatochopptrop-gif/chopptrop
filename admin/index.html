@@ -141,6 +141,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 #ticketDeliveryModal .td-qr{display:grid;place-items:center;background:#fff;padding:14px;border-radius:12px;width:max-content;max-width:100%;margin:15px auto}
 #ticketDeliveryModal .td-qr img,#ticketDeliveryModal .td-qr canvas{max-width:100%;height:auto}
 #ticketDeliveryModal .td-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#ticketDeliveryModal .td-msg{width:100%;box-sizing:border-box;background:#0d0d0d;color:#eee;border:1px solid #444;border-radius:10px;padding:12px;font:14px/1.45 Montserrat,system-ui,sans-serif;resize:vertical;min-height:220px}
 #ticketDeliveryModal .td-actions button{flex:1;min-width:130px}
 
 
@@ -876,12 +877,17 @@ function ensureTicketDeliveryModal(){
   <p id="tdParticipant" class="muted">Carregando ingresso…</p>
   <div id="tdQr" class="td-qr"><span style="color:#111">Gerando QR Code…</span></div>
   <p id="tdOrder" class="muted" style="text-align:center"></p>
-  <h3 style="color:var(--yellow);margin:10px 0">INGRESSO / QR CODE</h3>
+  <h3 style="color:var(--yellow);margin:10px 0">MENSAGEM PARA O WHATSAPP</h3>
+  <textarea id="tdMsgText" class="td-msg" rows="12" aria-label="Mensagem de compra confirmada"></textarea>
+  <div class="td-actions">
+   <button class="btn" type="button" onclick="copyTicketMessage()">Copiar mensagem</button>
+   <button class="btn ghost" type="button" onclick="openTicketWhatsApp()">Abrir WhatsApp com a mensagem</button>
+  </div>
+  <h3 style="color:var(--yellow);margin:16px 0 10px">INGRESSO / QR CODE</h3>
   <div class="td-actions">
    <button class="btn" type="button" onclick="downloadTicketQr()">Baixar QR PNG</button>
-   <button class="btn ghost" type="button" onclick="openTicketWhatsApp()">Abrir WhatsApp</button>
   </div>
-  <p class="hint">Baixe a imagem do QR e envie manualmente pelo WhatsApp. Depois registre o envio no painel.</p>
+  <p class="hint">1) Abra o WhatsApp com a mensagem (ou copie e cole). 2) Baixe o QR e envie a imagem na mesma conversa. 3) Registre o envio abaixo. Dá para editar a mensagem antes de enviar.</p>
   <button id="tdMarkSent" class="btn full" type="button" onclick="markTicketSent()" disabled>MARCAR COMO ENVIADO</button>
   <p id="tdMessage" class="muted" aria-live="polite"></p>
  </div>`;
@@ -906,6 +912,7 @@ async function openParticipantTicket(id){
  document.getElementById('tdOrder').textContent='';
  document.getElementById('tdMessage').textContent='';
  document.getElementById('tdMarkSent').disabled=true;
+ const tm=document.getElementById('tdMsgText');if(tm)tm.value='';
  try{
   const data=await callTicketDelivery('get_ticket',id);
   currentTicketDelivery={...data,participantId:id};
@@ -918,6 +925,7 @@ async function openParticipantTicket(id){
   qr.innerHTML='';
   await loadQrLibrary();
   new QRCode(qr,{text:String(data.qr_content||data.token||''),width:230,height:230,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  document.getElementById('tdMsgText').value=buildTicketMessage();
   document.getElementById('tdMarkSent').disabled=false;
  }catch(e){
   qr.innerHTML='<span style="color:#b00;padding:8px">'+safeText(e.message)+'</span>';
@@ -954,11 +962,38 @@ function downloadTicketQr(){
  if(!src){alert('QR Code ainda não foi gerado.');return}
  const a=document.createElement('a');a.href=src;a.download='CHOPPTROP-ingresso-QR.png';document.body.appendChild(a);a.click();a.remove();
 }
+function buildTicketMessage(){
+ const t=currentTicketDelivery||{},p=t.participant||{},o=t.order||{};
+ const first=String(p.full_name||'').trim().split(/\s+/)[0]||'';
+ const mod={MASC:'Masculino',FEM:'Feminino',CASAL:'Casal'}[String(o.modality||'').toUpperCase()]||'';
+ const size=t.shirtSize&&t.shirtSize!=='Não informado'?t.shirtSize:'';
+ return [
+  `Olá${first?', '+first:''}! 🍻`,
+  'Sua compra para o *CHOPPTROP Kerb Fest 2027* foi feita com sucesso! ✅',
+  '',
+  `🎟️ Ingresso${mod?' '+mod:''}${o.order_code?' · Pedido '+o.order_code:''}`,
+  size?`👕 Camiseta oficial: tamanho ${size}`:null,
+  '📅 Sábado, 06/02/2027',
+  '📍 Campo SER 25 de Julho · Arabutã/SC',
+  '⏰ Esquenta às 16h · Baile das 21h às 04h',
+  '',
+  'Seu QR Code vai logo abaixo. Apresente na entrada do evento (é um QR por pessoa).',
+  'Ele também fica salvo em www.chopptrop.com.br/meu-ingresso: entre com seu CPF e data de nascimento (no primeiro acesso você cria uma senha).',
+  '',
+  'Evento para maiores de 18 anos.',
+  'Nos vemos no CHOPPTROP! 🍺'
+ ].filter(l=>l!==null).join('\n');
+}
+async function copyTicketMessage(){
+ const el=document.getElementById('tdMsgText');if(!el||!el.value){alert('Abra um ingresso primeiro.');return}
+ try{await navigator.clipboard.writeText(el.value)}catch(e){el.select();document.execCommand('copy')}
+ document.getElementById('tdMessage').textContent='Mensagem copiada. Cole no WhatsApp do participante.';
+}
 function openTicketWhatsApp(){
  if(!currentTicketDelivery){alert('Abra um ingresso primeiro.');return}
  const phone=String(currentTicketDelivery.phone||currentTicketDelivery.participant?.phone||currentTicketDelivery.order?.buyer_phone||'').replace(/\D/g,'');
  const participant=currentTicketDelivery.participant||{},order=currentTicketDelivery.order||{};
- const text=`Olá, ${participant.full_name||''}! Seu ingresso para o CHOPPTROP Kerb Fest 2027 está confirmado. Pedido ${order.order_code||''}. Estou enviando o QR Code individual. Apresente-o na entrada do evento.`;
+ const text=(document.getElementById('tdMsgText')?.value||'').trim()||buildTicketMessage();
  const url='https://wa.me/'+(phone?('55'+phone.replace(/^55/,'')):'')+'?text='+encodeURIComponent(text);
  window.open(url,'_blank','noopener');
  if(!phone)document.getElementById('tdMessage').textContent='O número de WhatsApp não veio da função. Escolha o contato manualmente no WhatsApp.';
