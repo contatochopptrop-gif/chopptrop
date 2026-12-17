@@ -1,5 +1,5 @@
  <!doctype html>
-<html lang="pt-BR"><head><script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHOPPTROP Kerb Fest 2027</title>
+<html lang="pt-BR"><head><script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://www.chopptrop.com.br https://chopptrop.com.br https://cmbfzkydqyqmoeaplmde.supabase.co; connect-src 'self' https://cmbfzkydqyqmoeaplmde.supabase.co wss://cmbfzkydqyqmoeaplmde.supabase.co https://cdn.jsdelivr.net; media-src 'self' blob: mediastream:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"/><meta name="referrer" content="strict-origin-when-cross-origin"/><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHOPPTROP Kerb Fest 2027</title>
 <meta name="description" content="CHOPPTROP Kerb Fest 2027 – sábado, 06 de fevereiro, no Campo do SERC, em Arabutã/SC. Open bar + camiseta + copo + ingresso. Garanta o seu.">
 <meta name="theme-color" content="#090909">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -296,7 +296,8 @@ async function createRealOrder(){
   console.error('Erro ao registrar pedido CHOPPTROP:',error);
   const raw=String(error&&error.message||'');
   let friendly='Não foi possível registrar o pedido. Tente novamente.';
-  if(raw.includes('CPF já possui'))friendly='Um dos CPFs já está vinculado a outro pedido ativo. Entre em contato com a organização.';
+  if(raw.includes('Muitas tentativas')||raw.includes('Muitos pedidos'))friendly=raw;
+  else if(raw.includes('CPF'))friendly='Um dos CPFs já tem um pedido aguardando pagamento. Ele é liberado em até 30 minutos; se precisar, fale com a organização.';
   else if(raw.includes('Failed to fetch')||raw.includes('404')||raw.includes('FunctionsRelayError'))friendly='O serviço seguro de pedidos ainda não foi publicado no Supabase. A organização precisa concluir a implantação.';
   else if(raw.includes('permission denied')||raw.includes('42501'))friendly='O Supabase ainda não liberou a função de registro público. A organização precisa concluir a configuração.';
   if(msg)msg.textContent=friendly;
