@@ -97,7 +97,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 .nav button.active,.nav button:hover{background:#302a12;color:var(--yellow);box-shadow:inset 0 -3px 0 var(--red)}
 .side-foot{display:none}
 .top{width:100%;height:auto;min-height:0;padding:10px max(24px,calc((100vw - 1200px)/2));background:var(--yellow);color:#111;border:0;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.top strong{font-size:18px;letter-spacing:1.5px;color:#111}.top .muted{color:#222}.top .btn.ghost{border-color:#111;color:#111}
+.top strong{font-size:18px;letter-spacing:1.5px;color:#111}.top .muted{color:#222;font-weight:700}.top .btn.ghost{border-color:#111;color:#111}
 .content{width:100%;max-width:1200px;margin:0 auto;padding:34px 24px 70px}
 .pagehead{border:0;border-bottom:5px solid var(--red);padding:0 0 16px;margin-bottom:24px;display:flex;align-items:end;justify-content:space-between;gap:16px}
 .pagehead h1{font-size:clamp(36px,5vw,48px);line-height:.9;letter-spacing:-.3px;margin:0 0 7px}.pagehead .muted{font-size:13px;color:var(--muted)}
@@ -163,7 +163,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
  .side .nav>button:first-child{margin-left:0!important}
  .side .nav button{width:100%;text-align:left!important;justify-content:flex-start!important;white-space:nowrap!important;font-size:11px!important;padding:12px 12px!important;min-height:0!important;letter-spacing:.3px!important;display:flex;align-items:center;gap:6px}
  .side .nav button .nav-badge{margin-left:auto}
- .side .sec-btn{width:100%;font-size:10px;padding:11px 12px;text-align:left}
+ .side .sec-btn{width:100%!important;margin:0!important;box-sizing:border-box;font-size:10px!important;padding:11px 12px;text-align:left}
  .side-foot{display:block!important;margin-top:auto;font-size:11px;color:#9a958c;line-height:1.5;padding:12px 4px 0;border-top:1px solid #2a2a2a}
  body.side-off .side{margin-left:-251px;opacity:0;pointer-events:none}
  .side-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:42px;height:38px;padding:0!important;font-size:20px!important;line-height:1}
@@ -699,10 +699,18 @@ async function loadRealPaymentDashboard(){
   console.error('Erro no painel financeiro InfinitePay:',error);
  }
 }
+function adminGreeting(){
+ const h=Number(new Intl.DateTimeFormat('pt-BR',{hour:'numeric',hourCycle:'h23',timeZone:'America/Sao_Paulo'}).format(new Date()));
+ const g=h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite';
+ const raw=String(chopCurrentAdminUser?.name||'').trim().split(/\s+/)[0]||'';
+ const name=raw?raw.charAt(0).toLocaleUpperCase('pt-BR')+raw.slice(1):'';
+ return name?g+', '+name+'!':g+'!';
+}
+setInterval(()=>{const el=document.querySelector('.top .muted');if(el&&chopCurrentAdminUser)el.textContent=adminGreeting()},5*60*1000);
 function enterAdminApp(){
  chopStartIdle();setTimeout(()=>{try{loadPending()}catch(e){}},800);setTimeout(()=>{try{syncMobileNav()}catch(e){}},0);
  document.getElementById('loginScreen').style.display='none';document.getElementById('app').style.display='block';document.getElementById('err').textContent='';
- document.querySelector('.top .muted').textContent=(chopCurrentAdminUser?.name||'Equipe')+' · '+(chopCurrentAdminUser?.role||'Usuário');
+ document.querySelector('.top .muted').textContent=adminGreeting();
  applyAdminPermissions();
  loadTicketPricingFromSupabase();
  loadRealSalesDashboard();
