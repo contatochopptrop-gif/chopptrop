@@ -153,12 +153,20 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 
 .shirt-sizes{display:flex;flex-wrap:wrap;gap:10px}.shirt-size{background:#111;border:1px solid #333;border-radius:8px;padding:10px 14px;min-width:82px;text-align:center}.shirt-size b{display:block;font-size:18px;color:var(--yellow)}.shirt-size span{font-size:13px;color:#ddd}.shirt-btn{margin-top:6px;padding:6px 10px!important;font-size:10px!important;min-height:0!important}
 
-/* menu do topo no computador: abas quebram em duas linhas, sem barra de rolagem; Segurança fica no fim da linha */
-@media(min-width:1101px){
- .side{grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center}
- .side .nav{flex-wrap:wrap;justify-content:flex-end!important;overflow:visible!important;row-gap:4px;column-gap:2px!important}
- .side .nav>button:first-child{margin-left:0}
- .side .sec-btn{padding:10px 12px;font-size:10px;white-space:nowrap;align-self:center}
+/* ===== Computador: barra lateral que abre e fecha ===== */
+.side-toggle{display:none}
+@media(min-width:761px){
+ .layout{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;flex-direction:row!important;align-items:start}
+ .side{position:sticky!important;top:0;height:100vh;width:250px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;padding:20px 14px!important;border-right:1px solid #333!important;border-bottom:0!important;overflow-y:auto;transition:margin-left .25s ease,opacity .2s ease;grid-template-columns:none!important}
+ .side .logo{font-size:21px;padding:0 4px;white-space:nowrap}
+ .side .nav,#nav.nav{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:stretch!important;gap:3px!important;overflow:visible!important;width:100%!important;padding:0!important;margin:0!important}
+ .side .nav>button:first-child{margin-left:0!important}
+ .side .nav button{width:100%;text-align:left!important;justify-content:flex-start!important;white-space:nowrap!important;font-size:11px!important;padding:12px 12px!important;min-height:0!important;letter-spacing:.3px!important;display:flex;align-items:center;gap:6px}
+ .side .nav button .nav-badge{margin-left:auto}
+ .side .sec-btn{width:100%;font-size:10px;padding:11px 12px;text-align:left}
+ .side-foot{display:block!important;margin-top:auto;font-size:11px;color:#9a958c;line-height:1.5;padding:12px 4px 0;border-top:1px solid #2a2a2a}
+ body.side-off .side{margin-left:-251px;opacity:0;pointer-events:none}
+ .side-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:42px;height:38px;padding:0!important;font-size:20px!important;line-height:1}
 }
 /* ===== Painel no celular: barra inferior, cards e telas compactas ===== */
 .mnav,.msheet,.msheet-bg{display:none}
@@ -347,7 +355,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 <nav class="nav" id="nav">
 <button class="active" data-page="overview">▦ Visão geral</button><button data-page="people">♙ Participantes</button><button data-page="pending">⏳ Pedidos pendentes <b class="nav-badge" id="pendingBadge" hidden></b></button><button data-page="gate">⌑ Entrada / QR Code</button><button data-page="finance">R$ Financeiro</button><button data-page="sponsors">☆ Patrocinadores</button><button data-page="settings">⚙ Configurações</button><button data-page="users">♙ Usuários e permissões</button>
 </nav><button type="button" class="btn ghost sec-btn" onclick="openSecurityModal()">🔒 Segurança da conta</button><div class="side-foot">CHOPPTROP Kerb Fest<br/>06 de fevereiro de 2027<br/><span style="color:var(--yellow)">Painel da organização</span></div></aside>
-<div class="main"><header class="top"><div class="top-left"><button type="button" class="btn ghost home-return" onclick="showAdminHome()">⌂ Início</button><strong id="crumb">VISÃO GERAL</strong></div><div><span class="muted">Administrador</span>   <button class="btn ghost" onclick="logout()">Sair</button></div></header><main class="content">
+<div class="main"><header class="top"><div class="top-left"><button type="button" class="btn ghost side-toggle" id="sideToggle" onclick="toggleAdminSide()" aria-label="Fechar menu lateral" title="Abrir/fechar menu">☰</button><button type="button" class="btn ghost home-return" onclick="showAdminHome()">⌂ Início</button><strong id="crumb">VISÃO GERAL</strong></div><div><span class="muted">Administrador</span>   <button class="btn ghost" onclick="logout()">Sair</button></div></header><main class="content">
 <section class="page" id="overview"><div class="pagehead"><div><h1>Visão geral</h1><div class="muted">Resumo operacional do CHOPPTROP Kerb Fest</div></div><span class="tag">06/02/2027 · Arabutã/SC</span></div>
 <button type="button" class="pending-alert" id="pendingAlert" hidden onclick="mobileGo('pending')"></button>
 <div class="grid"><div class="card kpi"><span>Participantes confirmados</span><strong id="kPeople">—</strong><em id="kPeopleNote">Pagos e confirmados</em></div><div class="card kpi"><span>Faturamento confirmado</span><strong id="overviewPaidRevenue">—</strong><em id="overviewPaidRevenueNote">Pagamentos confirmados no Supabase</em></div><div class="card kpi"><span>Disponíveis no lote atual</span><strong id="kLotLeft">—</strong><em id="kLotNote">Calculado pelo banco</em></div><div class="card kpi"><span>Entradas registradas</span><strong id="kCheck">—</strong><em id="kCheckNote">Portaria</em></div></div>
@@ -1606,6 +1614,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSalesRules()});
 function mobileGo(page){if(page==='more'){openMoreSheet();return}closeMoreSheet();const b=document.querySelector('#nav button[data-page="'+page+'"]');if(b&&b.style.display!=='none'){b.click();window.scrollTo({top:0,behavior:'instant'})}syncMobileNav()}
 function openMoreSheet(){syncMobileNav();document.body.classList.add('msheet-open')}
 function closeMoreSheet(){document.body.classList.remove('msheet-open')}
+function toggleAdminSide(force){const off=typeof force==='boolean'?force:!document.body.classList.contains('side-off');document.body.classList.toggle('side-off',off);const b=document.getElementById('sideToggle');if(b){b.setAttribute('aria-label',off?'Abrir menu lateral':'Fechar menu lateral');b.setAttribute('aria-expanded',String(!off))}try{localStorage.setItem('chopSideOff',off?'1':'0')}catch(e){}}
+(function(){let v=null;try{v=localStorage.getItem('chopSideOff')}catch(e){}if(v==='1')document.addEventListener('DOMContentLoaded',()=>toggleAdminSide(true));})();
 function syncMobileNav(){const app=document.getElementById('app');document.body.classList.toggle('adm-in',!!app&&getComputedStyle(app).display!=='none');const active=document.querySelector('#nav button.active')?.dataset.page;const vis=p=>{const b=document.querySelector('#nav button[data-page="'+p+'"]');return !!b&&b.style.display!=='none'};
  document.querySelectorAll('#mnav [data-go],#msheet [data-go]').forEach(x=>{const g=x.dataset.go;if(g==='more'){const any=['sponsors','settings','users'].some(vis);x.classList.toggle('on',['pending','sponsors','settings','users'].includes(active));return}x.style.display=vis(g)?'':'none';x.classList.toggle('on',g===active)})}
 document.addEventListener('click',e=>{const t=e.target.closest('#mnav [data-go],#msheet [data-go]');if(t)mobileGo(t.dataset.go)});
