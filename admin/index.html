@@ -364,7 +364,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 <section class="page" id="overview"><div class="pagehead"><div><h1>Visão geral</h1><div class="muted">Resumo operacional do CHOPPTROP Kerb Fest</div></div><span class="tag">06/02/2027 · Arabutã/SC</span></div>
 <button type="button" class="pending-alert" id="pendingAlert" hidden onclick="mobileGo('pending')"></button>
 <div class="grid"><div class="card kpi"><span>Participantes confirmados</span><strong id="kPeople">—</strong><em id="kPeopleNote">Pagos e confirmados</em></div><div class="card kpi"><span>Faturamento confirmado</span><strong id="overviewPaidRevenue">—</strong><em id="overviewPaidRevenueNote">Pagamentos confirmados no Supabase</em></div><div class="card kpi"><span>Disponíveis no lote atual</span><strong id="kLotLeft">—</strong><em id="kLotNote">Calculado pelo banco</em></div><div class="card kpi"><span>Entradas registradas</span><strong id="kCheck">—</strong><em id="kCheckNote">Portaria</em></div></div>
-<div class="card section sc-card"><div class="sc-head"><div><h2 style="margin:0">Vendas de ingressos</h2><p class="muted" id="salesChartSub" style="margin:4px 0 0">Ingressos pagos por dia</p></div><div class="sc-range" role="group" aria-label="Período do gráfico"><button type="button" data-d="14" class="active">14 dias</button><button type="button" data-d="30">30 dias</button><button type="button" data-d="0">Tudo</button></div></div><div id="salesChart" class="sc-plot" aria-label="Gráfico de ingressos vendidos por dia"><p class="muted">Carregando…</p></div><details class="sc-table"><summary>Ver em tabela</summary><div id="salesChartTable"></div></details></div>
+<div class="card section sc-card"><div class="sc-head"><div><h2 style="margin:0">Vendas de ingressos</h2><p class="muted" id="salesChartSub" style="margin:4px 0 0">Ingressos pagos</p></div><div class="sc-range" role="group" aria-label="Agrupar vendas por"><button type="button" data-g="hour">Hora</button><button type="button" data-g="day" class="active">Dia</button><button type="button" data-g="week">Semana</button><button type="button" data-g="month">Mês</button></div></div><div id="salesChart" class="sc-plot" aria-label="Gráfico de ingressos vendidos por dia"><p class="muted">Carregando…</p></div><details class="sc-table"><summary>Ver em tabela</summary><div id="salesChartTable"></div></details></div>
 <div class="section">
 <div class="pagehead"><div><h2 style="margin:0">Vendas por meio de pagamento</h2><div class="muted">Acompanhamento das transações da maquininha / InfinitePay</div></div><span class="tag" id="paymentIntegrationBadge">Dados do Supabase</span></div>
 <div class="toolbar" style="justify-content:space-between;margin:10px 0"><span id="realPaymentStatus" class="tag">Consultando pagamentos reais…</span><button class="btn ghost" type="button" onclick="refreshOverview()">Atualizar painel</button></div>
@@ -625,7 +625,7 @@ async function loadRealSalesDashboard(){
  }
  if(msg)msg.textContent='Atualizado com dados reais do Supabase. Pedidos pendentes não são faturamento.';
 }
-let salesChartRaw=null,salesChartDays=14;
+let salesChartRaw=null,salesChartGran='day';
 async function loadSalesChart(){
  const box=document.getElementById('salesChart');if(!box||!chopAuthUser)return;
  const [o,p]=await Promise.all([
@@ -637,39 +637,50 @@ async function loadSalesChart(){
  salesChartRaw=(o.data||[]).map(x=>({when:paidAt[x.id]||x.created_at,mod:String(x.modality||'').toUpperCase(),n:Number(x.participant_count||1)}));
  renderSalesChart();
 }
-function scDayKey(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date(d))}
+const SC_TZ='America/Sao_Paulo';
+function scParts(d){const f=new Intl.DateTimeFormat('en-CA',{timeZone:SC_TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date(d));const o={};f.forEach(x=>o[x.type]=x.value);return o}
+function scBucketStart(when,g){const p=scParts(when);let d=new Date(Date.UTC(+p.year,+p.month-1,+p.day,g==='hour'?+p.hour:0));
+ if(g==='week'){const wd=(d.getUTCDay()+6)%7;d=new Date(d.getTime()-wd*864e5)}
+ if(g==='month')d=new Date(Date.UTC(+p.year,+p.month-1,1));return d}
+function scNext(d,g){if(g==='hour')return new Date(d.getTime()+36e5);if(g==='day')return new Date(d.getTime()+864e5);if(g==='week')return new Date(d.getTime()+7*864e5);return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1))}
+const SC_MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function scLabel(d,g,long){const dd=String(d.getUTCDate()).padStart(2,'0'),mm=String(d.getUTCMonth()+1).padStart(2,'0');
+ if(g==='hour')return long?`${dd}/${mm} ${String(d.getUTCHours()).padStart(2,'0')}h`:String(d.getUTCHours()).padStart(2,'0')+'h';
+ if(g==='day')return `${dd}/${mm}`;if(g==='week')return long?`semana de ${dd}/${mm}`:`${dd}/${mm}`;return SC_MES[d.getUTCMonth()]+(long?'/'+d.getUTCFullYear():'')}
 function renderSalesChart(){
  const box=document.getElementById('salesChart');if(!box||!salesChartRaw)return;
- const by={};let total=0;
- salesChartRaw.forEach(r=>{const k=scDayKey(r.when);by[k]=by[k]||{t:0,m:0,f:0};by[k].t+=r.n;if(r.mod==='FEM')by[k].f+=r.n;else by[k].m+=r.n;total+=r.n});
- const today=scDayKey(Date.now());const keys=Object.keys(by).sort();
- const first=keys[0]||today;const days=[];
- let d=new Date(first+'T12:00:00Z');const end=new Date(today+'T12:00:00Z');
- while(d<=end){days.push(d.toISOString().slice(0,10));d=new Date(d.getTime()+864e5)}
- let cum=0;const all=days.map(k=>{const v=by[k]||{t:0,m:0,f:0};cum+=v.t;return {k,...v,cum}});
- const rows=salesChartDays?all.slice(-salesChartDays):all;
- const last7=all.slice(-7).reduce((a,b)=>a+b.t,0);
- document.getElementById('salesChartSub').textContent=total?`${total.toLocaleString('pt-BR')} ingressos pagos no total · ${last7} nos últimos 7 dias`:'Ainda não há ingressos pagos';
- const W=Math.max(300,box.clientWidth||600),H=240,pl=34,pr=8,pt=18,pb=26,iw=W-pl-pr,ih=H-pt-pb;
- const max=Math.max(1,...rows.map(r=>r.t));const step=max<=4?1:max<=10?2:max<=25?5:Math.ceil(max/5/5)*5;const ymax=Math.ceil(max/step)*step;
- const bw=iw/rows.length,barW=Math.max(2,Math.min(38,bw-2));const y=v=>pt+ih-(v/ymax)*ih;
- const fmt=k=>k.slice(8,10)+'/'+k.slice(5,7);const every=Math.ceil(rows.length/(W<500?6:10));
- let g='';for(let v=0;v<=ymax;v+=step){g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2a2a" stroke-width="1"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#9c9c9c">${v}</text>`}
- let bars='',lab='',hits='';const maxI=rows.reduce((bi,r,i)=>r.t>rows[bi].t?i:bi,0);
- rows.forEach((r,i)=>{const cx=pl+bw*i+bw/2,x=cx-barW/2;
-  if(r.t>0){const h=Math.max(2,(r.t/ymax)*ih),rr=Math.min(4,barW/2,h);const top=pt+ih-h;
-   bars+=`<path d="M${x},${pt+ih} V${top+rr} Q${x},${top} ${x+rr},${top} H${x+barW-rr} Q${x+barW},${top} ${x+barW},${top+rr} V${pt+ih} Z" fill="#d28e05"/>`;
-   if(i===maxI||i===rows.length-1)lab+=`<text x="${cx}" y="${top-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#efefef">${r.t}</text>`}
-  if(i%every===0||i===rows.length-1)lab+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="10" fill="#9c9c9c">${fmt(r.k)}</text>`;
-  hits+=`<rect x="${pl+bw*i}" y="${pt}" width="${bw}" height="${ih}" fill="transparent" data-i="${i}"/>`});
- box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingressos pagos por dia">${g}<line x1="${pl}" x2="${W-pr}" y1="${pt+ih}" y2="${pt+ih}" stroke="#555"/>${bars}${lab}<g class="sc-hits">${hits}</g></svg><div class="sc-tip" hidden></div>`;
- const tip=box.querySelector('.sc-tip'),svg=box.querySelector('svg');
- const show=i=>{const r=rows[i];const cx=(pl+bw*i+bw/2)/W*box.clientWidth;tip.hidden=false;tip.innerHTML=`<b>${fmt(r.k)}</b> · ${r.t} ingresso${r.t===1?'':'s'}<br><span>Masc ${r.m} · Fem ${r.f} · acumulado ${r.cum}</span>`;tip.style.left=Math.min(Math.max(cx,90),box.clientWidth-90)+'px';tip.style.top=(y(r.t)/H*svg.clientHeight-8)+'px'};
- svg.querySelectorAll('.sc-hits rect').forEach(el=>{el.addEventListener('mouseenter',()=>show(+el.dataset.i));el.addEventListener('click',()=>show(+el.dataset.i))});
- svg.addEventListener('mouseleave',()=>tip.hidden=true);
- document.getElementById('salesChartTable').innerHTML='<table><tr><th>Dia</th><th>Ingressos</th><th>Masc</th><th>Fem</th><th>Acumulado</th></tr>'+rows.slice().reverse().map(r=>`<tr><td>${fmt(r.k)}</td><td>${r.t}</td><td>${r.m}</td><td>${r.f}</td><td>${r.cum}</td></tr>`).join('')+'</table>';
+ const g=salesChartGran;const by={};let total=0,minT=null;
+ salesChartRaw.forEach(r=>{const b=scBucketStart(r.when,g).getTime();by[b]=by[b]||{t:0,m:0,f:0};by[b].t+=r.n;if(r.mod==='FEM')by[b].f+=r.n;else by[b].m+=r.n;total+=r.n;if(minT===null||b<minT)minT=b});
+ const nowB=scBucketStart(Date.now(),g);const limit={hour:48,day:30,week:0,month:0}[g];
+ let start=minT!==null?new Date(minT):nowB;
+ if(limit){let back=nowB;for(let k=1;k<limit;k++)back=new Date(back.getTime()-(g==='hour'?36e5:864e5));if(start<back)start=back}
+ const pts=[];let cum=0;Object.keys(by).forEach(k=>{if(+k<start.getTime())cum+=by[k].t});
+ for(let d=start;d<=nowB;d=scNext(d,g)){const v=by[d.getTime()]||{t:0,m:0,f:0};cum+=v.t;pts.push({d,...v,cum})}
+ if(pts.length===1)pts.unshift({d:new Date(pts[0].d.getTime()-1),t:0,m:0,f:0,cum:pts[0].cum-pts[0].t,ghost:true});
+ const last7=salesChartRaw.filter(r=>Date.now()-new Date(r.when)<7*864e5).reduce((a,b)=>a+b.n,0);
+ const per={hour:'por hora (últimas 48h)',day:'por dia (últimos 30 dias)',week:'por semana',month:'por mês'}[g];
+ document.getElementById('salesChartSub').textContent=total?`Ingressos pagos ${per} · ${total.toLocaleString('pt-BR')} no total · ${last7} nos últimos 7 dias`:'Ainda não há ingressos pagos';
+ const W=Math.max(300,box.clientWidth||600),H=240,pl=34,pr=14,pt=22,pb=26,iw=W-pl-pr,ih=H-pt-pb;
+ const max=Math.max(1,...pts.map(r=>r.t));const step=max<=4?1:max<=10?2:max<=25?5:Math.ceil(max/5/5)*5;const ymax=Math.ceil(max/step)*step;
+ const n=pts.length;const x=i=>pl+(n<=1?iw/2:iw*i/(n-1));const y=v=>pt+ih-(v/ymax)*ih;
+ const every=Math.max(1,Math.ceil(n/(W<500?5:9)));
+ let grid='';for(let v=0;v<=ymax;v+=step){grid+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2a2a"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#9c9c9c">${v}</text>`}
+ const line=pts.map((r,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(r.t).toFixed(1)).join(' ');
+ const area=line+` L${x(n-1).toFixed(1)},${pt+ih} L${x(0).toFixed(1)},${pt+ih} Z`;
+ let lab='';pts.forEach((r,i)=>{if(!r.ghost&&(i%every===0||i===n-1)&&!(i!==n-1&&n-1-i<every*0.6))lab+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#9c9c9c">${scLabel(r.d,g)}</text>`});
+ const maxI=pts.reduce((bi,r,i)=>r.t>pts[bi].t?i:bi,0);
+ let dots='';[maxI,n-1].filter((v,i,a)=>a.indexOf(v)===i).forEach(i=>{const r=pts[i];if(r.t>0)dots+=`<circle cx="${x(i)}" cy="${y(r.t)}" r="4" fill="#d28e05" stroke="#161616" stroke-width="2"/><text x="${x(i)}" y="${y(r.t)-9}" text-anchor="middle" font-size="11" font-weight="700" fill="#efefef">${r.t}</text>`});
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingressos pagos ${per}"><defs><linearGradient id="scFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d28e05" stop-opacity=".28"/><stop offset="1" stop-color="#d28e05" stop-opacity="0"/></linearGradient></defs>${grid}<line x1="${pl}" x2="${W-pr}" y1="${pt+ih}" y2="${pt+ih}" stroke="#555"/><path d="${area}" fill="url(#scFill)"/><path d="${line}" fill="none" stroke="#d28e05" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${lab}<line class="sc-x" y1="${pt}" y2="${pt+ih}" stroke="#777" stroke-dasharray="3 3" visibility="hidden"/><circle class="sc-dot" r="5" fill="#d28e05" stroke="#fff" stroke-width="2" visibility="hidden"/><rect class="sc-hit" x="${pl}" y="${pt}" width="${iw}" height="${ih+pb}" fill="transparent"/></svg><div class="sc-tip" hidden></div>`;
+ const tip=box.querySelector('.sc-tip'),svg=box.querySelector('svg'),cx=svg.querySelector('.sc-x'),cd=svg.querySelector('.sc-dot'),hit=svg.querySelector('.sc-hit');
+ const move=ev=>{const rc=svg.getBoundingClientRect();const sx=(ev.clientX-rc.left)/rc.width*W;let i=n<=1?0:Math.round((sx-pl)/iw*(n-1));i=Math.max(0,Math.min(n-1,i));if(pts[i].ghost)i=n-1;const r=pts[i];
+  cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');cd.setAttribute('cx',x(i));cd.setAttribute('cy',y(r.t));cd.setAttribute('visibility','visible');
+  tip.hidden=false;tip.innerHTML=`<b>${scLabel(r.d,g,true)}</b> · ${r.t} ingresso${r.t===1?'':'s'}<br><span>Masc ${r.m} · Fem ${r.f} · acumulado ${r.cum}</span>`;
+  const px=x(i)/W*rc.width;tip.style.left=Math.min(Math.max(px,95),rc.width-95)+'px';tip.style.top=(y(r.t)/H*rc.height-12)+'px'};
+ hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);
+ svg.addEventListener('pointerleave',()=>{tip.hidden=true;cx.setAttribute('visibility','hidden');cd.setAttribute('visibility','hidden')});
+ document.getElementById('salesChartTable').innerHTML='<table><tr><th>Período</th><th>Ingressos</th><th>Masc</th><th>Fem</th><th>Acumulado</th></tr>'+pts.filter(r=>!r.ghost).slice().reverse().map(r=>`<tr><td>${scLabel(r.d,g,true)}</td><td>${r.t}</td><td>${r.m}</td><td>${r.f}</td><td>${r.cum}</td></tr>`).join('')+'</table>';
 }
-document.addEventListener('click',e=>{const b=e.target.closest('.sc-range button');if(!b)return;document.querySelectorAll('.sc-range button').forEach(x=>x.classList.toggle('active',x===b));salesChartDays=+b.dataset.d;renderSalesChart()});
+document.addEventListener('click',e=>{const b=e.target.closest('.sc-range button');if(!b)return;document.querySelectorAll('.sc-range button').forEach(x=>x.classList.toggle('active',x===b));salesChartGran=b.dataset.g;renderSalesChart()});
 let scResizeT;window.addEventListener('resize',()=>{clearTimeout(scResizeT);scResizeT=setTimeout(renderSalesChart,200)});
 async function loadOverviewStats(){
  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
