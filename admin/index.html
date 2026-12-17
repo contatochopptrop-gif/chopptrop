@@ -153,6 +153,13 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 
 .shirt-sizes{display:flex;flex-wrap:wrap;gap:10px}.shirt-size{background:#111;border:1px solid #333;border-radius:8px;padding:10px 14px;min-width:82px;text-align:center}.shirt-size b{display:block;font-size:18px;color:var(--yellow)}.shirt-size span{font-size:13px;color:#ddd}.shirt-btn{margin-top:6px;padding:6px 10px!important;font-size:10px!important;min-height:0!important}
 
+/* menu do topo no computador: abas quebram em duas linhas, sem barra de rolagem; Segurança fica no fim da linha */
+@media(min-width:1101px){
+ .side{grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center}
+ .side .nav{flex-wrap:wrap;justify-content:flex-end!important;overflow:visible!important;row-gap:4px;column-gap:2px!important}
+ .side .nav>button:first-child{margin-left:0}
+ .side .sec-btn{padding:10px 12px;font-size:10px;white-space:nowrap;align-self:center}
+}
 /* ===== Painel no celular: barra inferior, cards e telas compactas ===== */
 .mnav,.msheet,.msheet-bg{display:none}
 @media(max-width:760px){
