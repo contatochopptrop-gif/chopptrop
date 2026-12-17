@@ -158,6 +158,8 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 .sc-plot{position:relative;width:100%;min-height:240px}.sc-plot svg{display:block;width:100%;height:auto;overflow:visible}
 .sc-tip{position:absolute;pointer-events:none;background:#0b0b0b;border:1px solid #4a4a4a;border-radius:8px;padding:8px 10px;font:600 12px/1.45 Montserrat,sans-serif;color:#efefef;white-space:nowrap;transform:translate(-50%,-100%);box-shadow:0 6px 18px #000a;z-index:5}.sc-tip b{color:#fff}.sc-tip span{color:#9c9c9c}
 .sc-table summary{cursor:pointer;color:#9c9c9c;font-size:12px;margin-top:8px}.sc-table table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}.sc-table td,.sc-table th{padding:6px 8px;border-bottom:1px solid #2c2c2c;text-align:left}.sc-table th{color:var(--yellow);font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+.crumb-wrap{display:flex;flex-direction:column;min-width:0}.m-greet{display:none}
+@media(max-width:760px){.m-greet{display:block;font:700 12px/1.2 Montserrat,sans-serif;color:#3a2f00;letter-spacing:.2px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m-greet:empty{display:none}}
 /* ===== Computador: barra lateral que abre e fecha ===== */
 .side-toggle{display:none}
 @media(min-width:761px){
@@ -360,7 +362,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 <nav class="nav" id="nav">
 <button class="active" data-page="overview">▦ Visão geral</button><button data-page="people">♙ Participantes</button><button data-page="pending">⏳ Pedidos pendentes <b class="nav-badge" id="pendingBadge" hidden></b></button><button data-page="gate">⌑ Entrada / QR Code</button><button data-page="finance">R$ Financeiro</button><button data-page="sponsors">☆ Patrocinadores</button><button data-page="settings">⚙ Configurações</button><button data-page="users">♙ Usuários e permissões</button>
 </nav><button type="button" class="btn ghost sec-btn" onclick="openSecurityModal()">🔒 Segurança da conta</button><div class="side-foot">CHOPPTROP Kerb Fest<br/>06 de fevereiro de 2027<br/><span style="color:var(--yellow)">Painel da organização</span></div></aside>
-<div class="main"><header class="top"><div class="top-left"><button type="button" class="btn ghost side-toggle" id="sideToggle" onclick="toggleAdminSide()" aria-label="Fechar menu lateral" title="Abrir/fechar menu">☰</button><button type="button" class="btn ghost home-return" onclick="showAdminHome()">⌂ Início</button><strong id="crumb">VISÃO GERAL</strong></div><div><span class="muted">Administrador</span>   <button class="btn ghost" onclick="logout()">Sair</button></div></header><main class="content">
+<div class="main"><header class="top"><div class="top-left"><button type="button" class="btn ghost side-toggle" id="sideToggle" onclick="toggleAdminSide()" aria-label="Fechar menu lateral" title="Abrir/fechar menu">☰</button><button type="button" class="btn ghost home-return" onclick="showAdminHome()">⌂ Início</button><span class="crumb-wrap"><small class="m-greet" id="mGreet"></small><strong id="crumb">VISÃO GERAL</strong></span></div><div><span class="muted">Administrador</span>   <button class="btn ghost" onclick="logout()">Sair</button></div></header><main class="content">
 <section class="page" id="overview"><div class="pagehead"><div><h1>Visão geral</h1><div class="muted">Resumo operacional do CHOPPTROP Kerb Fest</div></div><span class="tag">06/02/2027 · Arabutã/SC</span></div>
 <button type="button" class="pending-alert" id="pendingAlert" hidden onclick="mobileGo('pending')"></button>
 <div class="grid"><div class="card kpi"><span>Participantes confirmados</span><strong id="kPeople">—</strong><em id="kPeopleNote">Pagos e confirmados</em></div><div class="card kpi"><span>Faturamento confirmado</span><strong id="overviewPaidRevenue">—</strong><em id="overviewPaidRevenueNote">Pagamentos confirmados no Supabase</em></div><div class="card kpi"><span>Disponíveis no lote atual</span><strong id="kLotLeft">—</strong><em id="kLotNote">Calculado pelo banco</em></div><div class="card kpi"><span>Entradas registradas</span><strong id="kCheck">—</strong><em id="kCheckNote">Portaria</em></div></div>
@@ -770,11 +772,11 @@ function adminGreeting(){
  const name=raw?raw.charAt(0).toLocaleUpperCase('pt-BR')+raw.slice(1):'';
  return name?g+', '+name+'!':g+'!';
 }
-setInterval(()=>{const el=document.querySelector('.top .muted');if(el&&chopCurrentAdminUser)el.textContent=adminGreeting()},5*60*1000);
+setInterval(()=>{if(!chopCurrentAdminUser)return;const el=document.querySelector('.top .muted');if(el)el.textContent=adminGreeting();const mg=document.getElementById('mGreet');if(mg)mg.textContent=adminGreeting()},5*60*1000);
 function enterAdminApp(){
  chopStartIdle();setTimeout(()=>{try{loadPending()}catch(e){}},800);setTimeout(()=>{try{syncMobileNav()}catch(e){}},0);
  document.getElementById('loginScreen').style.display='none';document.getElementById('app').style.display='block';document.getElementById('err').textContent='';
- document.querySelector('.top .muted').textContent=adminGreeting();
+ document.querySelector('.top .muted').textContent=adminGreeting();{const mg=document.getElementById('mGreet');if(mg)mg.textContent=adminGreeting();}
  applyAdminPermissions();
  loadTicketPricingFromSupabase();
  loadRealSalesDashboard();
