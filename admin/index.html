@@ -1106,7 +1106,15 @@ async function undoParticipantDelivery(id){
 }
 function renderParticipantDeliveries(){loadRealParticipants();}
 function participantReportRows(){return realParticipantRows.map(p=>{const o=p.order||{},d=p.delivery,sd=p.shirtDelivery;return {nome:p.full_name||'',cpf:p.cpf||'',modalidade:o.modality||'',camiseta:(p.shirt_size||'')+(sd?.delivered_at?' (entregue '+new Date(sd.delivered_at).toLocaleString('pt-BR')+')':' (pendente)'),pagamento:'Pago',entrega:d?'QR enviado':'QR pendente',data:d?new Date(d.sent_at).toLocaleString('pt-BR'):'',responsavel:d?.channel==='whatsapp_manual'?'WhatsApp':'Manual'}})}
-function exportParticipantsCSV(){const rows=participantReportRows(),headers=['Nome','CPF','Modalidade','Camiseta','Pagamento','Entrega','Data da entrega','Responsável'];const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv='\ufeff'+[headers,...rows.map(r=>[r.nome,r.cpf,r.modalidade,r.camiseta,r.pagamento,r.entrega,r.data,r.responsavel])].map(row=>row.map(esc).join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='relatorio-entrega-participantes-chopptrop.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+async function extraShirtReportRows(){
+ try{const {data,error}=await chopSupabase.from('sponsors').select('name,public_visible,negotiated_value_cents,payment_status,support_plan,shirt_size,shirt_delivered_at').eq('support_plan','apoio_camiseta').limit(1000);
+  if(error)throw error;
+  return (data||[]).map(s=>{const cortesia=!s.public_visible||!Number(s.negotiated_value_cents||0);
+   return {nome:s.name||'',cpf:'—',modalidade:cortesia?'Cortesia (por fora)':'Patrocinador',camiseta:(s.shirt_size||'a definir')+(s.shirt_delivered_at?' (entregue '+new Date(s.shirt_delivered_at).toLocaleString('pt-BR')+')':' (pendente)'),pagamento:cortesia?'Cortesia':(s.payment_status==='paid'?'Pago':'A pagar'),entrega:'Sem ingresso',data:'',responsavel:'',extra:true,size:s.shirt_size||'?'}}).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+ }catch(e){console.warn('Camisetas extras:',e);return []}
+}
+function shirtTotalsText(rows){const order=['P','M','G','GG','EG','EXG','?'],c={};rows.forEach(r=>{const k=r.size||String(r.camiseta||'').split(' ')[0]||'?';c[k]=(c[k]||0)+1});return order.filter(k=>c[k]).map(k=>`${k==='?'?'a definir':k}: ${c[k]}`).join(' · ')}
+async function exportParticipantsCSV(){const rows=[...participantReportRows(),...(await extraShirtReportRows())],headers=['Nome','CPF','Modalidade','Camiseta','Pagamento','Entrega','Data da entrega','Responsável'];const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv='\ufeff'+[headers,...rows.map(r=>[r.nome,r.cpf,r.modalidade,r.camiseta,r.pagamento,r.entrega,r.data,r.responsavel])].map(row=>row.map(esc).join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='relatorio-entrega-participantes-chopptrop.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 
 async function printGateList(){
  const msg=document.getElementById('gateListMsg');
@@ -1139,8 +1147,9 @@ async function printGateList(){
  window.addEventListener('afterprint',cleanup);msg.textContent='Lista pronta: '+rows.length+' ingressos. Na janela de impressão, escolha a impressora ou "Salvar como PDF".';
  window.print();setTimeout(cleanup,60000);
 }
-function printParticipantsReport(){
+async function printParticipantsReport(){
   const rows = participantReportRows();
+  const extra = await extraShirtReportRows();
   const body = rows.map(r => `<tr><td>${escapeHtml(r.nome)}</td><td>${escapeHtml(r.cpf)}</td><td>${escapeHtml(r.modalidade)}</td><td>${escapeHtml(r.camiseta)}</td><td>${escapeHtml(r.pagamento)}</td><td>${escapeHtml(r.entrega)}</td><td>${escapeHtml(r.data)}</td><td>${escapeHtml(r.responsavel)}</td></tr>`).join('');
   const old = document.getElementById('chopptrop-print-report');
   if (old) old.remove();
@@ -1167,7 +1176,9 @@ function printParticipantsReport(){
   report.innerHTML = `<h1>CHOPPTROP KERB FEST — Relatório de participantes</h1>
     <p>Controle de entrega de ingressos e camisetas · Gerado em ${new Date().toLocaleString('pt-BR')}</p>
     <table><thead><tr><th>Nome</th><th>CPF</th><th>Modalidade</th><th>Camiseta</th><th>Pagamento</th><th>Entrega</th><th>Data</th><th>Responsável</th></tr></thead><tbody>${body}</tbody></table>
-    <p><strong>Total:</strong> ${rows.length} participantes · <strong>QR enviados:</strong> ${rows.filter(r=>r.entrega==='QR enviado').length} · <strong>QR pendentes:</strong> ${rows.filter(r=>r.entrega==='QR pendente').length}</p>`;
+    <p><strong>Total:</strong> ${rows.length} participantes · <strong>QR enviados:</strong> ${rows.filter(r=>r.entrega==='QR enviado').length} · <strong>QR pendentes:</strong> ${rows.filter(r=>r.entrega==='QR pendente').length}</p>
+    ${extra.length?`<h2 style="font-size:15px;margin:16px 0 6px">Camisetas de patrocinadores e cortesias</h2><table><thead><tr><th>Nome</th><th>Tipo</th><th>Camiseta</th><th>Pagamento</th></tr></thead><tbody>${extra.map(r=>`<tr><td>${escapeHtml(r.nome)}</td><td>${escapeHtml(r.modalidade)}</td><td>${escapeHtml(r.camiseta)}</td><td>${escapeHtml(r.pagamento)}</td></tr>`).join('')}</tbody></table>`:''}
+    <p><strong>Camisetas para produção (${rows.length+extra.length}):</strong> ${escapeHtml(shirtTotalsText([...rows,...extra]))}</p>`;
   document.body.appendChild(report);
   const cleanup = () => {
     document.getElementById('chopptrop-print-report')?.remove();
