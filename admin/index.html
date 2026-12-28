@@ -413,7 +413,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 
 <section class="page hidden" id="people"><div class="pagehead"><div><h1>Participantes</h1><div class="muted">Controle de entrega de ingressos e camisetas aos participantes.</div></div></div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px"><div class="card kpi"><span>Participantes pagos</span><strong id="deliveryPaid">—</strong></div><div class="card kpi"><span>QR enviados</span><strong id="deliveryDone">—</strong></div><div class="card kpi"><span>QR a enviar</span><strong id="deliveryPending">—</strong></div><div class="card kpi"><span>Camisetas entregues</span><strong id="shirtDone">—</strong><em id="shirtDoneNote"></em></div></div><div class="card" style="margin-bottom:16px"><h2 style="margin:0 0 6px">Camisetas por tamanho</h2><p class="muted" style="margin:0 0 10px">Entregues / total para produção em cada tamanho (participantes + apoiadores com camiseta).</p><div id="shirtSizes" class="shirt-sizes"><span class="muted">Carregando…</span></div><p class="muted" id="shirtSponsorNote" style="margin:10px 0 0"></p></div>
-<div class="toolbar"><input class="search" id="filter" oninput="filterPeople()" placeholder="Buscar nome ou CPF..."/><button class="btn" type="button" onclick="exportParticipantsCSV()">Exportar Excel</button><button class="btn ghost" type="button" onclick="printParticipantsReport()">Imprimir / PDF</button><button class="btn courtesy-open" type="button" onclick="openCourtesyModal()">＋ Lançar cortesia</button></div><p class="muted" id="deliveryCourtesy" style="margin:-4px 0 10px;font-size:13px"></p>
+<div class="toolbar"><input class="search" id="filter" oninput="filterPeople()" placeholder="Buscar nome ou CPF..."/><button class="btn" type="button" onclick="exportParticipantsCSV()">Exportar Excel</button><button class="btn ghost" type="button" onclick="printParticipantsReport()">Imprimir / PDF</button><button class="btn courtesy-open" type="button" style="display:none" onclick="openCourtesyModal()">＋ Lançar cortesia</button></div><p class="muted" id="deliveryCourtesy" style="margin:-4px 0 10px;font-size:13px"></p>
 <div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>Nome</th><th>CPF</th><th>Modalidade</th><th>Camiseta</th><th>Pagamento</th><th>Envio do QR</th><th>Data / Canal</th><th>Ação</th></tr></thead><tbody id="peopleRows"><tr><td colspan="8" class="muted">Nenhum participante carregado. A lista será preenchida pelo Supabase.</td></tr></tbody></table></div></div><p class="hint">Lista e entrega consultadas e registradas no Supabase. Somente participantes com pagamento confirmado e ingresso validado aparecem aqui.</p></section>
 
 
@@ -888,6 +888,7 @@ function applyAdminPermissions(){
  document.querySelectorAll('#nav button[data-page]').forEach(b=>{b.style.display=allowed.has(b.dataset.page)?'flex':'none'});
  document.querySelectorAll('.page').forEach(pg=>{if(!allowed.has(pg.id))pg.classList.add('hidden')});
  const manage=chopCurrentAdminUser?.isRoot||allowed.has('users');
+ {const cb=document.querySelector('.courtesy-open');if(cb)cb.style.display=chopCurrentAdminUser?.isRoot?'':'none';}
  const pendNav=document.querySelector('#nav button[data-page="pending"]');if(pendNav)pendNav.style.display=(chopCurrentAdminUser?.isRoot||allowed.has('people'))?'flex':'none';
  const usersNav=document.querySelector('#nav button[data-page="users"]');if(usersNav)usersNav.style.display=manage?'flex':'none';
 }
@@ -1008,6 +1009,7 @@ function cpfValid(c){c=String(c||'').replace(/\D/g,'');if(!/^\d{11}$/.test(c)||/
 function parseBirth(v){const m=String(v||'').trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=y>30?1900:2000;const d=new Date(Date.UTC(y,+m[2]-1,+m[1]));if(d.getUTCDate()!==+m[1]||d.getUTCMonth()!==+m[2]-1)return null;return y+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0')}
 function adultOnEvent(iso){if(!iso)return false;const [y,m,d]=iso.split('-').map(Number);return (2027-y)>18||((2027-y)===18&&(m<2||(m===2&&d<=6)))}
 async function issueCourtesy(){
+ if(!chopCurrentAdminUser?.isRoot){alert('Só o administrador pode lançar cortesias.');return}
  const g=id=>document.getElementById(id),msg=g('cmMsg'),btn=g('cmIssue');
  const p={full_name:g('cmName').value.trim().replace(/\s+/g,' '),cpf:g('cmCpf').value.replace(/\D/g,''),birth_date:parseBirth(g('cmBirth').value),
   modality:g('cmMod').value,shirt_size:g('cmShirt').value,phone:g('cmPhone').value.replace(/\D/g,'')};
