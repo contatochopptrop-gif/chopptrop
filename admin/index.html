@@ -145,6 +145,15 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 #courtesyModal td.bad{color:#ff6b61}
 #courtesyModal td:nth-child(3){white-space:nowrap}
 #courtesyModal #cmIssue:disabled{opacity:.45;cursor:not-allowed}
+#courtesyModal .cm-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#courtesyModal .cm-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:700}
+#courtesyModal .cm-form .cm-wide{grid-column:1/-1}
+#courtesyModal .cm-form input,#courtesyModal .cm-form select{background:#0f0f0f;color:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;font-family:inherit}
+#courtesyModal .cm-paste{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+#courtesyModal .cm-paste summary{cursor:pointer;color:var(--yellow);font-weight:700;font-size:14px}
+#courtesyModal .cm-paste textarea{margin-top:10px;min-height:160px}
+#courtesyModal .cm-del{padding:4px 10px!important;min-height:0}
+@media(max-width:640px){#courtesyModal .cm-form{grid-template-columns:1fr}#courtesyModal table thead{display:none}#courtesyModal table tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line)}#courtesyModal table td{border:0;padding:2px 0}#courtesyModal table td:nth-child(n+3):not(:last-child){grid-column:2}#courtesyModal table td:last-child{grid-row:1;grid-column:3}.courtesy-open{flex-basis:100%;margin-left:0}}
 #courtesyModal .cm-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .tag.courtesy{background:#3a2a07;color:#ffd35a;border-color:#7a5a12}
 .courtesy-open{margin-left:auto}
@@ -404,7 +413,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 
 <section class="page hidden" id="people"><div class="pagehead"><div><h1>Participantes</h1><div class="muted">Controle de entrega de ingressos e camisetas aos participantes.</div></div></div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px"><div class="card kpi"><span>Participantes pagos</span><strong id="deliveryPaid">—</strong></div><div class="card kpi"><span>QR enviados</span><strong id="deliveryDone">—</strong></div><div class="card kpi"><span>QR a enviar</span><strong id="deliveryPending">—</strong></div><div class="card kpi"><span>Camisetas entregues</span><strong id="shirtDone">—</strong><em id="shirtDoneNote"></em></div></div><div class="card" style="margin-bottom:16px"><h2 style="margin:0 0 6px">Camisetas por tamanho</h2><p class="muted" style="margin:0 0 10px">Entregues / total para produção em cada tamanho (participantes + apoiadores com camiseta).</p><div id="shirtSizes" class="shirt-sizes"><span class="muted">Carregando…</span></div><p class="muted" id="shirtSponsorNote" style="margin:10px 0 0"></p></div>
-<div class="toolbar"><input class="search" id="filter" oninput="filterPeople()" placeholder="Buscar nome ou CPF..."/><button class="btn" type="button" onclick="exportParticipantsCSV()">Exportar Excel</button><button class="btn ghost" type="button" onclick="printParticipantsReport()">Imprimir / PDF</button><button class="btn courtesy-open" type="button" onclick="openCourtesyModal()">＋ Cortesias da equipe</button></div><p class="muted" id="deliveryCourtesy" style="margin:-4px 0 10px;font-size:13px"></p>
+<div class="toolbar"><input class="search" id="filter" oninput="filterPeople()" placeholder="Buscar nome ou CPF..."/><button class="btn" type="button" onclick="exportParticipantsCSV()">Exportar Excel</button><button class="btn ghost" type="button" onclick="printParticipantsReport()">Imprimir / PDF</button><button class="btn courtesy-open" type="button" onclick="openCourtesyModal()">＋ Lançar cortesia</button></div><p class="muted" id="deliveryCourtesy" style="margin:-4px 0 10px;font-size:13px"></p>
 <div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>Nome</th><th>CPF</th><th>Modalidade</th><th>Camiseta</th><th>Pagamento</th><th>Envio do QR</th><th>Data / Canal</th><th>Ação</th></tr></thead><tbody id="peopleRows"><tr><td colspan="8" class="muted">Nenhum participante carregado. A lista será preenchida pelo Supabase.</td></tr></tbody></table></div></div><p class="hint">Lista e entrega consultadas e registradas no Supabase. Somente participantes com pagamento confirmado e ingresso validado aparecem aqui.</p></section>
 
 
@@ -970,69 +979,58 @@ async function loadRealParticipants(){
  renderShirtSummary();
 }
 let currentTicketDelivery=null;
-let courtesyParsed=[];
 function ensureCourtesyModal(){
  if(document.getElementById('courtesyModal'))return;
  const m=document.createElement('div');m.id='courtesyModal';m.className='hidden';
  m.innerHTML=`<div class="cm-card">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;color:var(--yellow)">CORTESIAS DA EQUIPE</h2><button class="btn ghost" type="button" onclick="closeCourtesyModal()">FECHAR ✕</button></div>
-  <p class="muted">Ingresso de cortesia (R$ 0) para quem vai trabalhar no evento. Não conta no lote nem no faturamento; o ingresso e o QR funcionam igual aos pagos.</p>
-  <p class="muted" style="margin-top:6px"><b>1.</b> Cole a lista que voltou preenchida do WhatsApp &nbsp; <b>2.</b> Confira a tabela &nbsp; <b>3.</b> Emita.</p>
-  <textarea id="cmText" placeholder="Nome completo: ...&#10;CPF: ...&#10;Data de nascimento: dd/mm/aaaa&#10;Masc ou Fem: ...&#10;Camiseta: G&#10;WhatsApp: ..."></textarea>
-  <div class="cm-actions"><button class="btn" type="button" onclick="parseCourtesyList()">Conferir lista</button><button class="btn ghost" type="button" onclick="copyCourtesyTemplate()">Copiar lista em branco para o WhatsApp</button></div>
-  <div id="cmPreview"></div>
-  <div class="cm-actions"><button class="btn full" id="cmIssue" type="button" onclick="issueCourtesies()" disabled>EMITIR CORTESIAS</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;color:var(--yellow)">LANÇAR CORTESIA</h2><button class="btn ghost" type="button" onclick="closeCourtesyModal()">FECHAR ✕</button></div>
+  <p class="muted">Ingresso de cortesia (R$ 0) para quem trabalha no evento. Não conta no lote nem no faturamento; o QR e a portaria funcionam igual aos pagos.</p>
+  <div class="cm-form">
+   <label class="cm-wide">Nome completo<input id="cmName" autocomplete="off"></label>
+   <label>CPF<input id="cmCpf" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"></label>
+   <label>Data de nascimento<input id="cmBirth" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></label>
+   <label>Tipo<select id="cmMod"><option value="">Escolha</option><option value="MASC">Masculino</option><option value="FEM">Feminino</option></select></label>
+   <label>Camiseta<select id="cmShirt"><option value="">Escolha</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>EG</option><option>EXG</option></select></label>
+   <label class="cm-wide">WhatsApp (opcional)<input id="cmPhone" inputmode="tel" placeholder="(49) 99999-9999" autocomplete="off"></label>
+  </div>
+  <div class="cm-actions"><button class="btn full" id="cmIssue" type="button" onclick="issueCourtesy()">EMITIR CORTESIA</button></div>
   <p id="cmMsg" class="muted" aria-live="polite"></p>
  </div>`;
  m.addEventListener('click',e=>{if(e.target===m)closeCourtesyModal()});
+ m.addEventListener('input',()=>{const x=document.getElementById('cmMsg');if(x&&x.querySelector('span'))x.textContent=''});
  document.body.appendChild(m);
+ const cpf=m.querySelector('#cmCpf');cpf.addEventListener('input',()=>{let d=cpf.value.replace(/\D/g,'').slice(0,11);cpf.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
+ const bd=m.querySelector('#cmBirth');bd.addEventListener('input',()=>{let d=bd.value.replace(/\D/g,'').slice(0,8);bd.value=d.replace(/(\d{2})(\d)/,'$1/$2').replace(/(\d{2})\/(\d{2})(\d)/,'$1/$2/$3')});
 }
-function openCourtesyModal(){ensureCourtesyModal();document.getElementById('courtesyModal').classList.remove('hidden');}
+function openCourtesyModal(){ensureCourtesyModal();document.getElementById('courtesyModal').classList.remove('hidden');document.getElementById('cmMsg').textContent='';setTimeout(()=>document.getElementById('cmName').focus(),50);}
 function closeCourtesyModal(){const m=document.getElementById('courtesyModal');if(m)m.classList.add('hidden');}
-function courtesyTemplate(n=10){const b=i=>`*${i}.*\nNome completo:\nCPF:\nData de nascimento:\nMasc ou Fem:\nCamiseta:\nWhatsApp:`;return '🍺 *CHOPPTROP KERB FEST 2027 – Cadastro*\n\nCopie a lista, preencha os dados de cada pessoa e mande de volta aqui 👇\n_Camiseta: P, M, G, GG, EG ou EXG_\n_Precisa ter 18 anos completos até 06/02/2027_\n\n'+Array.from({length:n},(_,i)=>b(i+1)).join('\n\n')}
-async function copyCourtesyTemplate(){const t=courtesyTemplate();try{await navigator.clipboard.writeText(t);document.getElementById('cmMsg').textContent='Lista em branco copiada. Cole no WhatsApp.'}catch(_){const ta=document.getElementById('cmText');ta.value=t;ta.select();document.getElementById('cmMsg').textContent='Selecionei a lista acima: copie com Ctrl+C.'}}
 function cpfValid(c){c=String(c||'').replace(/\D/g,'');if(!/^\d{11}$/.test(c)||/^(\d)\1{10}$/.test(c))return false;for(const k of [9,10]){let s=0;for(let i=0;i<k;i++)s+=+c[i]*(k+1-i);let d=(s*10)%11;if(d===10)d=0;if(d!==+c[k])return false}return true}
 function parseBirth(v){const m=String(v||'').trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=y>30?1900:2000;const d=new Date(Date.UTC(y,+m[2]-1,+m[1]));if(d.getUTCDate()!==+m[1]||d.getUTCMonth()!==+m[2]-1)return null;return y+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0')}
-function adultOnEvent(iso){if(!iso)return false;const [y,m,d]=iso.split('-').map(Number);const ev=[2027,2,6];return (ev[0]-y)>18||((ev[0]-y)===18&&(m<ev[1]||(m===ev[1]&&d<=ev[2])))}
-function parseCourtesyList(){
- const raw=document.getElementById('cmText').value||'';
- const people=[];let cur=null;
- const keyOf=k=>{k=k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(k.includes('nome'))return 'name';if(k.includes('cpf'))return 'cpf';if(k.includes('nasc'))return 'birth';if(k.includes('masc')||k.includes('fem')||k.includes('sexo')||k.includes('modal'))return 'mod';if(k.includes('camis')||k.includes('tamanho'))return 'shirt';if(k.includes('whats')||k.includes('fone')||k.includes('celular')||k.includes('telefone'))return 'phone';return null};
- raw.split(/\r?\n/).forEach(line=>{const m=line.replace(/[*_]/g,'').match(/^\s*([^:]{2,40}):\s*(.*)$/);if(!m)return;const k=keyOf(m[1]);if(!k)return;const v=m[2].trim();if(k==='name'){cur={};people.push(cur)}if(!cur){cur={};people.push(cur)}cur[k]=v});
- courtesyParsed=people.filter(p=>(p.name||p.cpf)&&!(!p.name&&!p.cpf&&!p.birth)).filter(p=>Object.values(p).some(v=>String(v).trim())).map(p=>{
-  const errs=[];const name=String(p.name||'').trim().replace(/\s+/g,' ');const cpf=String(p.cpf||'').replace(/\D/g,'');
-  const birth=parseBirth(p.birth);const modRaw=String(p.mod||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-  const mod=/^(f|fem|feminino|mulher)/.test(modRaw)?'FEM':/^(m|masc|masculino|homem)/.test(modRaw)?'MASC':'';
-  const shirt=String(p.shirt||'').toUpperCase().replace(/[^A-Z]/g,'').replace(/^XG$/,'EG').replace(/^XXG$/,'EXG');
-  if(name.length<3)errs.push('nome');if(!cpfValid(cpf))errs.push('CPF inválido');if(!birth)errs.push('data inválida');else if(!adultOnEvent(birth))errs.push('menor de 18');
-  if(!mod)errs.push('Masc/Fem');if(!['P','M','G','GG','EG','EXG'].includes(shirt))errs.push('camiseta');
-  return {full_name:name,cpf,birth_date:birth,modality:mod,shirt_size:shirt,phone:String(p.phone||'').replace(/\D/g,''),errs,raw:p};
- }).filter(p=>p.full_name||p.cpf);
- const dup=new Set();courtesyParsed.forEach(p=>{if(p.cpf&&courtesyParsed.filter(q=>q.cpf===p.cpf).length>1&&!dup.has(p)){p.errs.push('CPF repetido')}});
- const box=document.getElementById('cmPreview');const ok=courtesyParsed.filter(p=>!p.errs.length).length;
- if(!courtesyParsed.length){box.innerHTML='<p class="muted">Não encontrei ninguém na lista. Confira se cada linha tem "Nome completo:", "CPF:" etc.</p>';document.getElementById('cmIssue').disabled=true;return}
- const fmtCpf=c=>c.length===11?c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):c;
- const fmtD=d=>d?d.split('-').reverse().join('/'):'';
- box.innerHTML=`<table><thead><tr><th>#</th><th>Nome</th><th>CPF</th><th>Nascimento</th><th>Tipo</th><th>Camiseta</th><th>WhatsApp</th><th>Situação</th></tr></thead><tbody>${courtesyParsed.map((p,i)=>`<tr><td>${i+1}</td><td>${safeText(p.full_name||'—')}</td><td>${safeText(fmtCpf(p.cpf)||'—')}</td><td>${safeText(fmtD(p.birth_date)||p.raw.birth||'—')}</td><td>${p.modality==='FEM'?'Fem':p.modality==='MASC'?'Masc':'—'}</td><td>${safeText(p.shirt_size||'—')}</td><td>${safeText(p.phone||'—')}</td><td class="${p.errs.length?'bad':''}">${p.errs.length?'Corrigir: '+safeText(p.errs.join(', ')):'✓ OK'}</td></tr>`).join('')}</tbody></table>`;
- const bad=courtesyParsed.length-ok;const btn=document.getElementById('cmIssue');
- btn.disabled=!courtesyParsed.length||bad>0;btn.textContent=bad?'CORRIJA '+bad+' LINHA(S) NA LISTA E CONFIRA DE NOVO':'EMITIR '+ok+' CORTESIA(S)';
- document.getElementById('cmMsg').textContent=bad?'Corrija na caixa de texto e clique em "Conferir lista" de novo.':'Tudo certo. Confira os nomes e clique em emitir.';
-}
-async function issueCourtesies(){
- const list=courtesyParsed.filter(p=>!p.errs.length);if(!list.length)return;
- if(!confirm('Emitir '+list.length+' ingresso(s) de cortesia (R$ 0) para a equipe?'))return;
- const btn=document.getElementById('cmIssue'),msg=document.getElementById('cmMsg');btn.disabled=true;msg.textContent='Emitindo cortesias…';
+function adultOnEvent(iso){if(!iso)return false;const [y,m,d]=iso.split('-').map(Number);return (2027-y)>18||((2027-y)===18&&(m<2||(m===2&&d<=6)))}
+async function issueCourtesy(){
+ const g=id=>document.getElementById(id),msg=g('cmMsg'),btn=g('cmIssue');
+ const p={full_name:g('cmName').value.trim().replace(/\s+/g,' '),cpf:g('cmCpf').value.replace(/\D/g,''),birth_date:parseBirth(g('cmBirth').value),
+  modality:g('cmMod').value,shirt_size:g('cmShirt').value,phone:g('cmPhone').value.replace(/\D/g,'')};
+ const errs=[];if(p.full_name.length<3)errs.push('nome completo');if(!cpfValid(p.cpf))errs.push('CPF inválido');
+ if(!p.birth_date)errs.push('data de nascimento');else if(!adultOnEvent(p.birth_date))errs.push('precisa ter 18 anos em 06/02/2027');
+ if(!p.modality)errs.push('masculino ou feminino');if(!p.shirt_size)errs.push('tamanho da camiseta');
+ if(p.cpf&&(realParticipantRows||[]).some(r=>String(r.cpf).replace(/\D/g,'')===p.cpf))errs.push('esse CPF já tem ingresso');
+ if(errs.length){msg.innerHTML='<span style="color:#ff6b61">Confira: '+safeText(errs.join(', '))+'.</span>';return}
+ if(!confirm('Emitir ingresso de cortesia (R$ 0) para '+p.full_name+'?'))return;
+ btn.disabled=true;msg.textContent='Emitindo cortesia…';
  try{
   const {data:sessionData}=await chopSupabase.auth.getSession();const token=sessionData?.session?.access_token;
   if(!token)throw new Error('Sua sessão expirou. Entre novamente no painel.');
   const r=await fetch(SUPABASE_URL+'/functions/v1/chopptrop-ticket-delivery',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+token},
-   body:JSON.stringify({action:'issue_courtesy',participants:list.map(p=>({full_name:p.full_name,cpf:p.cpf,birth_date:p.birth_date,modality:p.modality,shirt_size:p.shirt_size,phone:p.phone}))}),cache:'no-store'});
+   body:JSON.stringify({action:'issue_courtesy',participants:[p]}),cache:'no-store'});
   const raw=await r.text();let res={};try{res=raw?JSON.parse(raw):{}}catch(_){}
-  if(!r.ok)throw new Error(res.error||'Falha ao emitir as cortesias.');
-  msg.innerHTML='✅ '+(res.issued||[]).length+' cortesia(s) emitida(s). Elas já aparecem na lista de participantes com a etiqueta <b>Cortesia</b>; use "Ingresso / QR" para mandar no WhatsApp.';
-  btn.textContent='EMITIDO';document.getElementById('cmText').value='';courtesyParsed=[];document.getElementById('cmPreview').innerHTML='';
+  if(!r.ok)throw new Error(res.error||'Falha ao emitir a cortesia.');
+  const it=(res.issued||[])[0]||{};
+  msg.innerHTML='✅ Cortesia de <b>'+safeText(p.full_name)+'</b> emitida'+(it.order_code?' ('+safeText(it.order_code)+')':'')+'. Já aparece na lista com a etiqueta <b>Cortesia</b>. '+(it.participant_id?'<button class="btn ghost" type="button" onclick="closeCourtesyModal();openParticipantTicket(\''+safeText(it.participant_id)+'\')">Abrir ingresso / QR</button>':'');
+  ['cmName','cmCpf','cmBirth','cmPhone'].forEach(id=>g(id).value='');g('cmMod').value='';g('cmShirt').value='';
   if(typeof loadRealParticipants==='function')loadRealParticipants();
- }catch(e){msg.textContent='Erro: '+(e.message||e);btn.disabled=false}
+ }catch(e){msg.textContent='Erro: '+(e.message||e)}
+ btn.disabled=false;
 }
 function ensureTicketDeliveryModal(){
  if(document.getElementById('ticketDeliveryModal'))return;
