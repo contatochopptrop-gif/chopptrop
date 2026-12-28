@@ -1026,7 +1026,7 @@ async function issueCourtesy(){
   const raw=await r.text();let res={};try{res=raw?JSON.parse(raw):{}}catch(_){}
   if(!r.ok)throw new Error(res.error||'Falha ao emitir a cortesia.');
   const it=(res.issued||[])[0]||{};
-  msg.innerHTML='✅ Cortesia de <b>'+safeText(p.full_name)+'</b> emitida'+(it.order_code?' ('+safeText(it.order_code)+')':'')+'. Já aparece na lista com a etiqueta <b>Cortesia</b>. '+(it.participant_id?'<button class="btn ghost" type="button" onclick="closeCourtesyModal();openParticipantTicket(\''+safeText(it.participant_id)+'\')">Abrir ingresso / QR</button>':'');
+  msg.innerHTML='✅ Cortesia de <b>'+safeText(p.full_name)+'</b> emitida'+(it.order_code?' ('+safeText(it.order_code)+')':'')+'. Ela já está na lista de participantes com a etiqueta <b>Cortesia</b>, pronta para enviar o QR.';
   ['cmName','cmCpf','cmBirth','cmPhone'].forEach(id=>g(id).value='');g('cmMod').value='';g('cmShirt').value='';
   if(typeof loadRealParticipants==='function')loadRealParticipants();
  }catch(e){msg.textContent='Erro: '+(e.message||e)}
