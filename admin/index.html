@@ -136,6 +136,18 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
  #nav.nav button{white-space:normal;min-width:0;justify-content:flex-start;padding:12px 10px;min-height:44px;font-size:12px}
 }
 
+#courtesyModal{position:fixed;inset:0;z-index:10000;background:#000d;display:grid;place-items:center;padding:16px}
+#courtesyModal.hidden{display:none}
+#courtesyModal .cm-card{width:min(860px,100%);max-height:92vh;overflow:auto;background:#171717;border:1px solid #5a4a17;border-top:4px solid var(--yellow);border-radius:14px;padding:20px}
+#courtesyModal textarea{width:100%;min-height:220px;background:#0f0f0f;color:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+#courtesyModal table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+#courtesyModal th,#courtesyModal td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#courtesyModal td.bad{color:#ff6b61}
+#courtesyModal td:nth-child(3){white-space:nowrap}
+#courtesyModal #cmIssue:disabled{opacity:.45;cursor:not-allowed}
+#courtesyModal .cm-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tag.courtesy{background:#3a2a07;color:#ffd35a;border-color:#7a5a12}
+.courtesy-open{margin-left:auto}
 #ticketDeliveryModal{position:fixed;inset:0;z-index:10000;background:#000d;display:grid;place-items:center;padding:16px}
 #ticketDeliveryModal .td-card{width:min(560px,100%);max-height:92vh;overflow:auto;background:#171717;border:1px solid #5a4a17;border-top:4px solid var(--yellow);border-radius:14px;padding:20px}
 #ticketDeliveryModal .td-qr{display:grid;place-items:center;background:#fff;padding:14px;border-radius:12px;width:max-content;max-width:100%;margin:15px auto}
@@ -392,7 +404,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 
 <section class="page hidden" id="people"><div class="pagehead"><div><h1>Participantes</h1><div class="muted">Controle de entrega de ingressos e camisetas aos participantes.</div></div></div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px"><div class="card kpi"><span>Participantes pagos</span><strong id="deliveryPaid">—</strong></div><div class="card kpi"><span>QR enviados</span><strong id="deliveryDone">—</strong></div><div class="card kpi"><span>QR a enviar</span><strong id="deliveryPending">—</strong></div><div class="card kpi"><span>Camisetas entregues</span><strong id="shirtDone">—</strong><em id="shirtDoneNote"></em></div></div><div class="card" style="margin-bottom:16px"><h2 style="margin:0 0 6px">Camisetas por tamanho</h2><p class="muted" style="margin:0 0 10px">Entregues / total para produção em cada tamanho (participantes + apoiadores com camiseta).</p><div id="shirtSizes" class="shirt-sizes"><span class="muted">Carregando…</span></div><p class="muted" id="shirtSponsorNote" style="margin:10px 0 0"></p></div>
-<div class="toolbar"><input class="search" id="filter" oninput="filterPeople()" placeholder="Buscar nome ou CPF..."/><button class="btn" type="button" onclick="exportParticipantsCSV()">Exportar Excel</button><button class="btn ghost" type="button" onclick="printParticipantsReport()">Imprimir / PDF</button></div>
+<div class="toolbar"><input class="search" id="filter" oninput="filterPeople()" placeholder="Buscar nome ou CPF..."/><button class="btn" type="button" onclick="exportParticipantsCSV()">Exportar Excel</button><button class="btn ghost" type="button" onclick="printParticipantsReport()">Imprimir / PDF</button><button class="btn courtesy-open" type="button" onclick="openCourtesyModal()">＋ Cortesias da equipe</button></div><p class="muted" id="deliveryCourtesy" style="margin:-4px 0 10px;font-size:13px"></p>
 <div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>Nome</th><th>CPF</th><th>Modalidade</th><th>Camiseta</th><th>Pagamento</th><th>Envio do QR</th><th>Data / Canal</th><th>Ação</th></tr></thead><tbody id="peopleRows"><tr><td colspan="8" class="muted">Nenhum participante carregado. A lista será preenchida pelo Supabase.</td></tr></tbody></table></div></div><p class="hint">Lista e entrega consultadas e registradas no Supabase. Somente participantes com pagamento confirmado e ingresso validado aparecem aqui.</p></section>
 
 
@@ -607,7 +619,7 @@ async function loadRealSalesDashboard(){
  if(msg)msg.textContent='Buscando pedidos registrados no banco…';
  const {data:orders,error}=await chopSupabase.from('ticket_sales_orders')
    .select('order_code,status,total_cents,created_at,expires_at')
-   .order('created_at',{ascending:false}).limit(5000);
+   .eq('is_courtesy',false).order('created_at',{ascending:false}).limit(5000);
  if(error){
    if(msg)msg.textContent='Não foi possível consultar os pedidos: '+error.message+'. Verifique as políticas RLS de leitura para administradores.';
    countEl.textContent='—';pendingEl.textContent='—';pendingAmountEl.textContent='Valor pendente: —';
@@ -631,7 +643,7 @@ let salesChartRaw=null,salesChartGran='day';
 async function loadSalesChart(){
  const box=document.getElementById('salesChart');if(!box||!chopAuthUser)return;
  const [o,p]=await Promise.all([
-  chopSupabase.from('ticket_sales_orders').select('id,modality,participant_count,created_at').eq('status','paid').limit(5000),
+  chopSupabase.from('ticket_sales_orders').select('id,modality,participant_count,created_at').eq('status','paid').eq('is_courtesy',false).limit(5000),
   chopSupabase.from('ticket_sales_payments').select('order_id,status,updated_at').eq('status','paid').limit(5000)
  ]);
  if(o.error){box.innerHTML='<p class="muted">Sem permissão para ver as vendas.</p>';return}
@@ -691,7 +703,7 @@ async function loadOverviewStats(){
  const [lot,gate,ord]=await Promise.all([
   chopSupabase.rpc('get_ticket_lot_status'),
   chopSupabase.rpc('gate_stats'),
-  chopSupabase.from('ticket_sales_orders').select('status,ticket_lot,participant_count').eq('status','paid').limit(5000)
+  chopSupabase.from('ticket_sales_orders').select('status,ticket_lot,participant_count').eq('status','paid').eq('is_courtesy',false).limit(5000)
  ]);
  const L=lot.data||{},qty=Array.isArray(L.lot_quantities)?L.lot_quantities.map(Number):[],paidPeople=Number(L.paid_confirmed_participants||0);
  set('kPeople',lot.error?'—':paidPeople.toLocaleString('pt-BR'));
@@ -724,7 +736,7 @@ async function loadRealPaymentDashboard(){
  try{
   const [paymentsResult,ordersResult]=await Promise.all([
    chopSupabase.from('ticket_sales_payments').select('order_id,amount_cents,status,payment_method,raw_confirmation,created_at').order('created_at',{ascending:false}).limit(5000),
-   chopSupabase.from('ticket_sales_orders').select('id,status,total_cents,expires_at').order('created_at',{ascending:false}).limit(5000)
+   chopSupabase.from('ticket_sales_orders').select('id,status,total_cents,expires_at').eq('is_courtesy',false).order('created_at',{ascending:false}).limit(5000)
   ]);
   if(paymentsResult.error)throw paymentsResult.error;
   if(ordersResult.error)throw ordersResult.error;
@@ -916,7 +928,7 @@ async function loadRealParticipants(){
  body.innerHTML='<tr><td colspan="8" class="muted">Carregando ingressos pagos e confirmados…</td></tr>';
  if(!chopAuthUser){body.innerHTML='<tr><td colspan="8" class="muted">Entre no painel para consultar os participantes.</td></tr>';return;}
  const {data,error}=await chopSupabase.from('ticket_sales_participants')
-  .select('id,full_name,cpf,shirt_size,status,created_at,order:ticket_sales_orders!inner(order_code,modality,status,total_cents,created_at)')
+  .select('id,full_name,cpf,shirt_size,status,created_at,order:ticket_sales_orders!inner(order_code,modality,status,total_cents,created_at,is_courtesy)')
   .eq('status','confirmed').eq('order.status','paid').order('created_at',{ascending:false}).limit(1500);
  if(error){body.innerHTML='<tr><td colspan="8" class="muted">Erro ao consultar participantes: '+safeText(error.message)+'</td></tr>';return;}
  realParticipantRows=(data||[]).map(p=>({...p,order:Array.isArray(p.order)?p.order[0]:p.order,delivery:null}));
@@ -940,9 +952,9 @@ async function loadRealParticipants(){
  }else{
   body.innerHTML=realParticipantRows.map(p=>{
    const o=p.order||{},d=p.delivery;
-   return `<tr data-id="${safeText(p.id)}" data-name="${safeText(p.full_name)}" data-cpf="${safeText(p.cpf)}" data-type="${safeText(o.modality||'')}" data-shirt="${safeText(p.shirt_size||'')}" data-payment="Pago">
+   return `<tr data-id="${safeText(p.id)}" data-name="${safeText(p.full_name)}" data-cpf="${safeText(p.cpf)}" data-type="${safeText(o.modality||'')}" data-shirt="${safeText(p.shirt_size||'')}" data-payment="${o.is_courtesy?'Cortesia':'Pago'}">
     <td>${safeText(p.full_name)}</td><td>${safeText(p.cpf)}</td><td>${safeText(o.modality||'—')}</td><td><b>${safeText(p.shirt_size||'—')}</b> ${p.shirtDelivery?.delivered_at?'<span class="tag">Entregue</span>':'<span class="tag red">Pendente</span>'}<br><button class="btn ghost shirt-btn" type="button" onclick="quickToggleShirt('${safeText(p.id)}')">${p.shirtDelivery?.delivered_at?'Desfazer':'Marcar entregue'}</button></td>
-    <td><span class="tag">Pagamento aprovado</span><small class="muted">${safeText(o.order_code||'')}</small></td>
+    <td>${o.is_courtesy?'<span class="tag courtesy">Cortesia · equipe</span>':'<span class="tag">Pagamento aprovado</span>'}<small class="muted">${safeText(o.order_code||'')}</small></td>
     <td>${d?'<span class="tag">QR enviado</span>':'<span class="tag red">Pendente</span>'}</td>
     <td>${d?safeText(new Date(d.sent_at).toLocaleString('pt-BR'))+' · '+(d.channel==='whatsapp_manual'?'WhatsApp':'Manual'):'—'}</td>
     <td><button class="btn delivery-action" type="button" onclick="openParticipantTicket('${safeText(p.id)}')">Ingresso / QR</button><button class="btn ghost reset-pass-btn" type="button" onclick="resetTicketPassword('${safeText(p.cpf)}','${safeText(p.full_name)}')">Redefinir senha</button></td>
@@ -954,10 +966,74 @@ async function loadRealParticipants(){
  if(paidEl)paidEl.textContent=String(realParticipantRows.length);
  if(doneEl)doneEl.textContent=String(done);
  if(pendingEl)pendingEl.textContent=String(realParticipantRows.length-done);
- const overviewPeople=document.getElementById('kPeople');if(overviewPeople)overviewPeople.textContent=String(realParticipantRows.length);
+ const nCourtesy=realParticipantRows.filter(p=>p.order?.is_courtesy).length;const overviewPeople=document.getElementById('kPeople');if(overviewPeople)overviewPeople.textContent=String(realParticipantRows.length-nCourtesy);const cEl=document.getElementById('deliveryCourtesy');if(cEl)cEl.textContent=nCourtesy?nCourtesy+' cortesia(s) da equipe incluída(s)':'';
  renderShirtSummary();
 }
 let currentTicketDelivery=null;
+let courtesyParsed=[];
+function ensureCourtesyModal(){
+ if(document.getElementById('courtesyModal'))return;
+ const m=document.createElement('div');m.id='courtesyModal';m.className='hidden';
+ m.innerHTML=`<div class="cm-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;color:var(--yellow)">CORTESIAS DA EQUIPE</h2><button class="btn ghost" type="button" onclick="closeCourtesyModal()">FECHAR ✕</button></div>
+  <p class="muted">Ingresso de cortesia (R$ 0) para quem vai trabalhar no evento. Não conta no lote nem no faturamento; o ingresso e o QR funcionam igual aos pagos.</p>
+  <p class="muted" style="margin-top:6px"><b>1.</b> Cole a lista que voltou preenchida do WhatsApp &nbsp; <b>2.</b> Confira a tabela &nbsp; <b>3.</b> Emita.</p>
+  <textarea id="cmText" placeholder="Nome completo: ...&#10;CPF: ...&#10;Data de nascimento: dd/mm/aaaa&#10;Masc ou Fem: ...&#10;Camiseta: G&#10;WhatsApp: ..."></textarea>
+  <div class="cm-actions"><button class="btn" type="button" onclick="parseCourtesyList()">Conferir lista</button><button class="btn ghost" type="button" onclick="copyCourtesyTemplate()">Copiar lista em branco para o WhatsApp</button></div>
+  <div id="cmPreview"></div>
+  <div class="cm-actions"><button class="btn full" id="cmIssue" type="button" onclick="issueCourtesies()" disabled>EMITIR CORTESIAS</button></div>
+  <p id="cmMsg" class="muted" aria-live="polite"></p>
+ </div>`;
+ m.addEventListener('click',e=>{if(e.target===m)closeCourtesyModal()});
+ document.body.appendChild(m);
+}
+function openCourtesyModal(){ensureCourtesyModal();document.getElementById('courtesyModal').classList.remove('hidden');}
+function closeCourtesyModal(){const m=document.getElementById('courtesyModal');if(m)m.classList.add('hidden');}
+function courtesyTemplate(n=10){const b=i=>`*${i}.*\nNome completo:\nCPF:\nData de nascimento:\nMasc ou Fem:\nCamiseta:\nWhatsApp:`;return '🍺 *CHOPPTROP KERB FEST 2027 – Cadastro*\n\nCopie a lista, preencha os dados de cada pessoa e mande de volta aqui 👇\n_Camiseta: P, M, G, GG, EG ou EXG_\n_Precisa ter 18 anos completos até 06/02/2027_\n\n'+Array.from({length:n},(_,i)=>b(i+1)).join('\n\n')}
+async function copyCourtesyTemplate(){const t=courtesyTemplate();try{await navigator.clipboard.writeText(t);document.getElementById('cmMsg').textContent='Lista em branco copiada. Cole no WhatsApp.'}catch(_){const ta=document.getElementById('cmText');ta.value=t;ta.select();document.getElementById('cmMsg').textContent='Selecionei a lista acima: copie com Ctrl+C.'}}
+function cpfValid(c){c=String(c||'').replace(/\D/g,'');if(!/^\d{11}$/.test(c)||/^(\d)\1{10}$/.test(c))return false;for(const k of [9,10]){let s=0;for(let i=0;i<k;i++)s+=+c[i]*(k+1-i);let d=(s*10)%11;if(d===10)d=0;if(d!==+c[k])return false}return true}
+function parseBirth(v){const m=String(v||'').trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=y>30?1900:2000;const d=new Date(Date.UTC(y,+m[2]-1,+m[1]));if(d.getUTCDate()!==+m[1]||d.getUTCMonth()!==+m[2]-1)return null;return y+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0')}
+function adultOnEvent(iso){if(!iso)return false;const [y,m,d]=iso.split('-').map(Number);const ev=[2027,2,6];return (ev[0]-y)>18||((ev[0]-y)===18&&(m<ev[1]||(m===ev[1]&&d<=ev[2])))}
+function parseCourtesyList(){
+ const raw=document.getElementById('cmText').value||'';
+ const people=[];let cur=null;
+ const keyOf=k=>{k=k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(k.includes('nome'))return 'name';if(k.includes('cpf'))return 'cpf';if(k.includes('nasc'))return 'birth';if(k.includes('masc')||k.includes('fem')||k.includes('sexo')||k.includes('modal'))return 'mod';if(k.includes('camis')||k.includes('tamanho'))return 'shirt';if(k.includes('whats')||k.includes('fone')||k.includes('celular')||k.includes('telefone'))return 'phone';return null};
+ raw.split(/\r?\n/).forEach(line=>{const m=line.replace(/[*_]/g,'').match(/^\s*([^:]{2,40}):\s*(.*)$/);if(!m)return;const k=keyOf(m[1]);if(!k)return;const v=m[2].trim();if(k==='name'){cur={};people.push(cur)}if(!cur){cur={};people.push(cur)}cur[k]=v});
+ courtesyParsed=people.filter(p=>(p.name||p.cpf)&&!(!p.name&&!p.cpf&&!p.birth)).filter(p=>Object.values(p).some(v=>String(v).trim())).map(p=>{
+  const errs=[];const name=String(p.name||'').trim().replace(/\s+/g,' ');const cpf=String(p.cpf||'').replace(/\D/g,'');
+  const birth=parseBirth(p.birth);const modRaw=String(p.mod||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const mod=/^(f|fem|feminino|mulher)/.test(modRaw)?'FEM':/^(m|masc|masculino|homem)/.test(modRaw)?'MASC':'';
+  const shirt=String(p.shirt||'').toUpperCase().replace(/[^A-Z]/g,'').replace(/^XG$/,'EG').replace(/^XXG$/,'EXG');
+  if(name.length<3)errs.push('nome');if(!cpfValid(cpf))errs.push('CPF inválido');if(!birth)errs.push('data inválida');else if(!adultOnEvent(birth))errs.push('menor de 18');
+  if(!mod)errs.push('Masc/Fem');if(!['P','M','G','GG','EG','EXG'].includes(shirt))errs.push('camiseta');
+  return {full_name:name,cpf,birth_date:birth,modality:mod,shirt_size:shirt,phone:String(p.phone||'').replace(/\D/g,''),errs,raw:p};
+ }).filter(p=>p.full_name||p.cpf);
+ const dup=new Set();courtesyParsed.forEach(p=>{if(p.cpf&&courtesyParsed.filter(q=>q.cpf===p.cpf).length>1&&!dup.has(p)){p.errs.push('CPF repetido')}});
+ const box=document.getElementById('cmPreview');const ok=courtesyParsed.filter(p=>!p.errs.length).length;
+ if(!courtesyParsed.length){box.innerHTML='<p class="muted">Não encontrei ninguém na lista. Confira se cada linha tem "Nome completo:", "CPF:" etc.</p>';document.getElementById('cmIssue').disabled=true;return}
+ const fmtCpf=c=>c.length===11?c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):c;
+ const fmtD=d=>d?d.split('-').reverse().join('/'):'';
+ box.innerHTML=`<table><thead><tr><th>#</th><th>Nome</th><th>CPF</th><th>Nascimento</th><th>Tipo</th><th>Camiseta</th><th>WhatsApp</th><th>Situação</th></tr></thead><tbody>${courtesyParsed.map((p,i)=>`<tr><td>${i+1}</td><td>${safeText(p.full_name||'—')}</td><td>${safeText(fmtCpf(p.cpf)||'—')}</td><td>${safeText(fmtD(p.birth_date)||p.raw.birth||'—')}</td><td>${p.modality==='FEM'?'Fem':p.modality==='MASC'?'Masc':'—'}</td><td>${safeText(p.shirt_size||'—')}</td><td>${safeText(p.phone||'—')}</td><td class="${p.errs.length?'bad':''}">${p.errs.length?'Corrigir: '+safeText(p.errs.join(', ')):'✓ OK'}</td></tr>`).join('')}</tbody></table>`;
+ const bad=courtesyParsed.length-ok;const btn=document.getElementById('cmIssue');
+ btn.disabled=!courtesyParsed.length||bad>0;btn.textContent=bad?'CORRIJA '+bad+' LINHA(S) NA LISTA E CONFIRA DE NOVO':'EMITIR '+ok+' CORTESIA(S)';
+ document.getElementById('cmMsg').textContent=bad?'Corrija na caixa de texto e clique em "Conferir lista" de novo.':'Tudo certo. Confira os nomes e clique em emitir.';
+}
+async function issueCourtesies(){
+ const list=courtesyParsed.filter(p=>!p.errs.length);if(!list.length)return;
+ if(!confirm('Emitir '+list.length+' ingresso(s) de cortesia (R$ 0) para a equipe?'))return;
+ const btn=document.getElementById('cmIssue'),msg=document.getElementById('cmMsg');btn.disabled=true;msg.textContent='Emitindo cortesias…';
+ try{
+  const {data:sessionData}=await chopSupabase.auth.getSession();const token=sessionData?.session?.access_token;
+  if(!token)throw new Error('Sua sessão expirou. Entre novamente no painel.');
+  const r=await fetch(SUPABASE_URL+'/functions/v1/chopptrop-ticket-delivery',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+token},
+   body:JSON.stringify({action:'issue_courtesy',participants:list.map(p=>({full_name:p.full_name,cpf:p.cpf,birth_date:p.birth_date,modality:p.modality,shirt_size:p.shirt_size,phone:p.phone}))}),cache:'no-store'});
+  const raw=await r.text();let res={};try{res=raw?JSON.parse(raw):{}}catch(_){}
+  if(!r.ok)throw new Error(res.error||'Falha ao emitir as cortesias.');
+  msg.innerHTML='✅ '+(res.issued||[]).length+' cortesia(s) emitida(s). Elas já aparecem na lista de participantes com a etiqueta <b>Cortesia</b>; use "Ingresso / QR" para mandar no WhatsApp.';
+  btn.textContent='EMITIDO';document.getElementById('cmText').value='';courtesyParsed=[];document.getElementById('cmPreview').innerHTML='';
+  if(typeof loadRealParticipants==='function')loadRealParticipants();
+ }catch(e){msg.textContent='Erro: '+(e.message||e);btn.disabled=false}
+}
 function ensureTicketDeliveryModal(){
  if(document.getElementById('ticketDeliveryModal'))return;
  const modal=document.createElement('div');modal.id='ticketDeliveryModal';modal.className='hidden';
@@ -1058,7 +1134,7 @@ function buildTicketMessage(){
  const size=t.shirtSize&&t.shirtSize!=='Não informado'?t.shirtSize:'';
  return [
   `Olá${first?', '+first:''}! 🍻`,
-  'Sua compra para o *CHOPPTROP Kerb Fest 2027* foi feita com sucesso! ✅',
+  t.is_courtesy?'Seu ingresso de *cortesia (equipe)* para o *CHOPPTROP Kerb Fest 2027* está confirmado! ✅ Obrigado por trabalhar com a gente!':'Sua compra para o *CHOPPTROP Kerb Fest 2027* foi feita com sucesso! ✅',
   '',
   `🎟️ Ingresso${mod?' '+mod:''}${o.order_code?' · Pedido '+o.order_code:''}`,
   size?`👕 Camiseta oficial: tamanho ${size}`:null,
@@ -1105,7 +1181,7 @@ async function undoParticipantDelivery(id){
  await loadRealParticipants();
 }
 function renderParticipantDeliveries(){loadRealParticipants();}
-function participantReportRows(){return realParticipantRows.map(p=>{const o=p.order||{},d=p.delivery,sd=p.shirtDelivery;return {nome:p.full_name||'',cpf:p.cpf||'',modalidade:o.modality||'',camiseta:(p.shirt_size||'')+(sd?.delivered_at?' (entregue '+new Date(sd.delivered_at).toLocaleString('pt-BR')+')':' (pendente)'),pagamento:'Pago',entrega:d?'QR enviado':'QR pendente',data:d?new Date(d.sent_at).toLocaleString('pt-BR'):'',responsavel:d?.channel==='whatsapp_manual'?'WhatsApp':'Manual'}})}
+function participantReportRows(){return realParticipantRows.map(p=>{const o=p.order||{},d=p.delivery,sd=p.shirtDelivery;return {nome:p.full_name||'',cpf:p.cpf||'',modalidade:o.modality||'',camiseta:(p.shirt_size||'')+(sd?.delivered_at?' (entregue '+new Date(sd.delivered_at).toLocaleString('pt-BR')+')':' (pendente)'),pagamento:o.is_courtesy?'Cortesia (equipe)':'Pago',entrega:d?'QR enviado':'QR pendente',data:d?new Date(d.sent_at).toLocaleString('pt-BR'):'',responsavel:d?.channel==='whatsapp_manual'?'WhatsApp':'Manual'}})}
 async function extraShirtReportRows(){
  try{const {data,error}=await chopSupabase.from('sponsors').select('name,public_visible,negotiated_value_cents,payment_status,support_plan,shirt_size,shirt_delivered_at').eq('support_plan','apoio_camiseta').limit(1000);
   if(error)throw error;
@@ -1209,7 +1285,7 @@ async function loadFinance(){
  const dt=document.getElementById('expDate');if(dt&&!dt.value)dt.value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
  const [exp,ord,spo]=await Promise.all([
   chopSupabase.from('expenses').select('id,description,category,amount_cents,expense_date,payment_method,notes,created_at').order('expense_date',{ascending:false}).order('created_at',{ascending:false}),
-  chopSupabase.from('ticket_sales_orders').select('total_cents,status').eq('status','paid'),
+  chopSupabase.from('ticket_sales_orders').select('total_cents,status').eq('status','paid').eq('is_courtesy',false),
   chopSupabase.from('sponsors').select('name,negotiated_value_cents,payment_status,paid_at,payment_method')
  ]);
  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
