@@ -998,7 +998,7 @@ function ensureCourtesyModal(){
   <p id="cmMsg" class="muted" aria-live="polite"></p>
  </div>`;
  m.addEventListener('click',e=>{if(e.target===m)closeCourtesyModal()});
- m.addEventListener('input',()=>{const x=document.getElementById('cmMsg');if(x&&x.querySelector('span'))x.textContent=''});
+ m.addEventListener('input',()=>{const x=document.getElementById('cmMsg');if(x&&x.querySelector('span'))x.textContent='';const bt=document.getElementById('cmIssue');if(bt&&bt.dataset.armed){bt.dataset.armed='';bt.textContent='EMITIR CORTESIA';if(x)x.textContent=''}});
  document.body.appendChild(m);
  const cpf=m.querySelector('#cmCpf');cpf.addEventListener('input',()=>{let d=cpf.value.replace(/\D/g,'').slice(0,11);cpf.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
  const bd=m.querySelector('#cmBirth');bd.addEventListener('input',()=>{let d=bd.value.replace(/\D/g,'').slice(0,8);bd.value=d.replace(/(\d{2})(\d)/,'$1/$2').replace(/(\d{2})\/(\d{2})(\d)/,'$1/$2/$3')});
@@ -1018,7 +1018,9 @@ async function issueCourtesy(){
  if(!p.modality)errs.push('masculino ou feminino');if(!p.shirt_size)errs.push('tamanho da camiseta');
  if(p.cpf&&(realParticipantRows||[]).some(r=>String(r.cpf).replace(/\D/g,'')===p.cpf))errs.push('esse CPF já tem ingresso');
  if(errs.length){msg.innerHTML='<span style="color:#ff6b61">Confira: '+safeText(errs.join(', '))+'.</span>';return}
- if(!confirm('Emitir ingresso de cortesia (R$ 0) para '+p.full_name+'?'))return;
+ const sig=JSON.stringify(p);
+ if(btn.dataset.armed!==sig){btn.dataset.armed=sig;btn.textContent='TOQUE DE NOVO PARA CONFIRMAR: '+p.full_name.toUpperCase();msg.textContent='Confira os dados e toque no botão de novo para emitir (R$ 0).';return}
+ btn.dataset.armed='';btn.textContent='EMITIR CORTESIA';
  btn.disabled=true;msg.textContent='Emitindo cortesia…';
  try{
   const {data:sessionData}=await chopSupabase.auth.getSession();const token=sessionData?.session?.access_token;
