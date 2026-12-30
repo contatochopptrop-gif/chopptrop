@@ -157,6 +157,21 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 #courtesyModal .cm-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .tag.courtesy{background:#3a2a07;color:#ffd35a;border-color:#7a5a12}
 .courtesy-open{margin-left:auto}
+.inst-open{margin-left:0}
+#instModal{position:fixed;inset:0;z-index:10000;background:#000d;display:grid;place-items:center;padding:16px}
+#instModal.hidden{display:none}
+#instModal .cm-card{width:min(900px,100%);max-height:92vh;overflow:auto;background:#171717;border:1px solid #5a4a17;border-top:4px solid var(--yellow);border-radius:14px;padding:20px}
+#instModal .cm-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#instModal .cm-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:700}
+#instModal .cm-wide{grid-column:1/-1}
+#instModal input,#instModal select{background:#0f0f0f;color:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;font-family:inherit}
+#instModal .cm-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.inst-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:#121212}
+.inst-item h4{margin:0 0 6px;font-size:16px}
+.inst-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;margin-top:6px}
+.inst-ok{color:#5fd37a;font-weight:800}.inst-wait{color:#ffd35a;font-weight:800}.inst-late{color:#ff6b61;font-weight:800}
+#instModal .btn.small{padding:8px 12px;min-height:0;font-size:12px}
+@media(max-width:640px){#instModal .cm-form{grid-template-columns:1fr}}
 #ticketDeliveryModal{position:fixed;inset:0;z-index:10000;background:#000d;display:grid;place-items:center;padding:16px}
 #ticketDeliveryModal .td-card{width:min(560px,100%);max-height:92vh;overflow:auto;background:#171717;border:1px solid #5a4a17;border-top:4px solid var(--yellow);border-radius:14px;padding:20px}
 #ticketDeliveryModal .td-qr{display:grid;place-items:center;background:#fff;padding:14px;border-radius:12px;width:max-content;max-width:100%;margin:15px auto}
@@ -413,7 +428,7 @@ h1,h2,h3,.kpi strong,.logo,.top strong{font-family:'Barlow Condensed',Impact,san
 
 <section class="page hidden" id="people"><div class="pagehead"><div><h1>Participantes</h1><div class="muted">Controle de entrega de ingressos e camisetas aos participantes.</div></div></div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px"><div class="card kpi"><span>Participantes pagos</span><strong id="deliveryPaid">—</strong></div><div class="card kpi"><span>QR enviados</span><strong id="deliveryDone">—</strong></div><div class="card kpi"><span>QR a enviar</span><strong id="deliveryPending">—</strong></div><div class="card kpi"><span>Camisetas entregues</span><strong id="shirtDone">—</strong><em id="shirtDoneNote"></em></div></div><div class="card" style="margin-bottom:16px"><h2 style="margin:0 0 6px">Camisetas por tamanho</h2><p class="muted" style="margin:0 0 10px">Entregues / total para produção em cada tamanho (participantes + apoiadores com camiseta).</p><div id="shirtSizes" class="shirt-sizes"><span class="muted">Carregando…</span></div><p class="muted" id="shirtSponsorNote" style="margin:10px 0 0"></p></div>
-<div class="toolbar"><input class="search" id="filter" oninput="filterPeople()" placeholder="Buscar nome ou CPF..."/><button class="btn" type="button" onclick="exportParticipantsCSV()">Exportar Excel</button><button class="btn ghost" type="button" onclick="printParticipantsReport()">Imprimir / PDF</button><button class="btn courtesy-open" type="button" style="display:none" onclick="openCourtesyModal()">＋ Lançar cortesia</button></div><p class="muted" id="deliveryCourtesy" style="margin:-4px 0 10px;font-size:13px"></p>
+<div class="toolbar"><input class="search" id="filter" oninput="filterPeople()" placeholder="Buscar nome ou CPF..."/><button class="btn" type="button" onclick="exportParticipantsCSV()">Exportar Excel</button><button class="btn ghost" type="button" onclick="printParticipantsReport()">Imprimir / PDF</button><button class="btn courtesy-open" type="button" style="display:none" onclick="openCourtesyModal()">＋ Lançar cortesia</button><button class="btn courtesy-open inst-open" type="button" style="display:none" onclick="openInstModal()">＋ Venda em 2x</button></div><p class="muted" id="deliveryCourtesy" style="margin:-4px 0 10px;font-size:13px"></p>
 <div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>Nome</th><th>CPF</th><th>Modalidade</th><th>Camiseta</th><th>Pagamento</th><th>Envio do QR</th><th>Data / Canal</th><th>Ação</th></tr></thead><tbody id="peopleRows"><tr><td colspan="8" class="muted">Nenhum participante carregado. A lista será preenchida pelo Supabase.</td></tr></tbody></table></div></div><p class="hint">Lista e entrega consultadas e registradas no Supabase. Somente participantes com pagamento confirmado e ingresso validado aparecem aqui.</p></section>
 
 
@@ -628,7 +643,7 @@ async function loadRealSalesDashboard(){
  if(msg)msg.textContent='Buscando pedidos registrados no banco…';
  const {data:orders,error}=await chopSupabase.from('ticket_sales_orders')
    .select('order_code,status,total_cents,created_at,expires_at')
-   .eq('is_courtesy',false).order('created_at',{ascending:false}).limit(5000);
+   .eq('is_courtesy',false).eq('is_installment',false).order('created_at',{ascending:false}).limit(5000);
  if(error){
    if(msg)msg.textContent='Não foi possível consultar os pedidos: '+error.message+'. Verifique as políticas RLS de leitura para administradores.';
    countEl.textContent='—';pendingEl.textContent='—';pendingAmountEl.textContent='Valor pendente: —';
@@ -745,7 +760,7 @@ async function loadRealPaymentDashboard(){
  try{
   const [paymentsResult,ordersResult]=await Promise.all([
    chopSupabase.from('ticket_sales_payments').select('order_id,amount_cents,status,payment_method,raw_confirmation,created_at').order('created_at',{ascending:false}).limit(5000),
-   chopSupabase.from('ticket_sales_orders').select('id,status,total_cents,expires_at').eq('is_courtesy',false).order('created_at',{ascending:false}).limit(5000)
+   chopSupabase.from('ticket_sales_orders').select('id,status,total_cents,expires_at').eq('is_courtesy',false).eq('is_installment',false).order('created_at',{ascending:false}).limit(5000)
   ]);
   if(paymentsResult.error)throw paymentsResult.error;
   if(ordersResult.error)throw ordersResult.error;
@@ -888,7 +903,7 @@ function applyAdminPermissions(){
  document.querySelectorAll('#nav button[data-page]').forEach(b=>{b.style.display=allowed.has(b.dataset.page)?'flex':'none'});
  document.querySelectorAll('.page').forEach(pg=>{if(!allowed.has(pg.id))pg.classList.add('hidden')});
  const manage=chopCurrentAdminUser?.isRoot||allowed.has('users');
- {const cb=document.querySelector('.courtesy-open');if(cb)cb.style.display=chopCurrentAdminUser?.isRoot?'':'none';}
+ {document.querySelectorAll('.courtesy-open').forEach(cb=>cb.style.display=chopCurrentAdminUser?.isRoot?'':'none');}
  const pendNav=document.querySelector('#nav button[data-page="pending"]');if(pendNav)pendNav.style.display=(chopCurrentAdminUser?.isRoot||allowed.has('people'))?'flex':'none';
  const usersNav=document.querySelector('#nav button[data-page="users"]');if(usersNav)usersNav.style.display=manage?'flex':'none';
 }
@@ -1008,6 +1023,117 @@ function closeCourtesyModal(){const m=document.getElementById('courtesyModal');i
 function cpfValid(c){c=String(c||'').replace(/\D/g,'');if(!/^\d{11}$/.test(c)||/^(\d)\1{10}$/.test(c))return false;for(const k of [9,10]){let s=0;for(let i=0;i<k;i++)s+=+c[i]*(k+1-i);let d=(s*10)%11;if(d===10)d=0;if(d!==+c[k])return false}return true}
 function parseBirth(v){const m=String(v||'').trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=y>30?1900:2000;const d=new Date(Date.UTC(y,+m[2]-1,+m[1]));if(d.getUTCDate()!==+m[1]||d.getUTCMonth()!==+m[2]-1)return null;return y+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0')}
 function adultOnEvent(iso){if(!iso)return false;const [y,m,d]=iso.split('-').map(Number);return (2027-y)>18||((2027-y)===18&&(m<2||(m===2&&d<=6)))}
+const fmtBRL=c=>'R$ '+(Number(c||0)/100).toFixed(2).replace('.',',');
+function ensureInstModal(){
+ if(document.getElementById('instModal'))return;
+ const m=document.createElement('div');m.id='instModal';m.className='hidden';
+ m.innerHTML=`<div class="cm-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;color:var(--yellow)">VENDA EM 2X</h2><button class="btn ghost" type="button" onclick="closeInstModal()">FECHAR ✕</button></div>
+  <p class="muted">Gera o link da 1ª parcela (metade do lote atual). A 2ª parcela é gerada aqui depois que a 1ª for paga, com prazo de 30 dias, e usa o preço do lote vigente no dia. O ingresso e o QR só saem quando as duas estiverem pagas.</p>
+  <div class="cm-form">
+   <label class="cm-wide">Nome completo<input id="ipName" autocomplete="off"></label>
+   <label>CPF<input id="ipCpf" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"></label>
+   <label>Data de nascimento<input id="ipBirth" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></label>
+   <label>Tipo<select id="ipMod"><option value="">Escolha</option><option value="MASC">Masculino</option><option value="FEM">Feminino</option></select></label>
+   <label>Camiseta<select id="ipShirt"><option value="">Escolha</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>EG</option><option>EXG</option></select></label>
+   <label>WhatsApp<input id="ipPhone" inputmode="tel" placeholder="(49) 99999-9999" autocomplete="off"></label>
+   <label>E-mail (opcional)<input id="ipEmail" inputmode="email" autocomplete="off"></label>
+  </div>
+  <div class="cm-actions"><button class="btn full" id="ipIssue" type="button" onclick="createInstSale()">GERAR LINK DA 1ª PARCELA</button></div>
+  <p id="ipMsg" class="muted" aria-live="polite"></p>
+  <h3 style="color:var(--yellow);margin:18px 0 0">VENDAS EM 2X</h3>
+  <div id="ipList"><p class="muted">Carregando…</p></div>
+ </div>`;
+ m.addEventListener('click',e=>{if(e.target===m)closeInstModal()});
+ m.addEventListener('input',()=>{const bt=document.getElementById('ipIssue');if(bt&&bt.dataset.armed){bt.dataset.armed='';bt.textContent='GERAR LINK DA 1ª PARCELA';document.getElementById('ipMsg').textContent=''}});
+ document.body.appendChild(m);
+ const cpf=m.querySelector('#ipCpf');cpf.addEventListener('input',()=>{let d=cpf.value.replace(/\D/g,'').slice(0,11);cpf.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
+ const bd=m.querySelector('#ipBirth');bd.addEventListener('input',()=>{let d=bd.value.replace(/\D/g,'').slice(0,8);bd.value=d.replace(/(\d{2})(\d)/,'$1/$2').replace(/(\d{2})\/(\d{2})(\d)/,'$1/$2/$3')});
+}
+function openInstModal(){ensureInstModal();document.getElementById('instModal').classList.remove('hidden');document.getElementById('ipMsg').textContent='';loadInstSales();}
+function closeInstModal(){const m=document.getElementById('instModal');if(m)m.classList.add('hidden');}
+async function callInst(payload){
+ const {data:sessionData}=await chopSupabase.auth.getSession();const token=sessionData?.session?.access_token;
+ if(!token)throw new Error('Sua sessão expirou. Entre novamente no painel.');
+ const r=await fetch(SUPABASE_URL+'/functions/v1/chopptrop-installments',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+token},body:JSON.stringify(payload),cache:'no-store'});
+ const raw=await r.text();let res={};try{res=raw?JSON.parse(raw):{}}catch(_){}
+ if(!r.ok)throw new Error(res.error||'Falha na venda em 2x.');return res;
+}
+function instMessage(name,n,amount,url,due){
+ const first=String(name||'').trim().split(/\s+/)[0]||'';
+ return ['Oi '+first+'! 🍺','','Aqui está o link da *'+n+'ª parcela* do seu ingresso do *CHOPPTROP Kerb Fest 2027*: *'+fmtBRL(amount)+'*'+(due?' (pague até '+new Date(due).toLocaleDateString('pt-BR')+')':''),'',url,'',n===1?'Depois que pagar, te mando a 2ª parcela (prazo de 30 dias). O ingresso com QR Code sai quando as duas estiverem pagas. 😉':'Assim que pagar, seu ingresso com QR Code fica liberado! 🎉'].join('\n');
+}
+async function copyInstMsg(btn){
+ const t=decodeURIComponent(btn.dataset.msg||'');
+ try{await navigator.clipboard.writeText(t);btn.textContent='✓ Copiado'}catch(_){prompt('Copie a mensagem:',t)}
+ setTimeout(()=>btn.textContent='Copiar mensagem',1800);
+}
+function waLink(phone,msg){const d=String(phone||'').replace(/\D/g,'');return 'https://wa.me/'+(d.length<=11?'55':'')+d+'?text='+encodeURIComponent(msg)}
+async function createInstSale(){
+ const g=id=>document.getElementById(id),msg=g('ipMsg'),btn=g('ipIssue');
+ const p={full_name:g('ipName').value.trim().replace(/\s+/g,' '),cpf:g('ipCpf').value.replace(/\D/g,''),birth_date:parseBirth(g('ipBirth').value),
+  modality:g('ipMod').value,shirt_size:g('ipShirt').value,phone:g('ipPhone').value.replace(/\D/g,''),email:g('ipEmail').value.trim()};
+ const errs=[];if(p.full_name.length<3)errs.push('nome completo');if(!cpfValid(p.cpf))errs.push('CPF inválido');
+ if(!p.birth_date)errs.push('data de nascimento');else if(!adultOnEvent(p.birth_date))errs.push('precisa ter 18 anos em 06/02/2027');
+ if(!p.modality)errs.push('masculino ou feminino');if(!p.shirt_size)errs.push('tamanho da camiseta');
+ if(!/^[1-9]{2}9\d{8}$/.test(p.phone.replace(/^55(?=\d{11}$)/,'')))errs.push('WhatsApp com DDD + 9 dígitos');
+ if(p.cpf&&(realParticipantRows||[]).some(r=>String(r.cpf).replace(/\D/g,'')===p.cpf))errs.push('esse CPF já tem ingresso');
+ if(errs.length){msg.innerHTML='<span style="color:#ff6b61">Confira: '+safeText(errs.join(', '))+'.</span>';return}
+ const sig=JSON.stringify(p);
+ if(btn.dataset.armed!==sig){btn.dataset.armed=sig;btn.textContent='TOQUE DE NOVO PARA CONFIRMAR: '+p.full_name.toUpperCase();msg.textContent='Confira os dados e toque no botão de novo para gerar o link da 1ª parcela.';return}
+ btn.dataset.armed='';btn.textContent='GERAR LINK DA 1ª PARCELA';btn.disabled=true;msg.textContent='Gerando link da 1ª parcela…';
+ try{
+  const res=await callInst({action:'create_sale',person:{...p,phone:p.phone.replace(/^55(?=\d{11}$)/,'')}});
+  const text=instMessage(p.full_name,1,res.amount_cents,res.checkout_url,null);
+  msg.innerHTML='✅ Venda em 2x de <b>'+safeText(p.full_name)+'</b> lançada ('+safeText(res.order_code)+'). Total '+fmtBRL(res.total_cents)+', 1ª parcela '+fmtBRL(res.amount_cents)+'. <button class="btn small" type="button" data-msg="'+encodeURIComponent(text)+'" onclick="copyInstMsg(this)">Copiar mensagem</button> <a class="btn small ghost" target="_blank" rel="noopener" href="'+safeText(waLink(p.phone,text))+'">Abrir no WhatsApp</a>';
+  ['ipName','ipCpf','ipBirth','ipPhone','ipEmail'].forEach(id=>g(id).value='');g('ipMod').value='';g('ipShirt').value='';
+  loadInstSales();
+ }catch(e){msg.textContent='Erro: '+(e.message||e)}
+ btn.disabled=false;
+}
+async function loadInstSales(){
+ const box=document.getElementById('ipList');if(!box)return;
+ const [o,i,pp]=await Promise.all([
+  chopSupabase.from('ticket_sales_orders').select('id,order_code,status,expires_at,buyer_phone,total_cents,modality,created_at').eq('is_installment',true).order('created_at',{ascending:false}).limit(200),
+  chopSupabase.from('ticket_sales_installments').select('id,order_id,number,amount_cents,status,due_at,checkout_url,paid_at').limit(500),
+  chopSupabase.from('ticket_sales_participants').select('order_id,full_name')
+ ]);
+ if(o.error||i.error){box.innerHTML='<p class="muted">Não foi possível carregar as vendas em 2x.</p>';return}
+ const rows=(o.data||[]).filter(x=>x.status!=='canceled');
+ if(!rows.length){box.innerHTML='<p class="muted">Nenhuma venda em 2x ainda.</p>';return}
+ const names=new Map((pp.data||[]).map(x=>[x.order_id,x.full_name]));
+ box.innerHTML=rows.map(ord=>{
+  const parts=(i.data||[]).filter(x=>x.order_id===ord.id).sort((a,b)=>a.number-b.number);
+  const name=names.get(ord.id)||'—';const expired=ord.status==='awaiting_payment'&&new Date(ord.expires_at)<=new Date();
+  const head=ord.status==='paid'?'<span class="inst-ok">✓ Quitado · ingresso emitido</span>':expired?'<span class="inst-late">Vencida</span>':'<span class="inst-wait">Em andamento</span>';
+  const lines=parts.map(x=>{
+   let st=x.status==='paid'?'<span class="inst-ok">Paga '+new Date(x.paid_at).toLocaleDateString('pt-BR')+'</span>':x.status==='canceled'?'Cancelada':'<span class="inst-wait">A pagar'+(x.due_at?' até '+new Date(x.due_at).toLocaleDateString('pt-BR'):'')+'</span>';
+   let acts='';
+   if(x.status==='pending'&&!expired&&ord.status==='awaiting_payment'){
+    const p1paid=parts.some(y=>y.number===1&&y.status==='paid');
+    if(x.number===2&&!p1paid)acts='<span class="muted">(depois da 1ª)</span>';
+    else{
+     if(x.checkout_url){const t=instMessage(name,x.number,x.amount_cents,x.checkout_url,x.due_at);acts+='<button class="btn small" type="button" data-msg="'+encodeURIComponent(t)+'" onclick="copyInstMsg(this)">Copiar mensagem</button> <a class="btn small ghost" target="_blank" rel="noopener" href="'+safeText(waLink(ord.buyer_phone,t))+'">WhatsApp</a> '}
+     acts+='<button class="btn small ghost" type="button" onclick="makeInstLink(\''+x.id+'\',this)">'+(x.checkout_url?'Gerar novo link':'Gerar link')+'</button>';
+    }
+   }
+   return '<div class="inst-row"><b>'+x.number+'ª parcela</b> · '+(x.amount_cents?fmtBRL(x.amount_cents):'valor na hora de gerar')+' · '+st+' '+acts+'</div>';
+  }).join('');
+  const cancel=ord.status==='awaiting_payment'&&!parts.some(y=>y.status==='paid')?' <button class="btn small ghost" type="button" onclick="cancelInstSale(\''+ord.id+'\',this)">Cancelar venda</button>':'';
+  return '<div class="inst-item"><h4>'+safeText(name)+' · '+safeText(ord.order_code)+' · '+(ord.modality==='FEM'?'Fem':'Masc')+'</h4><div class="inst-row">'+head+cancel+'</div>'+lines+'</div>';
+ }).join('');
+}
+async function makeInstLink(id,btn){
+ if(btn.dataset.armed!=='1'){btn.dataset.armed='1';btn.textContent='Toque de novo para gerar';return}
+ btn.disabled=true;btn.textContent='Gerando…';
+ try{await callInst({action:'make_link',installment_id:id});await loadInstSales()}catch(e){alertNote(e.message||String(e));btn.disabled=false;btn.textContent='Gerar link'}
+}
+async function cancelInstSale(id,btn){
+ if(btn.dataset.armed!=='1'){btn.dataset.armed='1';btn.textContent='Toque de novo para cancelar';return}
+ btn.disabled=true;
+ try{await callInst({action:'cancel_sale',order_id:id});await loadInstSales()}catch(e){alertNote(e.message||String(e));btn.disabled=false}
+}
+function alertNote(t){const m=document.getElementById('ipMsg');if(m)m.innerHTML='<span style="color:#ff6b61">'+safeText(t)+'</span>'}
 async function issueCourtesy(){
  if(!chopCurrentAdminUser?.isRoot){alert('Só o administrador pode lançar cortesias.');return}
  const g=id=>document.getElementById(id),msg=g('cmMsg'),btn=g('cmIssue');
@@ -1966,7 +2092,7 @@ async function loadPending(){
  if(!chopAuthUser||!chopSupabase)return;
  const body=document.getElementById('pendingRows');
  const [o,pp,paid]=await Promise.all([
-  chopSupabase.from('ticket_sales_orders').select('id,order_code,status,created_at,expires_at,buyer_name,buyer_phone,buyer_email,modality,total_cents,followup_status,followup_at').neq('status','paid').neq('status','canceled').order('created_at',{ascending:false}).limit(300),
+  chopSupabase.from('ticket_sales_orders').select('id,order_code,status,created_at,expires_at,buyer_name,buyer_phone,buyer_email,modality,total_cents,followup_status,followup_at').neq('status','paid').neq('status','canceled').eq('is_installment',false).order('created_at',{ascending:false}).limit(300),
   chopSupabase.from('ticket_sales_participants').select('order_id,cpf,full_name,shirt_size'),
   chopSupabase.from('ticket_sales_orders').select('id,buyer_phone').eq('status','paid')
  ]);
