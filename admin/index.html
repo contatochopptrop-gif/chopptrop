@@ -1029,7 +1029,7 @@ function ensureInstModal(){
  const m=document.createElement('div');m.id='instModal';m.className='hidden';
  m.innerHTML=`<div class="cm-card">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;color:var(--yellow)">VENDA EM 2X</h2><button class="btn ghost" type="button" onclick="closeInstModal()">FECHAR ✕</button></div>
-  <p class="muted">Gera o link da 1ª parcela (metade do lote atual). A 2ª parcela é gerada aqui depois que a 1ª for paga, com prazo de 30 dias, e usa o preço do lote vigente no dia. O ingresso e o QR só saem quando as duas estiverem pagas.</p>
+  <p class="muted">Gera os dois links de uma vez, com o preço do lote de hoje dividido em 2. A 1ª parcela vence em 7 dias e a 2ª até 20/01/2027. O ingresso e o QR só saem quando as duas estiverem pagas.</p>
   <div class="cm-form">
    <label class="cm-wide">Nome completo<input id="ipName" autocomplete="off"></label>
    <label>CPF<input id="ipCpf" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"></label>
@@ -1039,13 +1039,13 @@ function ensureInstModal(){
    <label>WhatsApp<input id="ipPhone" inputmode="tel" placeholder="(49) 99999-9999" autocomplete="off"></label>
    <label>E-mail (opcional)<input id="ipEmail" inputmode="email" autocomplete="off"></label>
   </div>
-  <div class="cm-actions"><button class="btn full" id="ipIssue" type="button" onclick="createInstSale()">GERAR LINK DA 1ª PARCELA</button></div>
+  <div class="cm-actions"><button class="btn full" id="ipIssue" type="button" onclick="createInstSale()">GERAR OS 2 LINKS</button></div>
   <p id="ipMsg" class="muted" aria-live="polite"></p>
   <h3 style="color:var(--yellow);margin:18px 0 0">VENDAS EM 2X</h3>
   <div id="ipList"><p class="muted">Carregando…</p></div>
  </div>`;
  m.addEventListener('click',e=>{if(e.target===m)closeInstModal()});
- m.addEventListener('input',()=>{const bt=document.getElementById('ipIssue');if(bt&&bt.dataset.armed){bt.dataset.armed='';bt.textContent='GERAR LINK DA 1ª PARCELA';document.getElementById('ipMsg').textContent=''}});
+ m.addEventListener('input',()=>{const bt=document.getElementById('ipIssue');if(bt&&bt.dataset.armed){bt.dataset.armed='';bt.textContent='GERAR OS 2 LINKS';document.getElementById('ipMsg').textContent=''}});
  document.body.appendChild(m);
  const cpf=m.querySelector('#ipCpf');cpf.addEventListener('input',()=>{let d=cpf.value.replace(/\D/g,'').slice(0,11);cpf.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
  const bd=m.querySelector('#ipBirth');bd.addEventListener('input',()=>{let d=bd.value.replace(/\D/g,'').slice(0,8);bd.value=d.replace(/(\d{2})(\d)/,'$1/$2').replace(/(\d{2})\/(\d{2})(\d)/,'$1/$2/$3')});
@@ -1061,7 +1061,14 @@ async function callInst(payload){
 }
 function instMessage(name,n,amount,url,due){
  const first=String(name||'').trim().split(/\s+/)[0]||'';
- return ['Oi '+first+'! 🍺','','Aqui está o link da *'+n+'ª parcela* do seu ingresso do *CHOPPTROP Kerb Fest 2027*: *'+fmtBRL(amount)+'*'+(due?' (pague até '+new Date(due).toLocaleDateString('pt-BR')+')':''),'',url,'',n===1?'Depois que pagar, te mando a 2ª parcela (prazo de 30 dias). O ingresso com QR Code sai quando as duas estiverem pagas. 😉':'Assim que pagar, seu ingresso com QR Code fica liberado! 🎉'].join('\n');
+ return ['Oi '+first+'! 🍺','','Aqui está o link da *'+n+'ª parcela* do seu ingresso do *CHOPPTROP Kerb Fest 2027*: *'+fmtBRL(amount)+'*'+(due?' (pague até '+new Date(due).toLocaleDateString('pt-BR')+')':''),'',url,'','Pode pagar no Pix ou no cartão. Quando as duas parcelas estiverem pagas, seu ingresso com QR Code fica liberado! 🎉'].join('\n');
+}
+function instMessageBoth(name,parts){
+ const first=String(name||'').trim().split(/\s+/)[0]||'';
+ const lines=['Oi '+first+'! 🍺','','Aqui estão os links do seu ingresso do *CHOPPTROP Kerb Fest 2027* em 2x:',''];
+ parts.forEach(x=>{lines.push('*'+x.number+'ª parcela: '+fmtBRL(x.amount_cents)+'*'+(x.due_at?' (pague até '+new Date(x.due_at).toLocaleDateString('pt-BR')+')':''));lines.push(x.checkout_url);lines.push('')});
+ lines.push('Pode pagar no Pix ou no cartão. Assim que as duas estiverem pagas, seu ingresso com QR Code fica liberado! 🎉');
+ return lines.join('\n');
 }
 async function copyInstMsg(btn){
  const t=decodeURIComponent(btn.dataset.msg||'');
@@ -1080,12 +1087,12 @@ async function createInstSale(){
  if(p.cpf&&(realParticipantRows||[]).some(r=>String(r.cpf).replace(/\D/g,'')===p.cpf))errs.push('esse CPF já tem ingresso');
  if(errs.length){msg.innerHTML='<span style="color:#ff6b61">Confira: '+safeText(errs.join(', '))+'.</span>';return}
  const sig=JSON.stringify(p);
- if(btn.dataset.armed!==sig){btn.dataset.armed=sig;btn.textContent='TOQUE DE NOVO PARA CONFIRMAR: '+p.full_name.toUpperCase();msg.textContent='Confira os dados e toque no botão de novo para gerar o link da 1ª parcela.';return}
- btn.dataset.armed='';btn.textContent='GERAR LINK DA 1ª PARCELA';btn.disabled=true;msg.textContent='Gerando link da 1ª parcela…';
+ if(btn.dataset.armed!==sig){btn.dataset.armed=sig;btn.textContent='TOQUE DE NOVO PARA CONFIRMAR: '+p.full_name.toUpperCase();msg.textContent='Confira os dados e toque no botão de novo para gerar os 2 links.';return}
+ btn.dataset.armed='';btn.textContent='GERAR OS 2 LINKS';btn.disabled=true;msg.textContent='Gerando os 2 links…';
  try{
   const res=await callInst({action:'create_sale',person:{...p,phone:p.phone.replace(/^55(?=\d{11}$)/,'')}});
-  const text=instMessage(p.full_name,1,res.amount_cents,res.checkout_url,null);
-  msg.innerHTML='✅ Venda em 2x de <b>'+safeText(p.full_name)+'</b> lançada ('+safeText(res.order_code)+'). Total '+fmtBRL(res.total_cents)+', 1ª parcela '+fmtBRL(res.amount_cents)+'. <button class="btn small" type="button" data-msg="'+encodeURIComponent(text)+'" onclick="copyInstMsg(this)">Copiar mensagem</button> <a class="btn small ghost" target="_blank" rel="noopener" href="'+safeText(waLink(p.phone,text))+'">Abrir no WhatsApp</a>';
+  const text=instMessageBoth(p.full_name,[{number:1,amount_cents:res.amount_cents,checkout_url:res.checkout_url,due_at:res.due_at||null},{number:2,amount_cents:res.amount2_cents,checkout_url:res.checkout_url2,due_at:res.due2_at}]);
+  msg.innerHTML='✅ Venda em 2x de <b>'+safeText(p.full_name)+'</b> lançada ('+safeText(res.order_code)+'). Total '+fmtBRL(res.total_cents)+': 1ª '+fmtBRL(res.amount_cents)+' + 2ª '+fmtBRL(res.amount2_cents)+'. <button class="btn small" type="button" data-msg="'+encodeURIComponent(text)+'" onclick="copyInstMsg(this)">Copiar mensagem</button> <a class="btn small ghost" target="_blank" rel="noopener" href="'+safeText(waLink(p.phone,text))+'">Abrir no WhatsApp</a>';
   ['ipName','ipCpf','ipBirth','ipPhone','ipEmail'].forEach(id=>g(id).value='');g('ipMod').value='';g('ipShirt').value='';
   loadInstSales();
  }catch(e){msg.textContent='Erro: '+(e.message||e)}
@@ -1110,17 +1117,15 @@ async function loadInstSales(){
    let st=x.status==='paid'?'<span class="inst-ok">Paga '+new Date(x.paid_at).toLocaleDateString('pt-BR')+'</span>':x.status==='canceled'?'Cancelada':'<span class="inst-wait">A pagar'+(x.due_at?' até '+new Date(x.due_at).toLocaleDateString('pt-BR'):'')+'</span>';
    let acts='';
    if(x.status==='pending'&&!expired&&ord.status==='awaiting_payment'){
-    const p1paid=parts.some(y=>y.number===1&&y.status==='paid');
-    if(x.number===2&&!p1paid)acts='<span class="muted">(depois da 1ª)</span>';
-    else{
-     if(x.checkout_url){const t=instMessage(name,x.number,x.amount_cents,x.checkout_url,x.due_at);acts+='<button class="btn small" type="button" data-msg="'+encodeURIComponent(t)+'" onclick="copyInstMsg(this)">Copiar mensagem</button> <a class="btn small ghost" target="_blank" rel="noopener" href="'+safeText(waLink(ord.buyer_phone,t))+'">WhatsApp</a> '}
-     acts+='<button class="btn small ghost" type="button" onclick="makeInstLink(\''+x.id+'\',this)">'+(x.checkout_url?'Gerar novo link':'Gerar link')+'</button>';
-    }
+    acts+='<button class="btn small ghost" type="button" onclick="makeInstLink(\''+x.id+'\',this)">'+(x.checkout_url?'Gerar novo link':'Gerar link')+'</button>';
    }
    return '<div class="inst-row"><b>'+x.number+'ª parcela</b> · '+(x.amount_cents?fmtBRL(x.amount_cents):'valor na hora de gerar')+' · '+st+' '+acts+'</div>';
   }).join('');
+  const open=parts.filter(y=>y.status==='pending'&&y.checkout_url);
+  let share='';
+  if(ord.status==='awaiting_payment'&&!expired&&open.length){const t=open.length===2?instMessageBoth(name,open):instMessage(name,open[0].number,open[0].amount_cents,open[0].checkout_url,open[0].due_at);share=' <button class="btn small" type="button" data-msg="'+encodeURIComponent(t)+'" onclick="copyInstMsg(this)">Copiar mensagem</button> <a class="btn small ghost" target="_blank" rel="noopener" href="'+safeText(waLink(ord.buyer_phone,t))+'">WhatsApp</a>'}
   const cancel=ord.status==='awaiting_payment'&&!parts.some(y=>y.status==='paid')?' <button class="btn small ghost" type="button" onclick="cancelInstSale(\''+ord.id+'\',this)">Cancelar venda</button>':'';
-  return '<div class="inst-item"><h4>'+safeText(name)+' · '+safeText(ord.order_code)+' · '+(ord.modality==='FEM'?'Fem':'Masc')+'</h4><div class="inst-row">'+head+cancel+'</div>'+lines+'</div>';
+  return '<div class="inst-item"><h4>'+safeText(name)+' · '+safeText(ord.order_code)+' · '+(ord.modality==='FEM'?'Fem':'Masc')+'</h4><div class="inst-row">'+head+share+cancel+'</div>'+lines+'</div>';
  }).join('');
 }
 async function makeInstLink(id,btn){
