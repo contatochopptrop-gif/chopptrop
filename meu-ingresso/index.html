@@ -88,17 +88,19 @@ h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:upperca
   <form class="card" id="lookupForm" novalidate>
    <label class="field">CPF do participante<input id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required></label>
    <label class="field" id="birthField">Data de nascimento<input id="birth" inputmode="numeric" autocomplete="bday" placeholder="DD/MM/AAAA" maxlength="10"></label>
+   <label class="field hidden" id="phoneField">WhatsApp informado na compra<input id="phone" inputmode="tel" autocomplete="tel" placeholder="(49) 99999-9999" maxlength="16"></label>
    <label class="field hidden" id="passField">Sua senha<span class="pass-wrap"><input id="pass" type="password" autocomplete="current-password" placeholder="Senha criada no primeiro acesso" maxlength="100"><button type="button" class="eye" data-eye="pass" aria-label="Mostrar senha">Mostrar</button></span></label>
    <div id="newPassBox" class="newpass hidden">
-    <div class="newpass-title">🔒 Crie sua senha</div>
-    <p>Para proteger seu ingresso, crie uma senha. Nas próximas vezes você entra com <b>CPF + senha</b>.</p>
+    <div class="newpass-title" id="newPassTitle">🔒 Crie sua senha</div>
+    <p id="newPassText">Para proteger seu ingresso, crie uma senha. Nas próximas vezes você entra com <b>CPF + senha</b>.</p>
     <label class="field">Nova senha (mínimo 6 caracteres)<span class="pass-wrap"><input id="newPass" type="password" autocomplete="new-password" maxlength="100"><button type="button" class="eye" data-eye="newPass" aria-label="Mostrar senha">Mostrar</button></span></label>
     <label class="field">Repita a senha<input id="newPass2" type="password" autocomplete="new-password" maxlength="100"></label>
    </div>
    <button class="btn btn-yellow" id="lookupBtn" type="submit">Ver meu ingresso</button>
    <button class="linkbtn" type="button" id="modeBtn">Já criei minha senha</button>
+   <button class="linkbtn hidden" type="button" id="forgotBtn">Esqueci minha senha</button>
    <div class="msg" id="lookupMsg" role="status" aria-live="polite"></div>
-   <p class="privacy">Por segurança, são permitidas 3 tentativas a cada 15 minutos. Esqueceu a senha? <a href="#" id="forgotLink" style="color:#f3c51b">Fale com a organização</a> para liberar um novo acesso. Seus dados são usados só para localizar o ingresso e não ficam salvos neste aparelho. <a href="../privacidade/" style="color:#aaa">Política de Privacidade</a>.</p>
+   <p class="privacy">Por segurança, são permitidas 3 tentativas a cada 15 minutos. Esqueceu a senha? Toque em “Esqueci minha senha”. Se não conseguir, <a href="#" id="forgotLink" style="color:#f3c51b">fale com a organização</a>. Seus dados são usados só para localizar o ingresso e não ficam salvos neste aparelho. <a href="../privacidade/" style="color:#aaa">Política de Privacidade</a>.</p>
   </form>
  </section>
 
@@ -137,8 +139,10 @@ function validCpf(v){const c=v.replace(/\D/g,'');if(c.length!==11||/^(\d)\1{10}$
 function parseBirth(v){const m=v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const [_,dd,mm,yy]=m,dt=new Date(+yy,+mm-1,+dd);if(dt.getFullYear()!==+yy||dt.getMonth()!==+mm-1||dt.getDate()!==+dd||+yy<1900||dt>new Date())return null;return `${yy}-${mm}-${dd}`}
 
 let lookupMode='birth';
-function setMode(m){lookupMode=m;$('birthField').classList.toggle('hidden',m!=='birth');$('passField').classList.toggle('hidden',m!=='password');$('newPassBox').classList.add('hidden');$('modeBtn').textContent=m==='birth'?'Já criei minha senha':'Primeiro acesso? Entrar com a data de nascimento';$('lookupBtn').textContent='Ver meu ingresso';$('lookupLead').textContent=m==='birth'?'Informe o CPF e a data de nascimento do participante para ver o ingresso com QR Code. No primeiro acesso você cria uma senha para proteger o seu ingresso.':'Informe o CPF do participante e a senha que você criou no primeiro acesso.';try{localStorage.setItem('chopptrop_ticket_mode',m)}catch(_){}}
-$('modeBtn').addEventListener('click',()=>{const m=$('lookupMsg');m.className='msg';m.textContent='';setMode(lookupMode==='birth'?'password':'birth');(lookupMode==='birth'?$('birth'):$('pass')).focus()});
+function setMode(m){lookupMode=m;const rs=m==='reset';$('birthField').classList.toggle('hidden',m==='password');$('phoneField').classList.toggle('hidden',!rs);$('passField').classList.toggle('hidden',m!=='password');$('newPassBox').classList.toggle('hidden',!rs);$('forgotBtn').classList.toggle('hidden',m!=='password');$('newPassTitle').textContent=rs?'🔑 Nova senha':'🔒 Crie sua senha';$('newPassText').innerHTML=rs?'Confirme a data de nascimento e o WhatsApp usado na compra, e escolha uma senha nova.':'Para proteger seu ingresso, crie uma senha. Nas próximas vezes você entra com <b>CPF + senha</b>.';$('modeBtn').textContent=m==='birth'?'Já criei minha senha':rs?'Voltar para entrar com senha':'Primeiro acesso? Entrar com a data de nascimento';$('lookupBtn').textContent=rs?'Redefinir senha':'Ver meu ingresso';if(rs){$('lookupLead').textContent='Esqueceu a senha? Confirme seus dados para criar uma senha nova.';return}$('lookupLead').textContent=m==='birth'?'Informe o CPF e a data de nascimento do participante para ver o ingresso com QR Code. No primeiro acesso você cria uma senha para proteger o seu ingresso.':'Informe o CPF do participante e a senha que você criou no primeiro acesso.';if(!rs)try{localStorage.setItem('chopptrop_ticket_mode',m)}catch(_){}}
+$('modeBtn').addEventListener('click',()=>{const m=$('lookupMsg');m.className='msg';m.textContent='';setMode(lookupMode==='birth'?'password':lookupMode==='reset'?'password':'birth');(lookupMode==='birth'?$('birth'):$('pass')).focus()});
+$('forgotBtn').addEventListener('click',()=>{const m=$('lookupMsg');m.className='msg';m.textContent='';setMode('reset');$('birth').focus()});
+$('phone').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>2?'('+d.slice(0,2)+') '+(d.length>10?d.slice(2,7)+'-'+d.slice(7):d.slice(2)):d});
 document.querySelectorAll('[data-eye]').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.eye);const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Ocultar':'Mostrar';if(b.dataset.eye==='newPass')$('newPass2').type=i.type}));
 $('forgotLink').addEventListener('click',e=>{e.preventDefault();window.open('https://wa.me/5549998076278?text='+encodeURIComponent('Olá! Esqueci a senha do meu ingresso do CHOPPTROP 2027. Pode liberar um novo acesso? Meu nome é '),'_blank','noopener')});
 try{if(localStorage.getItem('chopptrop_ticket_mode')==='password')setMode('password')}catch(_){}
@@ -150,7 +154,30 @@ $('lookupForm').addEventListener('submit',async e=>{
  const cpf=$('cpf').value;
  if(!validCpf(cpf)){err('Confira o CPF.');$('cpf').focus();return}
  const payload={cpf:cpf.replace(/\D/g,''),v:2};
- const creating=!$('newPassBox').classList.contains('hidden');
+ const creating=lookupMode!=='reset'&&!$('newPassBox').classList.contains('hidden');
+ if(lookupMode==='reset'){
+  const birth=parseBirth($('birth').value.trim());
+  if(!birth){err('Informe a data de nascimento no formato DD/MM/AAAA.');$('birth').focus();return}
+  const ph=$('phone').value.replace(/\D/g,'');
+  if(ph.length<10){err('Informe o WhatsApp com DDD que foi usado na compra.');$('phone').focus();return}
+  const a=$('newPass').value,b=$('newPass2').value;
+  if(a.length<6){err('A nova senha precisa ter pelo menos 6 caracteres.');$('newPass').focus();return}
+  if(a!==b){err('As duas senhas não são iguais.');$('newPass2').focus();return}
+  const btn=$('lookupBtn');btn.disabled=true;btn.textContent='Redefinindo…';
+  try{
+   const r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({action:'reset_password',cpf:payload.cpf,birth_date:birth,phone:ph,new_password:a,v:2}),cache:'no-store'});
+   const data=await r.json().catch(()=>({}));
+   if(r.status===429||data.result==='locked'){err('Muitas tentativas. Aguarde 15 minutos e tente de novo.');return}
+   if(!r.ok){err(data.error||'Não foi possível redefinir agora. Tente novamente.');return}
+   if(data.result==='weak_password'){err('A nova senha precisa ter pelo menos 6 caracteres.');return}
+   if(data.result!=='ok'){err('Os dados não conferem. Confira a data de nascimento e o WhatsApp usado na compra. Se não conseguir, fale com a organização.');return}
+   setMode('password');$('pass').value=a;$('newPass').value='';$('newPass2').value='';
+   msg.className='msg good';msg.textContent='Senha nova criada! Abrindo seu ingresso…';
+   setTimeout(()=>$('lookupForm').requestSubmit(),300);
+  }catch(_){err('Sem conexão. Verifique a internet e tente de novo.')}
+  finally{btn.disabled=false;if(btn.textContent==='Redefinindo…')btn.textContent='Redefinir senha'}
+  return;
+ }
  if(lookupMode==='password'){
   const pw=$('pass').value;
   if(!pw){err('Digite sua senha.');$('pass').focus();return}
@@ -178,7 +205,7 @@ $('lookupForm').addEventListener('submit',async e=>{
   }
   if(data.result==='weak_password'){err('A senha precisa ter pelo menos 6 caracteres.');return}
   if(data.result==='password_required'){setMode('password');err('Este CPF já tem senha. Digite a senha que você criou.');$('pass').focus();return}
-  if(data.result==='wrong_password'){err('Senha incorreta. Confira e tente de novo. Esqueceu? Toque em “Fale com a organização” abaixo.');$('pass').select();return}
+  if(data.result==='wrong_password'){err('Senha incorreta. Confira e tente de novo. Esqueceu? Toque em “Esqueci minha senha”.');$('pass').select();return}
   if(data.result!=='ok'||!data.tickets?.length){err(lookupMode==='password'?'Não encontramos ingresso para esse CPF.':'Não encontramos ingresso com esse CPF e data de nascimento. Confira os dados. Se a compra foi feita agora, aguarde alguns minutos pela confirmação do pagamento.');return}
   if(payload.new_password){try{localStorage.setItem('chopptrop_ticket_mode','password')}catch(_){}}
   $('pass').value='';$('newPass').value='';$('newPass2').value='';$('cpf').readOnly=false;$('birth').readOnly=false;$('newPassBox').classList.add('hidden');$('modeBtn').classList.remove('hidden');
