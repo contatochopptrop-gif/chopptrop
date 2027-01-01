@@ -1175,6 +1175,8 @@ function ensureTicketDeliveryModal(){
   <p id="tdParticipant" class="muted">Carregando ingresso…</p>
   <div id="tdQr" class="td-qr"><span style="color:#111">Gerando QR Code…</span></div>
   <p id="tdOrder" class="muted" style="text-align:center"></p>
+  <button id="tdPdfBtn" class="btn full" type="button" onclick="sendTicketPdf()" disabled>📄 ENVIAR PDF NO WHATSAPP</button>
+  <p class="hint" style="margin-top:6px">No celular, abre o compartilhar com o PDF do ingresso e a mensagem: escolha o WhatsApp e a conversa da pessoa. No computador, o PDF é baixado e o WhatsApp abre com a mensagem para você anexar.</p>
   <h3 style="color:var(--yellow);margin:10px 0">MENSAGEM PARA O WHATSAPP</h3>
   <textarea id="tdMsgText" class="td-msg" rows="12" aria-label="Mensagem de compra confirmada"></textarea>
   <div class="td-actions">
@@ -1184,15 +1186,16 @@ function ensureTicketDeliveryModal(){
   <h3 style="color:var(--yellow);margin:16px 0 10px">INGRESSO / QR CODE</h3>
   <div class="td-actions">
    <button class="btn" type="button" onclick="downloadTicketQr()">Baixar QR PNG</button>
+   <button class="btn ghost" type="button" onclick="downloadTicketPdf()">Baixar PDF</button>
   </div>
-  <p class="hint">1) Abra o WhatsApp com a mensagem (ou copie e cole). 2) Baixe o QR e envie a imagem na mesma conversa. 3) Registre o envio abaixo. Dá para editar a mensagem antes de enviar.</p>
+  <p class="hint">Depois de enviar, registre o envio abaixo. Dá para editar a mensagem antes de enviar.</p>
   <button id="tdMarkSent" class="btn full" type="button" onclick="markTicketSent()" disabled>MARCAR COMO ENVIADO</button>
   <p id="tdMessage" class="muted" aria-live="polite"></p>
  </div>`;
  modal.addEventListener('click',e=>{if(e.target===modal)closeTicketDelivery()});
  document.body.appendChild(modal);
 }
-function closeTicketDelivery(){const m=document.getElementById('ticketDeliveryModal');if(m)m.classList.add('hidden');currentTicketDelivery=null;}
+function closeTicketDelivery(){const m=document.getElementById('ticketDeliveryModal');if(m)m.classList.add('hidden');currentTicketDelivery=null;ticketPdfFile=null;}
 async function loadQrLibrary(){
  if(window.QRCode)return;
  await new Promise((resolve,reject)=>{
@@ -1210,6 +1213,8 @@ async function openParticipantTicket(id){
  document.getElementById('tdOrder').textContent='';
  document.getElementById('tdMessage').textContent='';
  document.getElementById('tdMarkSent').disabled=true;
+ const pb=document.getElementById('tdPdfBtn');if(pb){pb.disabled=true;pb.textContent='📄 PREPARANDO PDF…'}
+ ticketPdfFile=null;
  const tm=document.getElementById('tdMsgText');if(tm)tm.value='';
  try{
   const data=await callTicketDelivery('get_ticket',id);
@@ -1225,6 +1230,7 @@ async function openParticipantTicket(id){
   new QRCode(qr,{text:String(data.qr_content||data.token||''),width:230,height:230,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
   document.getElementById('tdMsgText').value=buildTicketMessage();
   document.getElementById('tdMarkSent').disabled=false;
+  prepareTicketPdf(id).catch(e=>{console.warn('PDF do ingresso:',e);const b=document.getElementById('tdPdfBtn');if(b){b.textContent='📄 PDF indisponível (use o QR PNG)'}});
  }catch(e){
   qr.innerHTML='<span style="color:#b00;padding:8px">'+safeText(e.message)+'</span>';
   document.getElementById('tdMessage').textContent='Não foi possível liberar o QR. Confirme se o pagamento foi aprovado e se a função está atualizada.';
@@ -1254,6 +1260,64 @@ async function quickToggleShirt(id){
  }catch(e){alert('Não foi possível atualizar a camiseta: '+(e.message||e))}
 }
 
+let ticketPdfFile=null;
+async function loadJsPdf(){
+ if(window.jspdf?.jsPDF)return;
+ await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('Não foi possível carregar o gerador de PDF.'));document.head.appendChild(sc)});
+}
+async function drawTicketCanvas(t){
+ const p=t.participant||{},o=t.order||{};
+ const tmp=document.createElement('div');tmp.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(tmp);
+ new QRCode(tmp,{text:String(t.qr_content||t.token||''),width:560,height:560,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+ const qrEl=tmp.querySelector('canvas')||tmp.querySelector('img');
+ const W=900,H=1300,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await document.fonts?.ready}catch(_){}
+ x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
+ x.fillStyle='#111';x.fillRect(0,0,W,190);x.fillStyle='#d92d25';x.fillRect(0,190,W,14);
+ try{const logo=new Image();logo.src='../assets/logo.webp';await logo.decode();x.save();x.beginPath();x.arc(115,95,65,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.clip();x.drawImage(logo,50,30,130,130);x.restore()}catch(_){}
+ x.fillStyle='#fff';x.font='900 52px "Barlow Condensed", Impact, sans-serif';x.fillText('CHOPPTROP KERB FEST',205,98);
+ x.fillStyle='#f3c51b';x.font='800 26px Montserrat, Arial, sans-serif';x.fillText('06 FEV 2027 • ARABUTÃ/SC',207,142);
+ x.fillStyle='#111';x.textAlign='center';
+ const name=String(p.full_name||'').toUpperCase();let size=60;x.font='900 60px "Barlow Condensed", Impact, sans-serif';while(x.measureText(name).width>W-80&&size>30){size-=2;x.font='900 '+size+'px "Barlow Condensed", Impact, sans-serif'}
+ x.fillText(name,W/2,300);
+ const mod={MASC:'Masculino',FEM:'Feminino',CASAL:'Casal'}[String(o.modality||'').toUpperCase()]||'';
+ x.fillStyle='#555';x.font='600 28px Montserrat, Arial, sans-serif';x.fillText(t.is_courtesy?'Cortesia · equipe':('Ingresso'+(mod?' '+mod:'')+(o.ticket_lot?' · '+o.ticket_lot+'º lote':'')),W/2,350);
+ if(qrEl){if(qrEl.tagName==='IMG'&&!qrEl.complete)await new Promise(r=>{qrEl.onload=r;setTimeout(r,800)});x.drawImage(qrEl,W/2-280,400,560,560)}
+ tmp.remove();
+ x.strokeStyle='#ddd';x.setLineDash([14,10]);x.lineWidth=3;x.strokeRect(W/2-300,380,600,600);x.setLineDash([]);
+ x.fillStyle='#111';x.font='800 30px Montserrat, Arial, sans-serif';x.fillText('Pedido '+(o.order_code||'')+'  ·  Camiseta '+(t.shirtSize&&t.shirtSize!=='Não informado'?t.shirtSize:'—'),W/2,1050);
+ x.fillStyle='#555';x.font='600 24px Montserrat, Arial, sans-serif';
+ x.fillText('Campo SERC 25 de Julho · a partir das 15h45',W/2,1110);
+ x.fillText('Apresente este QR Code e um documento com foto.',W/2,1150);
+ x.fillStyle='#a3221c';x.font='700 22px Montserrat, Arial, sans-serif';x.fillText('Ingresso pessoal: cada QR Code libera uma única entrada.',W/2,1220);
+ return c;
+}
+async function prepareTicketPdf(id){
+ const t=currentTicketDelivery;if(!t)return;
+ await loadJsPdf();
+ const c=await drawTicketCanvas(t);
+ if(!currentTicketDelivery||currentTicketDelivery.participantId!==id)return;
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:[90,130],orientation:'portrait'});
+ doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,90,130);
+ const first=String(t.participant?.full_name||'').trim().split(/\s+/)[0]||'participante';
+ const fname='Ingresso-CHOPPTROP-2027-'+first.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'')+'-'+String(t.order?.order_code||'').replace(/[^A-Za-z0-9-]/g,'')+'.pdf';
+ ticketPdfFile=new File([doc.output('blob')],fname,{type:'application/pdf'});
+ const b=document.getElementById('tdPdfBtn');if(b){b.disabled=false;b.textContent='📄 ENVIAR PDF NO WHATSAPP'}
+}
+function saveBlob(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function downloadTicketPdf(){if(!ticketPdfFile){alert('O PDF ainda está sendo preparado. Tente de novo em instantes.');return}saveBlob(ticketPdfFile)}
+async function sendTicketPdf(){
+ const f=ticketPdfFile,info=document.getElementById('tdMessage');
+ if(!f){alert('O PDF ainda está sendo preparado. Tente de novo em instantes.');return}
+ const text=(document.getElementById('tdMsgText')?.value||'').trim()||buildTicketMessage();
+ if(navigator.canShare&&navigator.canShare({files:[f]})){
+  try{navigator.clipboard?.writeText(text).catch(()=>{})}catch(_){}
+  try{await navigator.share({files:[f],text});info.textContent='PDF compartilhado. Se a mensagem não apareceu junto, ela já está copiada: é só colar na conversa. Depois toque em MARCAR COMO ENVIADO.';return}
+  catch(e){if(e.name==='AbortError')return;console.warn('share',e)}
+ }
+ saveBlob(f);openTicketWhatsApp();
+ info.textContent='PDF baixado e WhatsApp aberto com a mensagem. Anexe o PDF (clipe 📎) na conversa e depois toque em MARCAR COMO ENVIADO.';
+}
 function downloadTicketQr(){
  const qr=document.getElementById('tdQr'),canvas=qr?.querySelector('canvas'),img=qr?.querySelector('img');
  const src=canvas?canvas.toDataURL('image/png'):img?.src;
@@ -1275,7 +1339,7 @@ function buildTicketMessage(){
   '📍 Campo SERC 25 de Julho · Arabutã/SC',
   '⏰ Esquenta das 15h45 às 20h30 · Baile das 21h às 05h',
   '',
-  'Seu QR Code vai logo abaixo. Apresente na entrada do evento (é um QR por pessoa).',
+  'Seu ingresso com o QR Code vai em PDF nesta conversa. Apresente na entrada do evento (é um QR por pessoa).',
   'Ele também fica salvo em www.chopptrop.com.br/meu-ingresso: entre com seu CPF e data de nascimento (no primeiro acesso você cria uma senha).',
   '',
   'Evento para maiores de 18 anos.',
@@ -1292,7 +1356,7 @@ function openTicketWhatsApp(){
  const phone=String(currentTicketDelivery.phone||currentTicketDelivery.participant?.phone||currentTicketDelivery.order?.buyer_phone||'').replace(/\D/g,'');
  const participant=currentTicketDelivery.participant||{},order=currentTicketDelivery.order||{};
  const text=(document.getElementById('tdMsgText')?.value||'').trim()||buildTicketMessage();
- const url='https://wa.me/'+(phone?('55'+phone.replace(/^55/,'')):'')+'?text='+encodeURIComponent(text);
+ const url='https://api.whatsapp.com/send?'+(phone?'phone=55'+phone.replace(/^55/,'')+'&':'')+'text='+encodeURIComponent(text);
  window.open(url,'_blank','noopener');
  if(!phone)document.getElementById('tdMessage').textContent='O número de WhatsApp não veio da função. Escolha o contato manualmente no WhatsApp.';
 }
